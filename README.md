@@ -27,3 +27,17 @@ ruff check --fix
 ```shell
 pre-commit install
 ```
+
+Документация проекта
+
+```shell
+npx redoc-cli serve openapi.yml
+
+и открыть в браузере по адресу http://localhost:8080
+```
+
+```Swagger Editor.
+Просто перетащи openapi.yml в окно редактора — и получишь сразу документацию и возможность пробовать запросы.
+
+https://editor.swagger.io
+```

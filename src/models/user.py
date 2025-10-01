@@ -1,0 +1,41 @@
+import enum
+
+from fastapi_users_db_sqlalchemy import SQLAlchemyBaseUserTable
+from sqlalchemy import String, Integer
+from sqlalchemy.orm import Mapped, mapped_column
+
+from src.core.constants import Constants
+from src.core.db import Base
+
+
+class UserRole(enum.IntEnum):
+    USER = 0
+    MANAGER = 1
+    ADMIN = 2
+
+
+class User(SQLAlchemyBaseUserTable[int], Base):
+    __tablename__ = 'users'
+
+    username: Mapped[str] = mapped_column(
+        String(length=Constants.STRING_LEN),
+        index=False
+        )
+    phone: Mapped[str | None] = mapped_column(
+        String(length=Constants.STRING_LEN),
+        nullable=False
+        )
+    tg_id: Mapped[str | None] = mapped_column(
+        String(length=Constants.STRING_LEN),
+        nullable=False
+        )
+    role: Mapped[UserRole] = mapped_column(
+        Integer,
+        default=UserRole.USER,
+        nullable=False
+    )
+
+    def __str__(self):
+        return (
+            f'User(id={self.id!r}, email={self.email!r}, role={self.role!r})'
+            )
