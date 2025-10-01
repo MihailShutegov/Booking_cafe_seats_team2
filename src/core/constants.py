@@ -2,12 +2,12 @@ from src.core.config import settings
 
 
 class Constants:
-    AUTH_PREFIX = '/auth/login'
+    AUTH_PREFIX = '/auth'
     AUTH_TAGS = ('auth',)
     REGISTER_PREFIX = '/auth'
     USERS_PREFIX = '/users'
     USERS_TAGS = ('users',)
-    JWT_TOKEN_URL = 'auth/jwt/login'
+    JWT_TOKEN_URL = '/auth/login'
     JWT_AUTH_BACKEND_NAME = 'jwt'
     NAME_MIN_LEN = 1
     NAME_MAX_LEN = 50
@@ -39,24 +39,11 @@ class Messages:
     RESET_PASSWORD_SUCCESS_MSG = 'Новый пароль отправлен на email'
     EMAIL_NOT_FOUND_MSG = 'Пользователь с указанным email не найден'
     EMAIL_SEND_ERROR_MSG = 'Ошибка отправки email'
-
-    # Two-factor authentication messages
-    TWO_FA_CODE_SENT_MSG = 'Код подтверждения отправлен на email'
-    TWO_FA_CODE_INVALID_MSG = 'Неверный код подтверждения'
-    TWO_FA_CODE_EXPIRED_MSG = 'Код подтверждения истек'
-    TWO_FA_LOGIN_SUCCESS_MSG = 'Вход выполнен успешно'
-    TWO_FA_INVALID_CREDENTIALS_MSG = 'Неверный email или пароль'
-    LOGOUT_SUCCESS_MSG = 'Выход выполнен успешно'
-
-    # AI Agent messages
-    AI_EMPTY_QUERY_MSG = 'Запрос не может быть пустым'
-    AI_QUERY_TOO_LONG_MSG = (
-        'Запрос слишком длинный (максимум 1000 символов)'
+    INVALID_USERNAME_OR_PASSWORD_MSG = 'Неверное имя пользователя или пароль'
+    INSUFFICIENT_PERMISSIONS_CREATE_MSG = (
+        'Недостаточно прав для создания пользователей'
     )
-    AI_STREAM_ERROR_MSG = 'Ошибка при генерации ответа'
-    AI_GENERAL_ERROR_MSG = (
-        'К сожалению, произошла ошибка при обработке запроса'
-    )
+    EMAIL_ALREADY_EXISTS_MSG = 'Email уже используется другим пользователем'
 
 
 class Descriptions:
@@ -79,17 +66,7 @@ class Descriptions:
         'Изменить пароль текущего пользователя. Требуется указать '
         'текущий пароль для подтверждения.'
     )
-    RESET_PASSWORD_SUMMARY = 'Сбросить пароль'
-    RESET_PASSWORD_DESCRIPTION = (
-        'Сбросить пароль пользователя. Новый пароль будет отправлен на email. '
-        'Все активные сессии будут завершены.'
-    )
 
-    # Two-factor authentication descriptions
-    TWO_FA_LOGIN_SUMMARY = 'Вход с двухфакторной аутентификацией'
-    TWO_FA_LOGIN_DESCRIPTION = (
-        'Первый этап входа. Проверяет email и пароль, отправляет код на email.'
-    )
     LOGOUT_SUMMARY = 'Выход из системы'
     LOGOUT_DESCRIPTION = (
         'Завершение сессии пользователя. Инвалидирует текущий токен.'

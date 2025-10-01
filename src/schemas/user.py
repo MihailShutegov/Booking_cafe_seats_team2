@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
+from fastapi_users import schemas
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -14,6 +15,28 @@ from src.schemas.validators import (
     validate_phone,
     validate_tg_id,
 )
+
+
+class LoginRequest(BaseModel):
+    """Схема для логина по username."""
+    username: str
+    password: str
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            'example': {
+                'username': 'ivan_petrov',
+                'password': 'SecurePass123',
+            }
+        }
+    )
+
+
+# Алиас для совместимости с FastAPI Users
+class LoginForm(BaseModel):
+    """Форма для логина (совместимость с FastAPI Users)."""
+    username: str
+    password: str
 
 
 class UserBase(BaseModel):
@@ -52,15 +75,25 @@ class UserBase(BaseModel):
     )
 
 
-class UserCreate(UserBase):
+class UserCreate(schemas.BaseUserCreate, UserBase):
     """Схема для создания пользователя (POST)."""
 
-    password: str
+    role: int = 0  # По умолчанию обычный пользователь
 
     @field_validator('password')
     @classmethod
     def validate_password_field(cls, value: str) -> str:
         return validate_password(value)
+
+    @field_validator('role')
+    @classmethod
+    def validate_role_field(cls, value: int) -> int:
+        if value not in [0, 1, 2]:  # USER, MANAGER, ADMIN
+            raise ValueError(
+                'Роль должна быть 0 (пользователь), '
+                '1 (менеджер) или 2 (администратор)'
+            )
+        return value
 
     @model_validator(mode='after')
     def check_email_not_in_password(self):
@@ -77,17 +110,16 @@ class UserCreate(UserBase):
                 'phone': '+79123456789',
                 'tg_id': '123456789',
                 'password': 'SecurePass123',
+                'role': 0,
             }
         }
     )
 
 
-class UserRead(UserBase):
+class UserRead(schemas.BaseUser[int], UserBase):
     """Схема для чтения данных пользователя (GET)."""
 
-    id: int
     role: int
-    is_active: bool
     created_at: datetime
     updated_at: datetime
 
@@ -109,15 +141,13 @@ class UserRead(UserBase):
     )
 
 
-class UserUpdate(BaseModel):
+class UserUpdate(schemas.BaseUserUpdate):
     """Схема для обновления пользователя (PATCH)."""
 
     username: Optional[str] = None
-    email: Optional[EmailStr] = None
     phone: Optional[str] = None
     tg_id: Optional[str] = None
     role: Optional[int] = None
-    password: Optional[str] = None
 
     @field_validator('phone')
     @classmethod

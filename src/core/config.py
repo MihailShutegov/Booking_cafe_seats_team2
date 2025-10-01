@@ -16,13 +16,7 @@ class Settings(BaseSettings):
     jwt_token_lifetime: int = 3600
     user_password_min_len: int = 8
     user_password_max_len: int = 24
-    # Регулярное выражение для проверки
-    # правила пароля (например: минимум 1 буква, 1 цифра и 1 спецсимвол)
-    password_pattern: str = (
-        r'^(?=.*[A-Za-z])(?=.*\d)'
-        r'(?=.*[!@#$%^&*()_+\-=\[\]{};\':"\\|,.<>\/?~`])'
-        r'[A-Za-z\d!@#$%^&*()_+\-=\[\]{};\':"\\|,.<>\/?~`]{8,}$'
-        )
+
     phone_pattern: str = r'^\+7\d{10}$'
 
     logging_format: str = '%(asctime)s - %(levelname)s - %(message)s'

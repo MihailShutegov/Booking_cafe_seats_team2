@@ -1,0 +1,205 @@
+from typing import Optional
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+# Импорт get_user_manager убран для избежания циклического импорта
+from src.crud.base import CRUDBase
+from src.models.user import User, UserRole
+from src.schemas.user import UserCreate, UserUpdate
+from src.core.constants import Messages
+
+
+class CRUDUser(CRUDBase):
+    """CRUD операции для пользователей."""
+
+    def __init__(self):
+        super().__init__(User)
+
+    async def get(
+        self,
+        user_id: int,
+        session: AsyncSession,
+    ) -> Optional[User]:
+        """Получить активного пользователя по ID."""
+        result = await session.execute(
+            select(self.model).where(
+                self.model.id == user_id,
+                self.model.is_active.is_(True)
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def get_including_inactive(
+        self,
+        user_id: int,
+        session: AsyncSession,
+    ) -> Optional[User]:
+        """Получить пользователя по ID включая неактивных."""
+        return await super().get(user_id, session)
+
+    async def get_by_email(
+        self,
+        email: str,
+        session: AsyncSession,
+    ) -> Optional[User]:
+        """Получить пользователя по email."""
+        return await self.get_by_attribute("email", email, session)
+
+    async def get_by_username(
+        self,
+        username: str,
+        session: AsyncSession,
+    ) -> Optional[User]:
+        """Получить пользователя по username."""
+        return await self.get_by_attribute("username", username, session)
+
+    async def get_multi(
+        self,
+        session: AsyncSession,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> list[User]:
+        """Получить список всех активных пользователей."""
+        result = await session.execute(
+            select(self.model)
+            .where(self.model.is_active.is_(True))
+            .offset(skip)
+            .limit(limit)
+        )
+        return result.scalars().all()
+
+    async def get_all_including_inactive(
+        self,
+        session: AsyncSession,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> list[User]:
+        """Получить всех пользователей включая неактивных (для админов)."""
+        return await super().get_multi(session, skip, limit)
+
+    async def create_user(
+        self,
+        user_create: UserCreate,
+        session: AsyncSession,
+        user_manager=None,
+    ) -> User:
+        """Создать пользователя через user_manager."""
+        # user_manager должен быть передан извне
+        if user_manager is None:
+            raise ValueError(
+                "user_manager обязателен для создания пользователя"
+            )
+
+        # Создаем пользователя через user_manager
+        user = await user_manager.create(user_create)
+
+        # Обновляем роль пользователя, если она была указана
+        if user_create.role != 0:  # Если роль не USER по умолчанию
+            user.role = UserRole(user_create.role)
+            session.add(user)
+            await session.commit()
+            await session.refresh(user)
+
+        return user
+
+    async def update_user(
+        self,
+        user_id: int,
+        user_update: UserUpdate,
+        session: AsyncSession,
+        user_manager=None,
+    ) -> Optional[User]:
+        """Обновить пользователя через user_manager."""
+        user = await self.get(user_id, session)
+        if not user:
+            return None
+
+        if user_manager is None:
+            raise ValueError(
+                "user_manager обязателен для обновления пользователя"
+            )
+
+        # Обновляем пользователя напрямую через SQLAlchemy
+        # чтобы избежать проверок уникальности email в FastAPI Users
+        update_data = user_update.model_dump(exclude_unset=True)
+
+        # Проверяем email
+        if 'email' in update_data:
+            new_email = update_data['email']
+            if new_email == user.email:
+                # Если email не изменился, исключаем его из обновления
+                del update_data['email']
+            else:
+                # Если email изменился, проверяем уникальность
+                existing_user = await self.get_by_email(new_email, session)
+                if existing_user and existing_user.id != user.id:
+                    # Email уже занят другим пользователем
+                    raise ValueError(
+                        Messages.EMAIL_ALREADY_EXISTS_MSG
+                    )
+                # Email свободен - оставляем для обновления
+
+        # Обновляем поля напрямую
+        for field, value in update_data.items():
+            if hasattr(user, field):
+                setattr(user, field, value)
+
+        # Если есть пароль, хешируем его
+        if 'password' in update_data:
+            if user_manager is None:
+                raise ValueError(
+                    "user_manager обязателен для обновления пароля"
+                )
+            user.hashed_password = user_manager.password_helper.hash(
+                update_data['password']
+            )
+
+        # Сохраняем изменения
+        session.add(user)
+        await session.commit()
+        await session.refresh(user)
+
+        return user
+
+    async def deactivate(
+        self,
+        user_id: int,
+        session: AsyncSession,
+    ) -> Optional[User]:
+        """Деактивировать пользователя (мягкое удаление)."""
+        # Получаем пользователя без фильтра is_active
+        user = await self.get_including_inactive(user_id, session)
+        if not user:
+            return None
+
+        user.is_active = False
+        session.add(user)
+        await session.commit()
+        return user
+
+    async def get_by_role(
+        self,
+        role: UserRole,
+        session: AsyncSession,
+    ) -> list[User]:
+        """Получить пользователей по роли."""
+        result = await session.execute(
+            select(self.model).where(
+                self.model.role == role,
+                self.model.is_active.is_(True)
+            )
+        )
+        return result.scalars().all()
+
+    async def soft_delete(
+        self,
+        user_id: int,
+        session: AsyncSession,
+    ) -> Optional[User]:
+        """Алиас для deactivate."""
+        return await self.deactivate(user_id, session)
+
+
+# Создаем экземпляр CRUD класса для пользователей
+user_crud = CRUDUser()
