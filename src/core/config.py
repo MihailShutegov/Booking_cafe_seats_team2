@@ -8,8 +8,8 @@ class Settings(BaseSettings):
     app_title: str = 'Cafe Reservation System'
     description: str = 'Aplication for cafe reservation'
     secret: str = 'SECRET'
-    first_superuser_email: Optional[EmailStr] = None
-    first_superuser_password: Optional[str] = None
+    first_superuser_email: Optional[EmailStr] = 'admin@example.com'
+    first_superuser_password: Optional[str] = 'admin123'
     first_superuser_username: str = 'admin'
     first_superuser_phone: str = '+70000000000'
     first_superuser_tg_id: str = '1'
@@ -19,8 +19,20 @@ class Settings(BaseSettings):
 
     phone_pattern: str = r'^\+7\d{10}$'
 
-    logging_format: str = '%(asctime)s - %(levelname)s - %(message)s'
-    logging_dt_format: str = '%Y-%m-%d %H:%M:%S'
+    # Настройки логирования
+    log_level: str = 'INFO'
+    log_format: str = (
+        '{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | '
+        '{name}:{function}:{line} | {message}'
+    )
+    log_file: str = 'logs/app.log'
+    log_error_file: str = 'logs/errors.log'
+    log_rotation: str = '10 MB'
+    log_retention: str = '30 days'
+    log_compression: str = 'zip'
+    log_colorize: bool = True
+    log_backtrace: bool = True
+    log_diagnose: bool = True
 
     postgres_port: int
     postgres_password: str

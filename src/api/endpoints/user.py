@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.api.validators import validate_not_self_deletion
 from src.core.constants import Constants, Descriptions, Messages
 from src.core.db import get_async_session
+from src.logging import get_logger, log_user_action
 from src.core.user import (
     admin_or_manager,
     auth_backend,
@@ -23,6 +24,7 @@ from src.schemas.user import UserCreate, UserRead, UserUpdate
 
 
 router = APIRouter()
+logger = get_logger('user_endpoints')
 
 # Включаем только роутер для логаута и обновления токена
 auth_router = fastapi_users.get_auth_router(auth_backend)
@@ -51,9 +53,13 @@ async def login_by_username(
     user_manager=Depends(get_user_manager),
 ):
     """Логин пользователя по username."""
+    logger.info(f'Попытка входа для пользователя: {form_data.username}')
 
     user = await user_manager.get_by_username(form_data.username)
     if not user:
+        logger.warning(
+            f'Ошибка входа: пользователь не найден: {form_data.username}'
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=Messages.INVALID_USERNAME_OR_PASSWORD_MSG
@@ -62,6 +68,10 @@ async def login_by_username(
     if not user_manager.password_helper.verify_and_update(
         form_data.password, user.hashed_password
     )[0]:
+        logger.warning(
+            f'Ошибка входа: неверный пароль для пользователя: '
+            f'{form_data.username}'
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=Messages.INVALID_USERNAME_OR_PASSWORD_MSG
@@ -70,9 +80,13 @@ async def login_by_username(
     strategy = get_jwt_strategy()
     access_token = await strategy.write_token(user)
 
+    logger.info(
+        f'Успешный вход пользователя: {user.username} (ID: {user.id})'
+    )
+
     return {
-        "access_token": access_token,
-        "token_type": "bearer"
+        'access_token': access_token,
+        'token_type': 'bearer'
     }
 
 
@@ -154,6 +168,7 @@ async def get_all_users(
                 'Для неавторизованных: создает USER. '
                 'Для админ/менеджер: создает с любой ролью.',
 )
+@log_user_action('создание', 'пользователь')
 async def create_user(
     user_create: UserCreate,
     session: AsyncSession = Depends(get_async_session),
@@ -212,6 +227,7 @@ async def get_user_by_id(
     description='Обновить данные пользователя по ID. '
                 'Доступно администраторам и менеджерам.',
 )
+@log_user_action('обновление', 'пользователь')
 async def update_user_by_id(
     id: int,
     user_update: UserUpdate,
@@ -243,6 +259,7 @@ async def update_user_by_id(
                 'Устанавливает is_active=False. '
                 'Доступно только администраторам.',
 )
+@log_user_action('деактивация', 'пользователь')
 async def deactivate_user_by_id(
     id: int,
     session: AsyncSession = Depends(get_async_session),

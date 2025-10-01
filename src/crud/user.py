@@ -8,6 +8,8 @@ from src.crud.base import CRUDBase
 from src.models.user import User, UserRole
 from src.schemas.user import UserCreate, UserUpdate
 from src.core.constants import Messages
+from src.logging import get_logger
+from src.logging.decorators import log_database_operation
 
 
 class CRUDUser(CRUDBase):
@@ -15,20 +17,42 @@ class CRUDUser(CRUDBase):
 
     def __init__(self):
         super().__init__(User)
+        self.logger = get_logger('user_crud')
 
     async def get(
         self,
         user_id: int,
         session: AsyncSession,
+        current_user: Optional[User] = None,
     ) -> Optional[User]:
         """Получить активного пользователя по ID."""
+        user_info = {
+            'username': current_user.username if current_user else 'SYSTEM',
+            'id': current_user.id if current_user else 'SYSTEM'
+        }
+
+        log_database_operation(
+            'чтение', 'users', user_id, user_info
+        )
+
+        self.logger.debug(f'Поиск активного пользователя по ID: {user_id}')
         result = await session.execute(
             select(self.model).where(
                 self.model.id == user_id,
                 self.model.is_active.is_(True)
             )
         )
-        return result.scalar_one_or_none()
+        user = result.scalar_one_or_none()
+        if user:
+            self.logger.debug(
+                f'Найден активный пользователь: {user.username} '
+                f'(ID: {user.id})'
+            )
+        else:
+            self.logger.warning(
+                f'Активный пользователь не найден для ID: {user_id}'
+            )
+        return user
 
     async def get_including_inactive(
         self,
@@ -83,13 +107,30 @@ class CRUDUser(CRUDBase):
         user_create: UserCreate,
         session: AsyncSession,
         user_manager=None,
+        current_user: Optional[User] = None,
     ) -> User:
         """Создать пользователя через user_manager."""
+        user_info = {
+            'username': current_user.username if current_user else 'SYSTEM',
+            'id': current_user.id if current_user else 'SYSTEM'
+        }
+
         # user_manager должен быть передан извне
         if user_manager is None:
             raise ValueError(
                 "user_manager обязателен для создания пользователя"
             )
+
+        # Логируем создание пользователя
+        log_database_operation(
+            'создание', 'users', None, user_info
+        )
+
+        self.logger.info(
+            f'Создание пользователя {user_create.username} '
+            f'(email: {user_create.email}) пользователем '
+            f'{user_info["username"]} (ID: {user_info["id"]})'
+        )
 
         # Создаем пользователя через user_manager
         user = await user_manager.create(user_create)
@@ -101,6 +142,17 @@ class CRUDUser(CRUDBase):
             await session.commit()
             await session.refresh(user)
 
+        # Логируем успешное создание
+        log_database_operation(
+            'создание', 'users', user.id, user_info
+        )
+
+        self.logger.info(
+            f'Пользователь {user_create.username} успешно создан '
+            f'с ID {user.id} пользователем {user_info["username"]} '
+            f'(ID: {user_info["id"]})'
+        )
+
         return user
 
     async def update_user(
@@ -109,9 +161,15 @@ class CRUDUser(CRUDBase):
         user_update: UserUpdate,
         session: AsyncSession,
         user_manager=None,
+        current_user: Optional[User] = None,
     ) -> Optional[User]:
         """Обновить пользователя через user_manager."""
-        user = await self.get(user_id, session)
+        user_info = {
+            'username': current_user.username if current_user else 'SYSTEM',
+            'id': current_user.id if current_user else 'SYSTEM'
+        }
+
+        user = await self.get(user_id, session, current_user)
         if not user:
             return None
 
@@ -119,6 +177,16 @@ class CRUDUser(CRUDBase):
             raise ValueError(
                 "user_manager обязателен для обновления пользователя"
             )
+
+        # Логируем обновление пользователя
+        log_database_operation(
+            'обновление', 'users', user_id, user_info
+        )
+
+        self.logger.info(
+            f'Обновление пользователя {user.username} (ID: {user_id}) '
+            f'пользователем {user_info["username"]} (ID: {user_info["id"]})'
+        )
 
         # Обновляем пользователя напрямую через SQLAlchemy
         # чтобы избежать проверок уникальности email в FastAPI Users
@@ -166,16 +234,40 @@ class CRUDUser(CRUDBase):
         self,
         user_id: int,
         session: AsyncSession,
+        current_user: Optional[User] = None,
     ) -> Optional[User]:
         """Деактивировать пользователя (мягкое удаление)."""
+        user_info = {
+            'username': current_user.username if current_user else 'SYSTEM',
+            'id': current_user.id if current_user else 'SYSTEM'
+        }
+
         # Получаем пользователя без фильтра is_active
         user = await self.get_including_inactive(user_id, session)
         if not user:
             return None
 
+        # Логируем деактивацию пользователя
+        log_database_operation(
+            'деактивация', 'users', user_id, user_info
+        )
+
+        self.logger.info(
+            f'Деактивация пользователя {user.username} (ID: {user_id}) '
+            f'пользователем {user_info["username"]} (ID: {user_info["id"]})'
+        )
+
         user.is_active = False
         session.add(user)
         await session.commit()
+
+        # Логируем успешную деактивацию
+        self.logger.info(
+            f'Пользователь {user.username} (ID: {user_id}) '
+            f'успешно деактивирован пользователем {user_info["username"]} '
+            f'(ID: {user_info["id"]})'
+        )
+
         return user
 
     async def get_by_role(

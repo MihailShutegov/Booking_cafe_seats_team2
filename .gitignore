@@ -171,3 +171,6 @@ docs/
 
 # Dev files
 commands.txt
+
+# Logs
+logs/
