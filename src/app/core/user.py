@@ -52,12 +52,10 @@ auth_backend = AuthenticationBackend(
 class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
 
     async def get_by_email(self, email: str) -> Optional[User]:
-        """Переопределяем для поиска по username вместо email."""
-        # Ищем по username, так как email передается как username
-        # Используем SQL запрос напрямую через сессию
+        """Получить пользователя по email."""
         from sqlalchemy import select
         result = await self.user_db.session.execute(
-            select(User).where(User.username == email)
+            select(User).where(User.email == email)
         )
         return result.scalar_one_or_none()
 
@@ -68,6 +66,72 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
             select(User).where(User.username == username)
         )
         return result.scalar_one_or_none()
+
+    async def get_by_email_or_phone(self, login: str) -> Optional[User]:
+        """Получить пользователя по email или phone."""
+        from sqlalchemy import select
+        import logging
+
+        logger = logging.getLogger('user_manager')
+        logger.info(f'Поиск пользователя по login: "{login}"')
+
+        # Сначала пробуем найти по email
+        result = await self.user_db.session.execute(
+            select(User).where(User.email == login)
+        )
+        user = result.scalar_one_or_none()
+        if user:
+            logger.info(
+                f'Найден пользователь по email: {user.username} '
+                f'(ID: {user.id})'
+            )
+            return user
+
+        # Если не найден по email, ищем по phone
+        logger.info(
+            f'Пользователь по email не найден, ищем по phone: "{login}"'
+        )
+
+        # Пробуем точное совпадение
+        result = await self.user_db.session.execute(
+            select(User).where(User.phone == login)
+        )
+        user = result.scalar_one_or_none()
+
+        if user:
+            logger.info(
+                f'Найден пользователь по phone (точное совпадение): '
+                f'{user.username} (ID: {user.id})'
+            )
+            return user
+
+        # Пробуем поиск с учетом пробелов
+        login_trimmed = login.strip()
+        if login_trimmed != login:
+            logger.info(
+                f'Пробуем поиск с обрезанными пробелами: "{login_trimmed}"'
+            )
+            result = await self.user_db.session.execute(
+                select(User).where(User.phone == login_trimmed)
+            )
+            user = result.scalar_one_or_none()
+
+            if user:
+                logger.info(
+                    f'Найден пользователь по phone (с обрезанными пробелами): '
+                    f'{user.username} (ID: {user.id})'
+                )
+                return user
+
+        # Показываем все номера телефонов в базе для отладки
+        result = await self.user_db.session.execute(
+            select(User.phone).where(User.phone.isnot(None))
+        )
+        all_phones = result.scalars().all()
+        logger.warning(f'Все номера телефонов в базе: {all_phones}')
+        logger.warning(f'Искомый номер: "{login}" (длина: {len(login)})')
+
+        return None
 
     async def validate_password(
         self,

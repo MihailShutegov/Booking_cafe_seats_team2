@@ -18,14 +18,14 @@ from app.schemas.validators import (
 
 
 class LoginRequest(BaseModel):
-    """Схема для логина по username."""
-    username: str
+    """Схема для логина по email или phone."""
+    login: str  # email или phone
     password: str
 
     model_config = ConfigDict(
         json_schema_extra={
             'example': {
-                'username': 'ivan_petrov',
+                'login': 'ivan.petrov@example.com',  # или '+79123456789'
                 'password': 'SecurePass123',
             }
         }
@@ -35,7 +35,7 @@ class LoginRequest(BaseModel):
 # Алиас для совместимости с FastAPI Users
 class LoginForm(BaseModel):
     """Форма для логина (совместимость с FastAPI Users)."""
-    username: str
+    login: str  # email или phone
     password: str
 
 
@@ -43,25 +43,36 @@ class UserBase(BaseModel):
     """Базовая схема пользователя с общими полями."""
 
     username: str
-    email: EmailStr
-    phone: str
-    tg_id: str
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
+    tg_id: Optional[str] = None
 
     @field_validator('phone')
     @classmethod
-    def validate_phone_field(cls, value: str) -> str:
-        result = validate_phone(value)
-        if result is None:
-            raise ValueError('Телефон является обязательным полем')
-        return result
+    def validate_phone_field(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None:
+            result = validate_phone(value)
+            if result is None:
+                raise ValueError('Неверный формат телефона')
+            return result
+        return value
 
     @field_validator('tg_id')
     @classmethod
-    def validate_tg_id_field(cls, value: str) -> str:
-        result = validate_tg_id(value)
-        if result is None:
-            raise ValueError('Telegram ID является обязательным полем')
-        return result
+    def validate_tg_id_field(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None:
+            result = validate_tg_id(value)
+            if result is None:
+                raise ValueError('Неверный формат Telegram ID')
+            return result
+        return value
+
+    @model_validator(mode='after')
+    def check_email_or_phone(self):
+        """Проверка, что указан email или phone."""
+        if not self.email and not self.phone:
+            raise ValueError('Необходимо указать email или phone')
+        return self
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -75,9 +86,10 @@ class UserBase(BaseModel):
     )
 
 
-class UserCreate(schemas.BaseUserCreate, UserBase):
+class UserCreate(UserBase):
     """Схема для создания пользователя (POST)."""
 
+    password: str
     role: int = 0  # По умолчанию обычный пользователь
 
     @field_validator('password')
@@ -98,7 +110,7 @@ class UserCreate(schemas.BaseUserCreate, UserBase):
     @model_validator(mode='after')
     def check_email_not_in_password(self):
         """Проверка, что email не содержится в пароле."""
-        if self.email in self.password:
+        if self.email and self.email in self.password:
             raise ValueError('Пароль не должен содержать email')
         return self
 
@@ -119,6 +131,8 @@ class UserCreate(schemas.BaseUserCreate, UserBase):
 class UserRead(schemas.BaseUser[int], UserBase):
     """Схема для чтения данных пользователя (GET)."""
 
+    # Переопределяем email, чтобы он мог быть пустым
+    email: Optional[str] = None
     role: int
     created_at: datetime
     updated_at: datetime

@@ -148,7 +148,7 @@
           "Пользователи"
         ],
         "summary": "Регистрация нового пользователя",
-        "description": "Создает нового пользователя с указанными данными.",
+        "description": "Создает нового пользователя с указанными данными. <br><br><b>Обязательные поля:</b> <ul><li>username</li><li>password</li><li>email или phone</li></ul>",
         "operationId": "create_user_users_post",
         "requestBody": {
           "content": {
@@ -2924,19 +2924,21 @@
       },
       "AuthData": {
         "properties": {
-          "username": {
+          "login": {
             "type": "string",
-            "title": "Username"
+            "title": "Login (email or phone)",
+            "description": "Логин пользователя (email или теелфон)"
           },
           "password": {
             "type": "string",
             "format": "password",
-            "title": "Password"
+            "title": "Password",
+            "description": "Пароль пользователя"
           }
         },
         "type": "object",
         "required": [
-          "username",
+          "login",
           "password"
         ],
         "title": "AuthData"
@@ -4007,9 +4009,6 @@
         "type": "object",
         "required": [
           "username",
-          "email",
-          "phone",
-          "tg_id",
           "password"
         ],
         "title": "UserCreate"
@@ -4058,9 +4057,6 @@
         "required": [
           "id",
           "username",
-          "email",
-          "phone",
-          "tg_id",
           "role",
           "is_active",
           "created_at",
@@ -4099,10 +4095,7 @@
         "type": "object",
         "required": [
           "id",
-          "username",
-          "email",
-          "phone",
-          "tg_id"
+          "username"
         ],
         "title": "UserShortInfo"
       },
@@ -4175,14 +4168,6 @@
           }
         },
         "type": "object",
-        "required": [
-          "username",
-          "email",
-          "phone",
-          "tg_id",
-          "role",
-          "password"
-        ],
         "title": "UserUpdate"
       }
     },

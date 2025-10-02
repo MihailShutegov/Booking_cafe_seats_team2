@@ -17,17 +17,23 @@ class UserRole(enum.IntEnum):
 class User(SQLAlchemyBaseUserTable[int], Base):
     __tablename__ = 'users'
 
+    # Переопределяем email, чтобы сделать его опциональным
+    email: Mapped[str | None] = mapped_column(
+        String(length=Constants.STRING_LEN),
+        nullable=True
+    )
+
     username: Mapped[str] = mapped_column(
         String(length=Constants.STRING_LEN),
         index=False
         )
     phone: Mapped[str | None] = mapped_column(
         String(length=Constants.STRING_LEN),
-        nullable=False
+        nullable=True
         )
     tg_id: Mapped[str | None] = mapped_column(
         String(length=Constants.STRING_LEN),
-        nullable=False
+        nullable=True
         )
     role: Mapped[UserRole] = mapped_column(
         Integer,
@@ -37,5 +43,6 @@ class User(SQLAlchemyBaseUserTable[int], Base):
 
     def __str__(self):
         return (
-            f'User(id={self.id!r}, email={self.email!r}, role={self.role!r})'
+            f'User(id={self.id!r}, username={self.username!r}, '
+            f'email={self.email!r}, phone={self.phone!r}, role={self.role!r})'
             )

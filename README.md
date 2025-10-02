@@ -169,11 +169,20 @@ python -m uvicorn src.app.main:app --host 0.0.0.0 --port 8000
 
 #### Аутентификация
 
+**Новая логика аутентификации:**
+- ✅ **Регистрация**: username + password + (email ИЛИ phone)
+- ✅ **Аутентификация**: (email ИЛИ phone) + password
+
 ```bash
-# Логин пользователя
+# Логин по email
 curl -X POST "http://localhost:8000/auth/login" \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "username=admin@example.com&password=admin123"
+
+# Логин по номеру телефона
+curl -X POST "http://localhost:8000/auth/login" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "username=+79123456789&password=admin123"
 
 # Получение информации о текущем пользователе
 curl -X GET "http://localhost:8000/users/me" \
@@ -187,15 +196,35 @@ curl -X GET "http://localhost:8000/users/me" \
 curl -X GET "http://localhost:8000/users" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 
-# Создание нового пользователя
+# Создание пользователя с email
 curl -X POST "http://localhost:8000/users" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "user@example.com",
-    "password": "password123",
     "username": "newuser",
-    "phone": "+71234567890",
+    "password": "password123",
+    "email": "user@example.com"
+  }'
+
+# Создание пользователя с номером телефона
+curl -X POST "http://localhost:8000/users" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "phoneuser",
+    "password": "password123",
+    "phone": "+79123456789"
+  }'
+
+# Создание пользователя с email и телефоном
+curl -X POST "http://localhost:8000/users" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "fulluser",
+    "password": "password123",
+    "email": "user@example.com",
+    "phone": "+79123456789",
     "tg_id": "123456789"
   }'
 
@@ -233,10 +262,17 @@ BASE_URL = "http://localhost:8000"
 
 def test_login():
     """Тест логина и получения токена"""
+    # Логин по email
     login_data = {
         "username": "admin@example.com",
         "password": "admin123"
     }
+    
+    # Или логин по номеру телефона
+    # login_data = {
+    #     "username": "+79123456789",
+    #     "password": "admin123"
+    # }
     
     response = requests.post(
         f"{BASE_URL}/auth/login",
