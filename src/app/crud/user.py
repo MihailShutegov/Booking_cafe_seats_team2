@@ -78,6 +78,20 @@ class CRUDUser(CRUDBase):
         """Получить пользователя по username."""
         return await self.get_by_attribute("username", username, session)
 
+    async def get_by_email_or_phone(
+        self,
+        login: str,
+        session: AsyncSession,
+    ) -> Optional[User]:
+        """Получить пользователя по email или phone."""
+        # Сначала пробуем найти по email
+        user = await self.get_by_email(login, session)
+        if user:
+            return user
+
+        # Если не найден по email, ищем по phone
+        return await self.get_by_attribute("phone", login, session)
+
     async def get_multi(
         self,
         session: AsyncSession,
@@ -132,15 +146,32 @@ class CRUDUser(CRUDBase):
             f'{user_info["username"]} (ID: {user_info["id"]})'
         )
 
-        # Создаем пользователя через user_manager
-        user = await user_manager.create(user_create)
+        # Создаем пользователя напрямую через SQLAlchemy
+        # Хешируем пароль
+        hashed_password = user_manager.password_helper.hash(
+            user_create.password
+        )
 
-        # Обновляем роль пользователя, если она была указана
-        if user_create.role != 0:  # Если роль не USER по умолчанию
-            user.role = UserRole(user_create.role)
-            session.add(user)
-            await session.commit()
-            await session.refresh(user)
+        # Определяем email для пользователя
+        user_email = user_create.email
+        # Если email не указан, оставляем его пустым (None)
+
+        # Создаем объект пользователя
+        user = User(
+            username=user_create.username,
+            email=user_email,
+            phone=user_create.phone,
+            tg_id=user_create.tg_id,
+            role=UserRole(user_create.role),
+            hashed_password=hashed_password,
+            is_active=True,
+            is_superuser=False,
+            is_verified=False
+        )
+
+        session.add(user)
+        await session.commit()
+        await session.refresh(user)
 
         # Логируем успешное создание
         log_database_operation(

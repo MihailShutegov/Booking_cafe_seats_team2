@@ -43,19 +43,19 @@ router.include_router(
 @router.post(
     '/auth/login',
     tags=Constants.AUTH_TAGS,
-    summary='Логин по username',
-    description='Аутентификация пользователя по username и паролю.',
+    summary='Логин по email или phone',
+    description='Аутентификация пользователя по email или phone и паролю.',
 )
-async def login_by_username(
+async def login_by_email_or_phone(
     request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     session: AsyncSession = Depends(get_async_session),
     user_manager=Depends(get_user_manager),
 ):
-    """Логин пользователя по username."""
+    """Логин пользователя по email или phone."""
     logger.info(f'Попытка входа для пользователя: {form_data.username}')
 
-    user = await user_manager.get_by_username(form_data.username)
+    user = await user_manager.get_by_email_or_phone(form_data.username)
     if not user:
         logger.warning(
             f'Ошибка входа: пользователь не найден: {form_data.username}'
