@@ -72,7 +72,6 @@ class LoggingMiddleware(BaseHTTPMiddleware):
 
         # Пытаемся извлечь информацию из заголовка Authorization
         auth_header = request.headers.get('Authorization')
-        self.logger.info(f'Authorization header: {auth_header}')
 
         if auth_header and auth_header.startswith('Bearer '):
             try:
@@ -83,9 +82,9 @@ class LoggingMiddleware(BaseHTTPMiddleware):
                 payload = jwt.decode(
                     token,
                     settings.secret,
-                    algorithms=['HS256']
+                    algorithms=['HS256'],
+                    audience=["fastapi-users:auth"]
                 )
-                self.logger.info(f'JWT payload: {payload}')
 
                 # Извлекаем информацию о пользователе
                 user_id = payload.get('sub')
@@ -94,14 +93,14 @@ class LoggingMiddleware(BaseHTTPMiddleware):
                     # Получаем username из БД
                     db_user = await self._get_user_from_db(str(user_id))
                     user_info['username'] = db_user['username']
-                    self.logger.info(f'User info from DB: {db_user}')
 
             except (
                 jwt.InvalidTokenError,
                 jwt.ExpiredSignatureError,
                 KeyError
-            ):
+            ) as e:
                 # Если токен невалидный или истек, оставляем SYSTEM
+                self.logger.debug(f'Ошибка декодирования JWT токена: {e}')
                 pass
 
         return user_info
@@ -109,17 +108,24 @@ class LoggingMiddleware(BaseHTTPMiddleware):
     async def _get_user_from_db(self, user_id: str) -> dict:
         """Получает информацию о пользователе из базы данных."""
         try:
-            async for session in get_async_session():
+            session_gen = get_async_session()
+            session = await anext(session_gen)
+            try:
                 from sqlalchemy import select
-                result = await session.execute(
-                    select(User).where(User.id == int(user_id))
-                )
+
+                query = select(User).where(User.id == int(user_id))
+                result = await session.execute(query)
                 user = result.scalar_one_or_none()
+
                 if user:
                     return {
                         'username': user.username,
                         'id': str(user.id)
                     }
+            finally:
+                await session.close()
+
         except Exception as e:
             self.logger.debug(f'Ошибка получения пользователя из БД: {e}')
+
         return {'username': f'user_{user_id}', 'id': user_id}
