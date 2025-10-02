@@ -10,7 +10,7 @@ from pydantic import (
     model_validator,
 )
 
-from src.schemas.validators import (
+from app.schemas.validators import (
     validate_password,
     validate_phone,
     validate_tg_id,

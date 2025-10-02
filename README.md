@@ -4,6 +4,36 @@
 
 FastAPI приложение для управления бронированием мест в кафе с системой аутентификации пользователей и детальным логированием всех операций.
 
+## Структура проекта (обновлена)
+
+Проект использует новую структуру с кодом в папке `src/app/`. Все импорты в проекте используют префикс `app.` вместо `src.`:
+
+- **Старая структура**: `src.api`, `src.core`, `src.models`
+- **Новая структура**: `app.api`, `app.core`, `app.models`
+
+Это обеспечивает лучшую организацию кода и упрощает импорты между модулями.
+
+### Работа с новой структурой
+
+При разработке используйте следующие импорты:
+
+```python
+# Правильные импорты (новая структура)
+from app.core.config import settings
+from app.models.user import User
+from app.schemas.user import UserCreate
+from app.crud.user import user_crud
+from app.logging import get_logger
+
+# Неправильные импорты (старая структура)
+# from src.core.config import settings  # ❌ Не используйте
+# from src.models.user import User      # ❌ Не используйте
+```
+
+### Переменные окружения
+
+Файл `.env` теперь находится в папке `infra/.env`. Приложение автоматически находит его при запуске из папки `src/`.
+
 ## Технологический стек
 
 - **Python 3.12+**
@@ -42,42 +72,23 @@ pip install -r src/requirements.txt
 
 ### 4. Настройка переменных окружения
 
-Создайте файл `.env` в корне проекта со следующими переменными:
+Создайте файл `infra/.env` со следующими переменными:
 
 ```env
-# Основные настройки приложения
-SECRET=your-secret-key-here
-APP_TITLE=Cafe Reservation System
-DESCRIPTION=Application for cafe reservation
+# Database settings
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=cafe_booking
 
-# Настройки базы данных
-DATABASE_URL=postgresql+asyncpg://username:password@localhost:5432/cafe_db
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=cafe_db
-DB_USER=your_db_username
-DB_PASSWORD=your_db_password
-
-# Настройки первого суперпользователя
+# App settings
+SECRET=your-secret-key-here-change-in-production
 FIRST_SUPERUSER_EMAIL=admin@example.com
 FIRST_SUPERUSER_PASSWORD=admin123
 FIRST_SUPERUSER_USERNAME=admin
 FIRST_SUPERUSER_PHONE=+70000000000
 FIRST_SUPERUSER_TG_ID=1
-
-# Настройки JWT
-JWT_TOKEN_LIFETIME=3600
-
-# Настройки логирования
-LOG_LEVEL=INFO
-LOG_FILE=logs/app.log
-LOG_ERROR_FILE=logs/errors.log
-LOG_ROTATION=1 week
-LOG_RETENTION=1 month
-LOG_COMPRESSION=zip
-LOG_COLORIZE=true
-LOG_BACKTRACE=true
-LOG_DIAGNOSE=true
 ```
 
 ### 5. Настройка базы данных
@@ -115,6 +126,9 @@ GRANT ALL PRIVILEGES ON DATABASE cafe_db TO cafe_user;
 #### Выполнение миграций
 
 ```bash
+# Переход в папку src для выполнения миграций
+cd src
+
 # Применение существующих миграций
 alembic upgrade head
 
@@ -136,10 +150,10 @@ alembic history
 
 ```bash
 # Запуск в режиме разработки
-python -m uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+python -m uvicorn src.app.main:app --reload --host 0.0.0.0 --port 8000
 
 # Запуск в продакшене
-python -m uvicorn src.main:app --host 0.0.0.0 --port 8000
+python -m uvicorn src.app.main:app --host 0.0.0.0 --port 8000
 ```
 
 Приложение будет доступно по адресу: http://localhost:8000
@@ -332,7 +346,7 @@ ruff check
 ruff check --fix
 
 # Тестирование
-python -m uvicorn src.main:app --reload
+python -m uvicorn src.app.main:app --reload
 # Выполнение тестовых запросов
 
 # Коммит изменений
@@ -429,25 +443,59 @@ npx redoc-cli serve openapi.yml
 ```
 53_54_booking_cafe_seats_team2/
 ├── src/                          # Исходный код приложения
-│   ├── api/                      # API endpoints
-│   │   ├── endpoints/            # Конкретные эндпоинты
-│   │   └── routers.py           # Роутеры
-│   ├── core/                     # Основная логика
-│   │   ├── config.py            # Конфигурация
-│   │   ├── db.py                # Настройки БД
-│   │   └── user.py              # Настройки пользователей
-│   ├── crud/                     # CRUD операции
-│   ├── logging/                  # Система логирования
-│   │   ├── decorators.py        # Декораторы для логирования
-│   │   ├── middleware.py        # Middleware для HTTP запросов
-│   │   └── error_handler.py     # Обработка ошибок
-│   ├── models/                   # SQLAlchemy модели
-│   ├── schemas/                  # Pydantic схемы
-│   └── main.py                  # Точка входа
-├── alembic/                      # Миграции БД
-├── logs/                         # Логи приложения
+│   ├── app/                      # Основное приложение
+│   │   ├── api/                  # API endpoints
+│   │   │   ├── endpoints/        # Конкретные эндпоинты
+│   │   │   │   ├── user.py       # Пользовательские эндпоинты
+│   │   │   │   └── __init__.py
+│   │   │   ├── routers.py        # Роутеры
+│   │   │   ├── validators.py     # Валидаторы API
+│   │   │   └── __init__.py
+│   │   ├── core/                 # Основная логика
+│   │   │   ├── base.py           # Базовые классы
+│   │   │   ├── config.py         # Конфигурация
+│   │   │   ├── constants.py      # Константы
+│   │   │   ├── db.py             # Настройки БД
+│   │   │   ├── init_db.py        # Инициализация БД
+│   │   │   ├── user.py           # Настройки пользователей
+│   │   │   └── __init__.py
+│   │   ├── crud/                 # CRUD операции
+│   │   │   ├── base.py           # Базовый CRUD
+│   │   │   ├── user.py           # CRUD для пользователей
+│   │   │   └── __init__.py
+│   │   ├── logging/              # Система логирования
+│   │   │   ├── decorators.py     # Декораторы для логирования
+│   │   │   ├── error_handler.py  # Обработка ошибок
+│   │   │   ├── logger.py         # Настройка логгера
+│   │   │   ├── middleware.py     # Middleware для HTTP запросов
+│   │   │   └── __init__.py
+│   │   ├── models/               # SQLAlchemy модели
+│   │   │   ├── user.py           # Модель пользователя
+│   │   │   └── __init__.py
+│   │   ├── schemas/              # Pydantic схемы
+│   │   │   ├── user.py           # Схемы пользователя
+│   │   │   ├── validators.py     # Валидаторы
+│   │   │   └── __init__.py
+│   │   ├── tests/                # Тесты
+│   │   │   └── __init__.py
+│   │   ├── main.py               # Точка входа
+│   │   └── __init__.py
+│   ├── alembic/                  # Миграции БД
+│   │   ├── versions/             # Файлы миграций
+│   │   ├── env.py                # Настройки Alembic
+│   │   └── script.py.mako        # Шаблон миграций
+│   ├── alembic.ini               # Конфигурация Alembic
+│   └── requirements.txt          # Зависимости
+├── docs/                         # Документация
 ├── infra/                        # Инфраструктурные файлы
-├── requirements.txt              # Зависимости
+│   ├── .env                      # Переменные окружения
+│   └── docker-compose.yml        # Docker конфигурация
+├── logs/                         # Логи приложения
+├── openapi.json                  # OpenAPI спецификация (JSON)
+├── openapi.yml                   # OpenAPI спецификация (YAML)
+├── quick_test.py                 # Быстрый тест приложения
+├── requirements_style.txt        # Зависимости для стилистики
+├── ruff.toml                     # Конфигурация Ruff
 └── README.md                     # Документация
 ```
 

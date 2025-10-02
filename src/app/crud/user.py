@@ -4,12 +4,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # Импорт get_user_manager убран для избежания циклического импорта
-from src.crud.base import CRUDBase
-from src.models.user import User, UserRole
-from src.schemas.user import UserCreate, UserUpdate
-from src.core.constants import Messages
-from src.logging import get_logger
-from src.logging.decorators import log_database_operation
+from app.crud.base import CRUDBase
+from app.models.user import User, UserRole
+from app.schemas.user import UserCreate, UserUpdate
+from app.core.constants import Messages
+from app.logging import get_logger
+from app.logging.decorators import log_database_operation
 
 
 class CRUDUser(CRUDBase):

@@ -4,8 +4,8 @@ from fastapi_users_db_sqlalchemy import SQLAlchemyBaseUserTable
 from sqlalchemy import String, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
-from src.core.constants import Constants
-from src.core.db import Base
+from app.core.constants import Constants
+from app.core.db import Base
 
 
 class UserRole(enum.IntEnum):

@@ -6,12 +6,12 @@ from fastapi import HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from src.api.routers import main_router
-from src.core.config import settings
-from src.core.init_db import create_first_superuser
-from src.logging import app_logger_instance as logger
-from src.logging.middleware import LoggingMiddleware
-from src.logging.error_handler import error_handler
+from app.api.routers import main_router
+from app.core.config import settings
+from app.core.init_db import create_first_superuser
+from app.logging import app_logger_instance as logger
+from app.logging.middleware import LoggingMiddleware
+from app.logging.error_handler import error_handler
 
 
 @asynccontextmanager
