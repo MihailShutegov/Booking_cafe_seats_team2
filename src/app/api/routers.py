@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from src.api.endpoints import (
+from app.api.endpoints import (
     user_router
 )
 

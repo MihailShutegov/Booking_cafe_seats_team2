@@ -1,6 +1,6 @@
 from fastapi import HTTPException, status
 
-from src.core.constants import Messages
+from app.core.constants import Messages
 
 
 def validate_not_self_deletion(admin_id: int, target_id: int) -> None:

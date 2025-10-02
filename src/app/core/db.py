@@ -10,7 +10,7 @@ from sqlalchemy.orm import (
     sessionmaker,
 )
 
-from src.core.config import get_async_db_url
+from app.core.config import get_async_db_url
 
 
 def utcnow() -> datetime:

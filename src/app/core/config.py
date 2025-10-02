@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     postgres_host: str
 
     class Config:
-        env_file = '.env'
+        env_file = '../infra/.env'
 
 
 settings = Settings()

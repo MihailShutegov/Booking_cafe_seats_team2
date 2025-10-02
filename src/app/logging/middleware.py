@@ -5,11 +5,11 @@ import jwt
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from src.core.config import settings
-from src.core.db import get_async_session
-from src.models.user import User
-from src.logging import get_logger
-from src.logging.decorators import log_http_request
+from app.core.config import settings
+from app.core.db import get_async_session
+from app.models.user import User
+from app.logging import get_logger
+from app.logging.decorators import log_http_request
 
 
 class LoggingMiddleware(BaseHTTPMiddleware):

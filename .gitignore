@@ -165,9 +165,7 @@ cython_debug/
 .vscode/
 
 # Project documents
-docs/
-.docs/
-.doc/
+
 
 # Dev files
 commands.txt

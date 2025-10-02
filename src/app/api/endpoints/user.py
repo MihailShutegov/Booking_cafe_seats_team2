@@ -4,11 +4,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.api.validators import validate_not_self_deletion
-from src.core.constants import Constants, Descriptions, Messages
-from src.core.db import get_async_session
-from src.logging import get_logger, log_user_action
-from src.core.user import (
+from app.api.validators import validate_not_self_deletion
+from app.core.constants import Constants, Descriptions, Messages
+from app.core.db import get_async_session
+from app.logging import get_logger, log_user_action
+from app.core.user import (
     admin_or_manager,
     auth_backend,
     current_administrator,
@@ -18,9 +18,9 @@ from src.core.user import (
     get_user_manager,
     optional_current_user,
 )
-from src.crud.user import user_crud
-from src.models.user import User
-from src.schemas.user import UserCreate, UserRead, UserUpdate
+from app.crud.user import user_crud
+from app.models.user import User
+from app.schemas.user import UserCreate, UserRead, UserUpdate
 
 
 router = APIRouter()

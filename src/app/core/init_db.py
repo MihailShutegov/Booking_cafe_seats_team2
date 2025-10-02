@@ -3,11 +3,11 @@ import contextlib
 from fastapi_users.exceptions import UserAlreadyExists
 from pydantic import EmailStr
 
-from src.core.config import settings
-from src.core.db import get_async_session
-from src.core.user import get_user_db, get_user_manager
-from src.schemas.user import UserCreate
-from src.logging import get_logger
+from app.core.config import settings
+from app.core.db import get_async_session
+from app.core.user import get_user_db, get_user_manager
+from app.schemas.user import UserCreate
+from app.logging import get_logger
 
 
 get_async_session_context = contextlib.asynccontextmanager(get_async_session)
