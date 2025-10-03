@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -8,6 +8,7 @@ from app.api.validators import validate_not_self_deletion
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
 from app.core.user import (
+    UserManager,
     admin_or_manager,
     auth_backend,
     current_administrator,
@@ -48,8 +49,8 @@ async def login_by_email_or_phone(
     request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     session: AsyncSession = Depends(get_async_session),
-    user_manager=Depends(get_user_manager),
-):
+    user_manager: UserManager = Depends(get_user_manager),
+) -> Dict[str, Any]:
     """Логин пользователя по email или phone."""
     logger.info(f'Попытка входа для пользователя: {form_data.username}')
 
@@ -98,7 +99,7 @@ async def login_by_email_or_phone(
 )
 async def get_current_user_data(
     current_user: User = Depends(current_user),
-):
+) -> UserRead:
     """Получить данные текущего пользователя."""
     return current_user
 
@@ -113,9 +114,9 @@ async def get_current_user_data(
 async def update_current_user(
     user_update: UserUpdate,
     session: AsyncSession = Depends(get_async_session),
-    user_manager=Depends(get_user_manager),
+    user_manager: UserManager = Depends(get_user_manager),
     current_user: User = Depends(current_user),
-):
+) -> UserRead:
     """Обновить данные текущего пользователя."""
     try:
         updated_user = await user_crud.update_user(
@@ -150,13 +151,12 @@ async def get_all_users(
     user: User = Depends(admin_or_manager),
     skip: int = 0,
     limit: int = 100,
-):
+)-> List[UserRead]:
     """Получить список всех активных пользователей.
 
     Доступно администраторам и менеджерам.
     """
-    users = await user_crud.get_multi(session, skip=skip, limit=limit)
-    return users
+    return await user_crud.get_multi(session, skip=skip, limit=limit)
 
 
 @router.post(
@@ -173,9 +173,9 @@ async def get_all_users(
 async def create_user(
     user_create: UserCreate,
     session: AsyncSession = Depends(get_async_session),
-    user_manager=Depends(get_user_manager),
+    user_manager: UserManager = Depends(get_user_manager),
     current: Optional[User] = Depends(optional_current_user),
-):
+) -> UserRead:
     """Создать пользователя.
 
     Логика работы:
@@ -190,8 +190,7 @@ async def create_user(
             )
     else:
         user_create.role = 0
-    user = await user_crud.create_user(user_create, session, user_manager)
-    return user
+    return await user_crud.create_user(user_create, session, user_manager)
 
 
 @router.get(
@@ -206,7 +205,7 @@ async def get_user_by_id(
     id: int,
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(admin_or_manager),
-):
+) -> UserRead:
     """Получить пользователя по ID.
 
     Доступно администраторам и менеджерам.

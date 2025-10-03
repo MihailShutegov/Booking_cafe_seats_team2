@@ -5,7 +5,8 @@ from app.core.config import settings
 
 
 def validate_phone(phone: Optional[str]) -> Optional[str]:
-    """Валидация телефона:
+    """Валидация телефона.
+
     - Формат: +7XXXXXXXXXX (11 цифр)
     """
     if phone is None or phone.strip() == '':
@@ -19,7 +20,8 @@ def validate_phone(phone: Optional[str]) -> Optional[str]:
 
 
 def validate_tg_id(tg_id: Optional[str]) -> Optional[str]:
-    """Валидация Telegram ID:
+    """Валидация Telegram ID.
+
     - Должен содержать только цифры
     - Должен быть положительным числом
     """
@@ -34,7 +36,8 @@ def validate_tg_id(tg_id: Optional[str]) -> Optional[str]:
 
 
 def validate_password(value: str) -> str:
-    """Валидация пароля:
+    """Валидация пароля.
+
     - Минимум 8 символов
     - Минимум одна заглавная буква
     - Минимум одна строчная буква

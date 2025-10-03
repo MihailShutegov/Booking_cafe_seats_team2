@@ -134,7 +134,8 @@ def _extract_user_info(args: tuple, kwargs: dict) -> dict:
     # Ищем пользователя в kwargs
     for key, value in kwargs.items():
         if key in ['user', 'current_user', 'current'] and hasattr(
-            value, 'username',
+            value,
+            'username',
         ):
             user_info['username'] = getattr(value, 'username', 'SYSTEM')
             user_info['id'] = getattr(value, 'id', 'SYSTEM')
