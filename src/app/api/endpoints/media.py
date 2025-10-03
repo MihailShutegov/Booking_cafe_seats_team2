@@ -91,7 +91,8 @@ async def upload_media(
     contents = await file.read()
 
     if not ImageProcessor.validate_image_size(
-        len(contents), Constants.MAX_FILE_SIZE,
+        len(contents),
+        Constants.MAX_FILE_SIZE,
     ):
         raise HTTPException(
             status_code=Constants.HTTP_400_BAD_REQUEST,
@@ -100,7 +101,8 @@ async def upload_media(
 
     try:
         jpg_contents = await ImageProcessor.convert_to_jpg(
-            contents, file.filename,
+            contents,
+            file.filename,
         )
     except Exception:
         raise HTTPException(

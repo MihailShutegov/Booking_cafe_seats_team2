@@ -29,8 +29,8 @@ class Constants:
 
     # Media constants
     MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
-    ALLOWED_CONTENT_TYPES = ["image/jpeg", "image/png", "image/jpg"]
-    MEDIA_DIR = "media"
+    ALLOWED_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/jpg']
+    MEDIA_DIR = 'media'
 
 
 class Messages:
@@ -61,19 +61,19 @@ class Messages:
     EMAIL_ALREADY_EXISTS_MSG = 'Email уже используется другим пользователем'
 
     # Media messages
-    MEDIA_NOT_FOUND_MSG = "Медиафайл не найден"
-    MEDIA_FILE_NOT_FOUND_MSG = "Файл медиа не найден на сервере"
-    INVALID_FILE_TYPE_MSG = "Недопустимый тип файла. Разрешены JPG и PNG"
-    FILE_TOO_LARGE_MSG = "Файл слишком большой. Максимальный размер - 5MB"
-    FILE_SAVE_ERROR_MSG = "Ошибка при сохранении файла"
-    IMAGE_PROCESSING_ERROR_MSG = "Ошибка обработки изображения"
+    MEDIA_NOT_FOUND_MSG = 'Медиафайл не найден'
+    MEDIA_FILE_NOT_FOUND_MSG = 'Файл медиа не найден на сервере'
+    INVALID_FILE_TYPE_MSG = 'Недопустимый тип файла. Разрешены JPG и PNG'
+    FILE_TOO_LARGE_MSG = 'Файл слишком большой. Максимальный размер - 5MB'
+    FILE_SAVE_ERROR_MSG = 'Ошибка при сохранении файла'
+    IMAGE_PROCESSING_ERROR_MSG = 'Ошибка обработки изображения'
 
     # Actions messages
-    ACTION_NOT_FOUND_MSG = "Акция не найдена"
-    ACTION_NOT_AVAILABLE_MSG = "Акция недоступна"
-    ACTION_DELETED_MSG = "Акция успешно удалена"
-    VALIDATION_ERROR_MSG = "Ошибка валидации данных"
-    UNAUTHORIZED_ACCESS_MSG = "Неавторизованный доступ"
+    ACTION_NOT_FOUND_MSG = 'Акция не найдена'
+    ACTION_NOT_AVAILABLE_MSG = 'Акция недоступна'
+    ACTION_DELETED_MSG = 'Акция успешно удалена'
+    VALIDATION_ERROR_MSG = 'Ошибка валидации данных'
+    UNAUTHORIZED_ACCESS_MSG = 'Неавторизованный доступ'
 
 
 class Descriptions:

@@ -30,10 +30,12 @@ router = APIRouter()
 )
 async def get_actions(
     show_all: bool = Query(
-        False, description=Descriptions.SHOW_ALL_DESCRIPTION,
+        False,
+        description=Descriptions.SHOW_ALL_DESCRIPTION,
     ),
     cafe_id: Optional[int] = Query(
-        None, description=Descriptions.CAFE_ID_DESCRIPTION,
+        None,
+        description=Descriptions.CAFE_ID_DESCRIPTION,
     ),
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(current_user),
@@ -167,7 +169,9 @@ async def update_action(
 
     try:
         return await action_crud.update(
-            action, action_update, session,
+            action,
+            action_update,
+            session,
         )
 
     except Exception as e:

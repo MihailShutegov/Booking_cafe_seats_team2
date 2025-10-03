@@ -7,7 +7,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.validators import validate_not_self_deletion
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
-from app.logging import get_logger, log_user_action
 from app.core.user import (
     admin_or_manager,
     auth_backend,
@@ -19,9 +18,9 @@ from app.core.user import (
     optional_current_user,
 )
 from app.crud.user import user_crud
+from app.logging import get_logger, log_user_action
 from app.models.user import User
 from app.schemas.user import UserCreate, UserRead, UserUpdate
-
 
 router = APIRouter()
 logger = get_logger('user_endpoints')
@@ -30,8 +29,7 @@ logger = get_logger('user_endpoints')
 auth_router = fastapi_users.get_auth_router(auth_backend)
 # Удаляем роут логина из стандартного роутера
 auth_router.routes = [
-    route for route in auth_router.routes
-    if not route.path.endswith('/login')
+    route for route in auth_router.routes if not route.path.endswith('/login')
 ]
 router.include_router(
     auth_router,
@@ -58,35 +56,36 @@ async def login_by_email_or_phone(
     user = await user_manager.get_by_email_or_phone(form_data.username)
     if not user:
         logger.warning(
-            f'Ошибка входа: пользователь не найден: {form_data.username}'
+            f'Ошибка входа: пользователь не найден: {form_data.username}',
         )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=Messages.INVALID_USERNAME_OR_PASSWORD_MSG
+            detail=Messages.INVALID_USERNAME_OR_PASSWORD_MSG,
         )
 
     if not user_manager.password_helper.verify_and_update(
-        form_data.password, user.hashed_password
+        form_data.password,
+        user.hashed_password,
     )[0]:
         logger.warning(
             f'Ошибка входа: неверный пароль для пользователя: '
-            f'{form_data.username}'
+            f'{form_data.username}',
         )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=Messages.INVALID_USERNAME_OR_PASSWORD_MSG
+            detail=Messages.INVALID_USERNAME_OR_PASSWORD_MSG,
         )
 
     strategy = get_jwt_strategy()
     access_token = await strategy.write_token(user)
 
     logger.info(
-        f'Успешный вход пользователя: {user.username} (ID: {user.id})'
+        f'Успешный вход пользователя: {user.username} (ID: {user.id})',
     )
 
     return {
         'access_token': access_token,
-        'token_type': 'bearer'
+        'token_type': 'bearer',
     }
 
 
@@ -120,19 +119,21 @@ async def update_current_user(
     """Обновить данные текущего пользователя."""
     try:
         updated_user = await user_crud.update_user(
-            current_user.id, user_update, session, user_manager
+            current_user.id,
+            user_update,
+            session,
+            user_manager,
         )
         if not updated_user:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=Messages.USER_NOT_FOUND_MSG
+                detail=Messages.USER_NOT_FOUND_MSG,
             )
         return updated_user
     except ValueError as e:
-
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
+            detail=str(e),
         )
 
 
@@ -142,7 +143,7 @@ async def update_current_user(
     tags=Constants.USERS_TAGS,
     summary=Descriptions.GET_ALL_USERS_SUMMARY,
     description='Получить список всех пользователей. '
-                'Доступно администраторам и менеджерам.',
+    'Доступно администраторам и менеджерам.',
 )
 async def get_all_users(
     session: AsyncSession = Depends(get_async_session),
@@ -165,8 +166,8 @@ async def get_all_users(
     status_code=status.HTTP_201_CREATED,
     summary='Создать пользователя',
     description='Создать нового пользователя. '
-                'Для неавторизованных: создает USER. '
-                'Для админ/менеджер: создает с любой ролью.',
+    'Для неавторизованных: создает USER. '
+    'Для админ/менеджер: создает с любой ролью.',
 )
 @log_user_action('создание', 'пользователь')
 async def create_user(
@@ -185,7 +186,7 @@ async def create_user(
         if current.role not in [1, 2]:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=Messages.INSUFFICIENT_PERMISSIONS_CREATE_MSG
+                detail=Messages.INSUFFICIENT_PERMISSIONS_CREATE_MSG,
             )
     else:
         user_create.role = 0
@@ -199,7 +200,7 @@ async def create_user(
     tags=Constants.USERS_TAGS,
     summary='Получить пользователя по ID',
     description='Получить данные пользователя по ID. '
-                'Доступно администраторам и менеджерам.',
+    'Доступно администраторам и менеджерам.',
 )
 async def get_user_by_id(
     id: int,
@@ -214,7 +215,7 @@ async def get_user_by_id(
     if not user_obj:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=Messages.USER_NOT_FOUND_MSG
+            detail=Messages.USER_NOT_FOUND_MSG,
         )
     return user_obj
 
@@ -225,7 +226,7 @@ async def get_user_by_id(
     tags=Constants.USERS_TAGS,
     summary='Обновить пользователя по ID',
     description='Обновить данные пользователя по ID. '
-                'Доступно администраторам и менеджерам.',
+    'Доступно администраторам и менеджерам.',
 )
 @log_user_action('обновление', 'пользователь')
 async def update_user_by_id(
@@ -240,12 +241,15 @@ async def update_user_by_id(
     Доступно администраторам и менеджерам.
     """
     updated_user = await user_crud.update_user(
-        id, user_update, session, user_manager
+        id,
+        user_update,
+        session,
+        user_manager,
     )
     if not updated_user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=Messages.USER_NOT_FOUND_MSG
+            detail=Messages.USER_NOT_FOUND_MSG,
         )
     return updated_user
 
@@ -256,8 +260,8 @@ async def update_user_by_id(
     tags=Constants.USERS_TAGS,
     summary=Descriptions.DELETE_USER_SUMMARY,
     description='Деактивировать пользователя по ID. '
-                'Устанавливает is_active=False. '
-                'Доступно только администраторам.',
+    'Устанавливает is_active=False. '
+    'Доступно только администраторам.',
 )
 @log_user_action('деактивация', 'пользователь')
 async def deactivate_user_by_id(
@@ -270,14 +274,13 @@ async def deactivate_user_by_id(
     Устанавливает is_active=False (мягкое удаление).
     Только для администраторов.
     """
-
     validate_not_self_deletion(admin.id, id)
 
     deactivated_user = await user_crud.deactivate(id, session)
     if not deactivated_user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=Messages.USER_NOT_FOUND_MSG
+            detail=Messages.USER_NOT_FOUND_MSG,
         )
 
-    return None
+    return
