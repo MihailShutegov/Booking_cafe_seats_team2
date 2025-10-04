@@ -4,7 +4,7 @@ from typing import Any, Dict, Optional
 from fastapi import HTTPException, Request, status
 from fastapi.responses import JSONResponse
 
-from app.logging import get_logger
+from app.logging.logger import get_logger
 
 
 class ErrorHandler:
