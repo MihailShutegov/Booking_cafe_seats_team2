@@ -1,4 +1,4 @@
-from sqlalchemy import JSON, Boolean, Text
+from sqlalchemy import JSON, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -16,11 +16,10 @@ class Action(Base):
         UUID(as_uuid=True),
         nullable=True,
     )
-    is_active: Mapped[bool] = mapped_column(
-        Boolean,
-        default=True,
-        nullable=False,
-    )
+
+    # Relationships (закомментированы, т. к. модели могут быть еще не созданы)
+    # cafes = relationship("Cafe", back_populates="actions")
+    # media = relationship("Media", back_populates="action")
 
     def __str__(self) -> str:
         return f'Action(id={self.id}, description={self.description[:50]}...)'
