@@ -5,8 +5,8 @@ from app.core.config import settings
 
 
 def validate_phone(phone: Optional[str]) -> Optional[str]:
-    """
-    Валидация телефона:
+    """Валидация телефона.
+
     - Формат: +7XXXXXXXXXX (11 цифр)
     """
     if phone is None or phone.strip() == '':
@@ -14,14 +14,14 @@ def validate_phone(phone: Optional[str]) -> Optional[str]:
     phone = phone.strip()
     if not re.fullmatch(settings.phone_pattern, phone):
         raise ValueError(
-            'Телефон должен быть в формате +7XXXXXXXXXX (11 цифр)'
+            'Телефон должен быть в формате +7XXXXXXXXXX (11 цифр)',
         )
     return phone
 
 
 def validate_tg_id(tg_id: Optional[str]) -> Optional[str]:
-    """
-    Валидация Telegram ID:
+    """Валидация Telegram ID.
+
     - Должен содержать только цифры
     - Должен быть положительным числом
     """
@@ -36,8 +36,8 @@ def validate_tg_id(tg_id: Optional[str]) -> Optional[str]:
 
 
 def validate_password(value: str) -> str:
-    """
-    Валидация пароля:
+    """Валидация пароля.
+
     - Минимум 8 символов
     - Минимум одна заглавная буква
     - Минимум одна строчная буква
@@ -48,12 +48,12 @@ def validate_password(value: str) -> str:
 
     if not re.search(r'[A-Z]', value):
         raise ValueError(
-            'Пароль должен содержать минимум одну заглавную букву'
+            'Пароль должен содержать минимум одну заглавную букву',
         )
 
     if not re.search(r'[a-z]', value):
         raise ValueError(
-            'Пароль должен содержать минимум одну строчную букву'
+            'Пароль должен содержать минимум одну строчную букву',
         )
 
     if not re.search(r'\d', value):
