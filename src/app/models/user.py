@@ -1,7 +1,7 @@
 import enum
 
 from fastapi_users_db_sqlalchemy import SQLAlchemyBaseUserTable
-from sqlalchemy import String, Integer
+from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.constants import Constants
@@ -20,25 +20,25 @@ class User(SQLAlchemyBaseUserTable[int], Base):
     # Переопределяем email, чтобы сделать его опциональным
     email: Mapped[str | None] = mapped_column(
         String(length=Constants.STRING_LEN),
-        nullable=True
+        nullable=True,
     )
 
     username: Mapped[str] = mapped_column(
         String(length=Constants.STRING_LEN),
-        index=False
+        index=False,
         )
     phone: Mapped[str | None] = mapped_column(
         String(length=Constants.STRING_LEN),
-        nullable=True
+        nullable=True,
         )
     tg_id: Mapped[str | None] = mapped_column(
         String(length=Constants.STRING_LEN),
-        nullable=True
+        nullable=True,
         )
     role: Mapped[UserRole] = mapped_column(
         Integer,
         default=UserRole.USER,
-        nullable=False
+        nullable=False,
     )
 
     def __str__(self):

@@ -7,9 +7,9 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.config import settings
 from app.core.db import get_async_session
-from app.models.user import User
 from app.logging import get_logger
 from app.logging.decorators import log_http_request
+from app.models.user import User
 
 
 class LoggingMiddleware(BaseHTTPMiddleware):
@@ -22,7 +22,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
     async def dispatch(
         self,
         request: Request,
-        call_next: Callable
+        call_next: Callable,
     ) -> Response:
         """Обрабатывает HTTP запрос и логирует его."""
         start_time = time.time()
@@ -32,7 +32,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
         log_http_request(
             request.method,
             str(request.url.path),
-            user_info
+            user_info,
         )
 
         try:
@@ -47,7 +47,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
                 f'Статус: {response.status_code}, '
                 f'Время: {process_time:.3f}s - '
                 f'Пользователь: {user_info.get("username", "SYSTEM")} '
-                f'(ID: {user_info.get("id", "SYSTEM")})'
+                f'(ID: {user_info.get("id", "SYSTEM")})',
             )
 
             return response
@@ -61,7 +61,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
                 f'Время: {process_time:.3f}s, '
                 f'Ошибка: {str(e)} - '
                 f'Пользователь: {user_info.get("username", "SYSTEM")} '
-                f'(ID: {user_info.get("id", "SYSTEM")})'
+                f'(ID: {user_info.get("id", "SYSTEM")})',
             )
 
             raise
@@ -83,7 +83,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
                     token,
                     settings.secret,
                     algorithms=['HS256'],
-                    audience=["fastapi-users:auth"]
+                    audience=["fastapi-users:auth"],
                 )
 
                 # Извлекаем информацию о пользователе
@@ -97,7 +97,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
             except (
                 jwt.InvalidTokenError,
                 jwt.ExpiredSignatureError,
-                KeyError
+                KeyError,
             ) as e:
                 # Если токен невалидный или истек, оставляем SYSTEM
                 self.logger.debug(f'Ошибка декодирования JWT токена: {e}')
@@ -120,7 +120,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
                 if user:
                     return {
                         'username': user.username,
-                        'id': str(user.id)
+                        'id': str(user.id),
                     }
             finally:
                 await session.close()

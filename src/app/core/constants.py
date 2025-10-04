@@ -4,6 +4,8 @@ from app.core.config import settings
 class Constants:
     AUTH_PREFIX = '/auth'
     AUTH_TAGS = ('auth',)
+    BOOKING_PREFIX = '/booking'
+    BOOKING_TAGS = ('booking',)
     REGISTER_PREFIX = '/auth'
     USERS_PREFIX = '/users'
     USERS_TAGS = ('users',)
@@ -11,6 +13,8 @@ class Constants:
     JWT_AUTH_BACKEND_NAME = 'jwt'
     NAME_MIN_LEN = 1
     NAME_MAX_LEN = 50
+    NOTE_MIN_LENGTH = 1
+    NOTE_MAX_LENGTH = 255
     STRING_LEN = 120
 
     # HTTP Status Codes

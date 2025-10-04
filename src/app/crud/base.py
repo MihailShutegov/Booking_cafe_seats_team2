@@ -16,7 +16,7 @@ class CRUDBase:
     ):
         """Получить объект по ID."""
         db_obj = await session.execute(
-            select(self.model).where(self.model.id == obj_id)
+            select(self.model).where(self.model.id == obj_id),
         )
         return db_obj.scalar_one_or_none()
 
@@ -29,8 +29,8 @@ class CRUDBase:
         """Получить объект по атрибуту."""
         db_obj = await session.execute(
             select(self.model).where(
-                getattr(self.model, attr_name) == attr_value
-            )
+                getattr(self.model, attr_name) == attr_value,
+            ),
         )
         return db_obj.scalar_one_or_none()
 
@@ -42,7 +42,7 @@ class CRUDBase:
     ):
         """Получить список объектов с пагинацией."""
         db_objs = await session.execute(
-            select(self.model).offset(skip).limit(limit)
+            select(self.model).offset(skip).limit(limit),
         )
         return db_objs.scalars().all()
 

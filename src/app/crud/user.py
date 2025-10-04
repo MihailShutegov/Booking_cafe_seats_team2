@@ -3,13 +3,14 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.constants import Messages
+
 # Импорт get_user_manager убран для избежания циклического импорта
 from app.crud.base import CRUDBase
-from app.models.user import User, UserRole
-from app.schemas.user import UserCreate, UserUpdate
-from app.core.constants import Messages
 from app.logging import get_logger
 from app.logging.decorators import log_database_operation
+from app.models.user import User, UserRole
+from app.schemas.user import UserCreate, UserUpdate
 
 
 class CRUDUser(CRUDBase):
@@ -28,29 +29,29 @@ class CRUDUser(CRUDBase):
         """Получить активного пользователя по ID."""
         user_info = {
             'username': current_user.username if current_user else 'SYSTEM',
-            'id': current_user.id if current_user else 'SYSTEM'
+            'id': current_user.id if current_user else 'SYSTEM',
         }
 
         log_database_operation(
-            'чтение', 'users', user_id, user_info
+            'чтение', 'users', user_id, user_info,
         )
 
         self.logger.debug(f'Поиск активного пользователя по ID: {user_id}')
         result = await session.execute(
             select(self.model).where(
                 self.model.id == user_id,
-                self.model.is_active.is_(True)
-            )
+                self.model.is_active.is_(True),
+            ),
         )
         user = result.scalar_one_or_none()
         if user:
             self.logger.debug(
                 f'Найден активный пользователь: {user.username} '
-                f'(ID: {user.id})'
+                f'(ID: {user.id})',
             )
         else:
             self.logger.warning(
-                f'Активный пользователь не найден для ID: {user_id}'
+                f'Активный пользователь не найден для ID: {user_id}',
             )
         return user
 
@@ -103,7 +104,7 @@ class CRUDUser(CRUDBase):
             select(self.model)
             .where(self.model.is_active.is_(True))
             .offset(skip)
-            .limit(limit)
+            .limit(limit),
         )
         return result.scalars().all()
 
@@ -126,30 +127,30 @@ class CRUDUser(CRUDBase):
         """Создать пользователя через user_manager."""
         user_info = {
             'username': current_user.username if current_user else 'SYSTEM',
-            'id': current_user.id if current_user else 'SYSTEM'
+            'id': current_user.id if current_user else 'SYSTEM',
         }
 
         # user_manager должен быть передан извне
         if user_manager is None:
             raise ValueError(
-                "user_manager обязателен для создания пользователя"
+                "user_manager обязателен для создания пользователя",
             )
 
         # Логируем создание пользователя
         log_database_operation(
-            'создание', 'users', None, user_info
+            'создание', 'users', None, user_info,
         )
 
         self.logger.info(
             f'Создание пользователя {user_create.username} '
             f'(email: {user_create.email}) пользователем '
-            f'{user_info["username"]} (ID: {user_info["id"]})'
+            f'{user_info["username"]} (ID: {user_info["id"]})',
         )
 
         # Создаем пользователя напрямую через SQLAlchemy
         # Хешируем пароль
         hashed_password = user_manager.password_helper.hash(
-            user_create.password
+            user_create.password,
         )
 
         # Определяем email для пользователя
@@ -166,7 +167,7 @@ class CRUDUser(CRUDBase):
             hashed_password=hashed_password,
             is_active=True,
             is_superuser=False,
-            is_verified=False
+            is_verified=False,
         )
 
         session.add(user)
@@ -175,13 +176,13 @@ class CRUDUser(CRUDBase):
 
         # Логируем успешное создание
         log_database_operation(
-            'создание', 'users', user.id, user_info
+            'создание', 'users', user.id, user_info,
         )
 
         self.logger.info(
             f'Пользователь {user_create.username} успешно создан '
             f'с ID {user.id} пользователем {user_info["username"]} '
-            f'(ID: {user_info["id"]})'
+            f'(ID: {user_info["id"]})',
         )
 
         return user
@@ -197,7 +198,7 @@ class CRUDUser(CRUDBase):
         """Обновить пользователя через user_manager."""
         user_info = {
             'username': current_user.username if current_user else 'SYSTEM',
-            'id': current_user.id if current_user else 'SYSTEM'
+            'id': current_user.id if current_user else 'SYSTEM',
         }
 
         user = await self.get(user_id, session, current_user)
@@ -206,17 +207,17 @@ class CRUDUser(CRUDBase):
 
         if user_manager is None:
             raise ValueError(
-                "user_manager обязателен для обновления пользователя"
+                "user_manager обязателен для обновления пользователя",
             )
 
         # Логируем обновление пользователя
         log_database_operation(
-            'обновление', 'users', user_id, user_info
+            'обновление', 'users', user_id, user_info,
         )
 
         self.logger.info(
             f'Обновление пользователя {user.username} (ID: {user_id}) '
-            f'пользователем {user_info["username"]} (ID: {user_info["id"]})'
+            f'пользователем {user_info["username"]} (ID: {user_info["id"]})',
         )
 
         # Обновляем пользователя напрямую через SQLAlchemy
@@ -235,7 +236,7 @@ class CRUDUser(CRUDBase):
                 if existing_user and existing_user.id != user.id:
                     # Email уже занят другим пользователем
                     raise ValueError(
-                        Messages.EMAIL_ALREADY_EXISTS_MSG
+                        Messages.EMAIL_ALREADY_EXISTS_MSG,
                     )
                 # Email свободен - оставляем для обновления
 
@@ -248,10 +249,10 @@ class CRUDUser(CRUDBase):
         if 'password' in update_data:
             if user_manager is None:
                 raise ValueError(
-                    "user_manager обязателен для обновления пароля"
+                    "user_manager обязателен для обновления пароля",
                 )
             user.hashed_password = user_manager.password_helper.hash(
-                update_data['password']
+                update_data['password'],
             )
 
         # Сохраняем изменения
@@ -270,7 +271,7 @@ class CRUDUser(CRUDBase):
         """Деактивировать пользователя (мягкое удаление)."""
         user_info = {
             'username': current_user.username if current_user else 'SYSTEM',
-            'id': current_user.id if current_user else 'SYSTEM'
+            'id': current_user.id if current_user else 'SYSTEM',
         }
 
         # Получаем пользователя без фильтра is_active
@@ -280,12 +281,12 @@ class CRUDUser(CRUDBase):
 
         # Логируем деактивацию пользователя
         log_database_operation(
-            'деактивация', 'users', user_id, user_info
+            'деактивация', 'users', user_id, user_info,
         )
 
         self.logger.info(
             f'Деактивация пользователя {user.username} (ID: {user_id}) '
-            f'пользователем {user_info["username"]} (ID: {user_info["id"]})'
+            f'пользователем {user_info["username"]} (ID: {user_info["id"]})',
         )
 
         user.is_active = False
@@ -296,7 +297,7 @@ class CRUDUser(CRUDBase):
         self.logger.info(
             f'Пользователь {user.username} (ID: {user_id}) '
             f'успешно деактивирован пользователем {user_info["username"]} '
-            f'(ID: {user_info["id"]})'
+            f'(ID: {user_info["id"]})',
         )
 
         return user
@@ -310,8 +311,8 @@ class CRUDUser(CRUDBase):
         result = await session.execute(
             select(self.model).where(
                 self.model.role == role,
-                self.model.is_active.is_(True)
-            )
+                self.model.is_active.is_(True),
+            ),
         )
         return result.scalars().all()
 

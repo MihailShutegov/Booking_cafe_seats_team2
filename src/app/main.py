@@ -1,8 +1,6 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
-
-from fastapi import HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -10,8 +8,8 @@ from app.api.routers import main_router
 from app.core.config import settings
 from app.core.init_db import create_first_superuser
 from app.logging import app_logger_instance as logger
-from app.logging.middleware import LoggingMiddleware
 from app.logging.error_handler import error_handler
+from app.logging.middleware import LoggingMiddleware
 
 
 @asynccontextmanager
@@ -41,15 +39,15 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(
     request: Request,
-    exc: RequestValidationError
+    exc: RequestValidationError,
 ):
     """Обработчик ошибок валидации."""
     logger.error(
-        f'Ошибка валидации: {exc.errors()} - Путь: {request.url.path}'
+        f'Ошибка валидации: {exc.errors()} - Путь: {request.url.path}',
     )
     return JSONResponse(
         status_code=422,
-        content={'detail': exc.errors(), 'status_code': 422}
+        content={'detail': exc.errors(), 'status_code': 422},
     )
 
 
@@ -57,5 +55,6 @@ async def validation_exception_handler(
 async def general_exception_handler(request: Request, exc: Exception):
     """Обработчик общих исключений."""
     return await error_handler.handle_general_exception(request, exc)
+
 
 app.include_router(main_router)

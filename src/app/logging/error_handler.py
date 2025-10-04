@@ -17,7 +17,7 @@ class ErrorHandler:
         self,
         request: Request,
         exc: HTTPException,
-        user_info: Optional[Dict[str, Any]] = None
+        user_info: Optional[Dict[str, Any]] = None,
     ) -> JSONResponse:
         """Обрабатывает HTTP исключения с логированием."""
         username = (
@@ -29,7 +29,7 @@ class ErrorHandler:
             f'HTTP ошибка {exc.status_code}: {exc.detail} - '
             f'Путь: {request.url.path}, '
             f'Метод: {request.method}, '
-            f'Пользователь: {username} (ID: {user_id})'
+            f'Пользователь: {username} (ID: {user_id})',
         )
 
         return JSONResponse(
@@ -37,15 +37,15 @@ class ErrorHandler:
             content={
                 'detail': exc.detail,
                 'status_code': exc.status_code,
-                'path': str(request.url.path)
-            }
+                'path': str(request.url.path),
+            },
         )
 
     async def handle_general_exception(
         self,
         request: Request,
         exc: Exception,
-        user_info: Optional[Dict[str, Any]] = None
+        user_info: Optional[Dict[str, Any]] = None,
     ) -> JSONResponse:
         """Обрабатывает общие исключения с детальным логированием."""
         username = (
@@ -61,7 +61,7 @@ class ErrorHandler:
             f'Путь: {request.url.path}, '
             f'Метод: {request.method}, '
             f'Пользователь: {username} (ID: {user_id}) - '
-            f'Traceback: {tb}'
+            f'Traceback: {tb}',
         )
 
         return JSONResponse(
@@ -69,8 +69,8 @@ class ErrorHandler:
             content={
                 'detail': 'Внутренняя ошибка сервера',
                 'status_code': 500,
-                'path': str(request.url.path)
-            }
+                'path': str(request.url.path),
+            },
         )
 
     def log_validation_error(
@@ -78,7 +78,7 @@ class ErrorHandler:
         field: str,
         value: Any,
         error_message: str,
-        user_info: Optional[Dict[str, Any]] = None
+        user_info: Optional[Dict[str, Any]] = None,
     ) -> None:
         """Логирует ошибки валидации."""
         username = (
@@ -89,7 +89,7 @@ class ErrorHandler:
         self.logger.warning(
             f'Ошибка валидации поля {field}: {error_message} - '
             f'Значение: {value}, '
-            f'Пользователь: {username} (ID: {user_id})'
+            f'Пользователь: {username} (ID: {user_id})',
         )
 
     def log_database_error(
@@ -97,7 +97,7 @@ class ErrorHandler:
         operation: str,
         table: str,
         error: Exception,
-        user_info: Optional[Dict[str, Any]] = None
+        user_info: Optional[Dict[str, Any]] = None,
     ) -> None:
         """Логирует ошибки базы данных."""
         username = (
@@ -109,19 +109,19 @@ class ErrorHandler:
             f'Ошибка базы данных при {operation} в таблице {table}: '
             f'{str(error)} - '
             f'Пользователь: {username} (ID: {user_id}) - '
-            f'Traceback: {traceback.format_exc()}'
+            f'Traceback: {traceback.format_exc()}',
         )
 
     def log_authentication_error(
         self,
         username: str,
         error_type: str,
-        additional_info: str = ''
+        additional_info: str = '',
     ) -> None:
         """Логирует ошибки аутентификации."""
         self.logger.warning(
             f'Ошибка аутентификации для пользователя {username}: '
-            f'{error_type} - {additional_info}'
+            f'{error_type} - {additional_info}',
         )
 
     def log_authorization_error(
@@ -129,13 +129,13 @@ class ErrorHandler:
         username: str,
         user_id: str,
         required_permission: str,
-        resource: str
+        resource: str,
     ) -> None:
         """Логирует ошибки авторизации."""
         self.logger.warning(
             f'Ошибка авторизации: пользователь {username} (ID: {user_id}) '
             f'пытался получить доступ к {resource} без разрешения '
-            f'{required_permission}'
+            f'{required_permission}',
         )
 
 

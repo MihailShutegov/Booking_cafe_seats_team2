@@ -3,9 +3,9 @@ from datetime import datetime, timezone
 from sqlalchemy import Boolean, Column, DateTime, Integer
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import (
-    declared_attr,
-    declarative_base,
     Mapped,
+    declarative_base,
+    declared_attr,
     mapped_column,
     sessionmaker,
 )
@@ -27,17 +27,17 @@ class PreBase:
     id = Column(Integer, primary_key=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=utcnow
+        default=utcnow,
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=utcnow,
-        onupdate=utcnow
+        onupdate=utcnow,
     )
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
-        nullable=False
+        nullable=False,
         )
 
 
