@@ -2,7 +2,7 @@ import functools
 import inspect
 from typing import Any, Callable, Optional
 
-from app.logging import get_logger
+from app.logging.logger import get_logger
 
 
 def log_user_action(

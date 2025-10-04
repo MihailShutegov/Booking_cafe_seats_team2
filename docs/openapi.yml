@@ -1930,10 +1930,16 @@ components:
       title: BookingInfo
     BookingStatus:
       type: integer
-      enum:
-        - 0
-        - 1
-        - 2
+      oneOf:
+        - title: booking
+          const: 0
+          description: Забронировано
+        - title: canceled
+          const: 1
+          description: Отменено
+        - title: active
+          const: 2
+          description: Клиент подошел
       title: BookingStatus
     BookingUpdate:
       properties:
