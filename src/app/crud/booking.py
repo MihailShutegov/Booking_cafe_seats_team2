@@ -48,6 +48,7 @@ class CRUDBooking(CRUDBase):
         user_id: int | None = None,
         cafe_id: int | None = None,
         managed_cafe_ids: list[int] | None = None,
+        active_only: bool = False,
     ) -> list[Booking]:
         """Получение списка бронирований с фильтрацией и связанными данными."""
         query = select(self.model).options(
@@ -67,7 +68,14 @@ class CRUDBooking(CRUDBase):
         if managed_cafe_ids is not None:
             if managed_cafe_ids:
                 query = query.where(self.model.cafe_id.in_(managed_cafe_ids))
-            return []
+            else:
+                return []
+
+        if active_only:
+            query = query.where(
+                self.model.booking_date >= date.today(),
+                self.model.status == BookingStatus.CONFIRMED
+            )
 
         result = await session.execute(query)
         return result.scalars().all()

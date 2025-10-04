@@ -21,6 +21,10 @@ router = APIRouter()
     summary='Получение списка бронирований',
 )
 async def get_all_booking(
+    show_all: bool = Query(
+        False,
+        description='Показывать все бронирования'
+    ),
     cafe_id: int | None = Query(None, description='ID кафе для фильтрации'),
     user_id: int | None = Query(
         None,
@@ -61,6 +65,7 @@ async def get_all_booking(
 
     return await booking_crud.get_multi_with_details(
         session=session,
+        active_only=not show_all,
         **filters,
     )
 
@@ -68,7 +73,7 @@ async def get_all_booking(
 @router.post(
     '/',
     response_model=BookingInfo,
-    status_code=201,
+    status_code=200,
     summary='Создание нового бронирования',
 )
 async def create_booking(
