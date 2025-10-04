@@ -9,6 +9,21 @@ from alembic import context
 
 from app.core.config import get_async_db_url
 from app.core.base import Base
+from app.models import ( # noqa
+    User,
+    Cafe,
+    Dish,
+    Media,
+    Table,
+    TimeSlot,
+    Action,
+    Booking,
+    cafe_managers,
+    cafe_dishes,
+    cafe_actions,
+    booking_tables,
+    booking_time_slots
+)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
