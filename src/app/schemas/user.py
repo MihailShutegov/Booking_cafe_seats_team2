@@ -88,10 +88,12 @@ class UserBase(BaseModel):
     )
 
 
-class UserCreate(UserBase, schemas.CreateUpdateDictModel):
+class UserCreate(schemas.BaseUserCreate, UserBase):
     """Схема для создания пользователя (POST)."""
 
-    password: str
+    # Переопределяем email как опциональный
+    # (у нас есть валидация в UserBase)
+    email: Optional[EmailStr] = None
     role: int = 0  # По умолчанию обычный пользователь
 
     @field_validator('password')
