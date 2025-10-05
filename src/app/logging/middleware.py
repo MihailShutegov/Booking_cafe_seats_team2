@@ -3,6 +3,7 @@ from typing import Callable
 
 import jwt
 from fastapi import Request, Response
+from sqlalchemy import select
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.config import settings
@@ -111,8 +112,6 @@ class LoggingMiddleware(BaseHTTPMiddleware):
             session_gen = get_async_session()
             session = await anext(session_gen)
             try:
-                from sqlalchemy import select
-
                 query = select(User).where(User.id == int(user_id))
                 result = await session.execute(query)
                 user = result.scalar_one_or_none()
