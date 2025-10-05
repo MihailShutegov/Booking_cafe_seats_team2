@@ -4,7 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.validators import validate_not_self_deletion
+from app.api.validators import (
+    validate_not_self_deletion,
+    validate_user_uniqueness,
+)
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
 from app.core.user import (
@@ -150,8 +153,8 @@ async def get_all_users(
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(admin_or_manager),
     skip: int = 0,
-    limit: int = 100,
-)-> List[UserRead]:
+    limit: int = 100
+) -> List[UserRead]:
     """Получить список всех активных пользователей.
 
     Доступно администраторам и менеджерам.
@@ -190,6 +193,22 @@ async def create_user(
             )
     else:
         user_create.role = 0
+
+    # Проверяем уникальность полей
+    try:
+        await validate_user_uniqueness(
+            user_create.email,
+            user_create.username,
+            user_create.phone,
+            session,
+            user_crud
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(e)
+        )
+
     return await user_crud.create_user(user_create, session, user_manager)
 
 
@@ -239,6 +258,35 @@ async def update_user_by_id(
 
     Доступно администраторам и менеджерам.
     """
+    # Получаем текущего пользователя для проверки уникальности
+    current_user = await user_crud.get(id, session)
+    if not current_user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=Messages.USER_NOT_FOUND_MSG,
+        )
+
+    # Проверяем уникальность измененных полей
+    update_data = user_update.model_dump(exclude_unset=True)
+    email_to_check = update_data.get('email', current_user.email)
+    username_to_check = update_data.get('username', current_user.username)
+    phone_to_check = update_data.get('phone', current_user.phone)
+
+    try:
+        await validate_user_uniqueness(
+            email_to_check,
+            username_to_check,
+            phone_to_check,
+            session,
+            user_crud,
+            exclude_user_id=current_user.id
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(e)
+        )
+
     updated_user = await user_crud.update_user(
         id,
         user_update,

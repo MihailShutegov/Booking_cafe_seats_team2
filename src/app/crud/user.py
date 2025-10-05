@@ -3,9 +3,6 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.constants import Messages
-
-# Импорт get_user_manager убран для избежания циклического импорта
 from app.crud.base import CRUDBase
 from app.logging import get_logger
 from app.logging.decorators import log_database_operation
@@ -236,21 +233,9 @@ class CRUDUser(CRUDBase):
         # чтобы избежать проверок уникальности email в FastAPI Users
         update_data = user_update.model_dump(exclude_unset=True)
 
-        # Проверяем email
-        if 'email' in update_data:
-            new_email = update_data['email']
-            if new_email == user.email:
-                # Если email не изменился, исключаем его из обновления
-                del update_data['email']
-            else:
-                # Если email изменился, проверяем уникальность
-                existing_user = await self.get_by_email(new_email, session)
-                if existing_user and existing_user.id != user.id:
-                    # Email уже занят другим пользователем
-                    raise ValueError(
-                        Messages.EMAIL_ALREADY_EXISTS_MSG,
-                    )
-                # Email свободен - оставляем для обновления
+        # Если email не изменился, исключаем его из обновления
+        if 'email' in update_data and update_data['email'] == user.email:
+            del update_data['email']
 
         # Обновляем поля напрямую
         for field, value in update_data.items():
