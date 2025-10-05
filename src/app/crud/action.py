@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.crud.base import CRUDBase
-from app.models.actions import Action
+from app.models.action import Action
 
 
 class CRUDAction(CRUDBase):
