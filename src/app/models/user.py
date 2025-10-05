@@ -24,25 +24,25 @@ class User(SQLAlchemyBaseUserTable[int], Base):
     # Переопределяем email, чтобы сделать его опциональным
     email: Mapped[str | None] = mapped_column(
         String(length=Constants.STRING_LEN),
-        nullable=True
+        nullable=True,
     )
 
     username: Mapped[str] = mapped_column(
         String(length=Constants.STRING_LEN),
-        index=False
-        )
+        index=False,
+    )
     phone: Mapped[str | None] = mapped_column(
         String(length=Constants.STRING_LEN),
-        nullable=True
-        )
+        nullable=True,
+    )
     tg_id: Mapped[str | None] = mapped_column(
         String(length=Constants.STRING_LEN),
-        nullable=True
-        )
+        nullable=True,
+    )
     role: Mapped[UserRole] = mapped_column(
         Integer,
         default=UserRole.USER,
-        nullable=False
+        nullable=False,
     )
     managed_cafes: Mapped[List['Cafe']] = relationship(
         'Cafe',
@@ -59,4 +59,4 @@ class User(SQLAlchemyBaseUserTable[int], Base):
         return (
             f'User(id={self.id!r}, username={self.username!r}, '
             f'email={self.email!r}, phone={self.phone!r}, role={self.role!r})'
-            )
+        )

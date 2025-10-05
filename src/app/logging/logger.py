@@ -33,7 +33,7 @@ class LoggerConfig:
             level=settings.log_level,
             colorize=settings.log_colorize,
             backtrace=settings.log_backtrace,
-            diagnose=settings.log_diagnose
+            diagnose=settings.log_diagnose,
         )
 
         # File handler for all logs
@@ -48,7 +48,7 @@ class LoggerConfig:
             retention=settings.log_retention,
             compression=settings.log_compression,
             backtrace=settings.log_backtrace,
-            diagnose=settings.log_diagnose
+            diagnose=settings.log_diagnose,
         )
 
         # Error file handler
@@ -63,18 +63,18 @@ class LoggerConfig:
             retention='90 days',
             compression=settings.log_compression,
             backtrace=settings.log_backtrace,
-            diagnose=settings.log_diagnose
+            diagnose=settings.log_diagnose,
         )
 
     def get_logger(self, name: Optional[str] = None):
-        """
-        Get logger instance.
+        """Get logger instance.
 
         Args:
             name: Logger name. If None, returns default logger.
 
         Returns:
             Logger instance.
+
         """
         if name:
             return logger.bind(name=name)
@@ -87,13 +87,13 @@ app_logger_instance = app_logger.get_logger()
 
 
 def get_logger(name: Optional[str] = None):
-    """
-    Get logger instance for specific module.
+    """Get logger instance for specific module.
 
     Args:
         name: Logger name for the module.
 
     Returns:
         Logger instance.
+
     """
     return app_logger.get_logger(name)

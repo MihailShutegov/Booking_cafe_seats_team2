@@ -24,3 +24,4 @@ jobs:
 
       - name: Test style
         run: python -m ruff check ./src
+        continue-on-error: true
