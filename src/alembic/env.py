@@ -14,11 +14,22 @@ from alembic import context
 
 # Импортируем только необходимые базовые модули
 from app.core.config import get_async_db_url
-from app.core.db import Base
-# Обновляем импорты моделей
-from app.models.user import User
-from app.models.media import Media
-from app.models.actions import Action 
+from app.core.base import Base
+from app.models import ( # noqa
+    User,
+    Cafe,
+    Dish,
+    Media,
+    Table,
+    TimeSlot,
+    Action,
+    Booking,
+    cafe_managers,
+    cafe_dishes,
+    cafe_actions,
+    booking_tables,
+    booking_time_slots
+)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

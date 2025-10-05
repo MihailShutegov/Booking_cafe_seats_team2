@@ -88,7 +88,7 @@ class UserBase(BaseModel):
     )
 
 
-class UserCreate(UserBase):
+class UserCreate(UserBase, schemas.CreateUpdateDictModel):
     """Схема для создания пользователя (POST)."""
 
     password: str

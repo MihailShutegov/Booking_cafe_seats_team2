@@ -1,11 +1,15 @@
 import enum
+from typing import List, TYPE_CHECKING
 
 from fastapi_users_db_sqlalchemy import SQLAlchemyBaseUserTable
-from sqlalchemy import Integer, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import String, Integer
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.constants import Constants
 from app.core.db import Base
+
+if TYPE_CHECKING:
+    from app.models import Booking, Cafe
 
 
 class UserRole(enum.IntEnum):
@@ -39,6 +43,16 @@ class User(SQLAlchemyBaseUserTable[int], Base):
         Integer,
         default=UserRole.USER,
         nullable=False,
+    )
+    managed_cafes: Mapped[List['Cafe']] = relationship(
+        'Cafe',
+        secondary='cafe_managers',
+        back_populates='managers',
+        cascade='save-update, merge',
+        overlaps='managers'
+    )
+    bookings: Mapped[List['Booking']] = relationship(
+        'Booking', back_populates='user', cascade='save-update, merge'
     )
 
     def __str__(self):
