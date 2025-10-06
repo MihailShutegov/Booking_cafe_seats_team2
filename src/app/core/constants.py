@@ -64,6 +64,7 @@ class Messages:
         'Недостаточно прав для создания пользователей'
     )
     EMAIL_ALREADY_EXISTS_MSG = 'Email уже используется другим пользователем'
+    LOGOUT_SUCCESS_MSG = 'Вы успешно вышли из системы'
 
     # Media messages
     MEDIA_NOT_FOUND_MSG = 'Медиафайл не найден'
@@ -91,23 +92,56 @@ class Descriptions:
     CAFE_ID_DESCRIPTION = 'ID кафе'
 
     # Endpoint summaries and descriptions
+    # Auth endpoints
+    LOGIN_SUMMARY = 'Логин по email или phone'
+    LOGIN_DESCRIPTION = (
+        'Аутентификация пользователя по email или phone и паролю.'
+    )
+    LOGOUT_SUMMARY = 'Выход из системы'
+    LOGOUT_DESCRIPTION = (
+        'Завершение сессии пользователя. Инвалидирует текущий токен.'
+    )
+
+    # User endpoints
+    GET_CURRENT_USER_SUMMARY = 'Получить данные текущего пользователя'
+    GET_CURRENT_USER_DESCRIPTION = (
+        'Получить данные текущего авторизованного пользователя.'
+    )
+    UPDATE_CURRENT_USER_SUMMARY = 'Обновить данные текущего пользователя'
+    UPDATE_CURRENT_USER_DESCRIPTION = (
+        'Обновить данные текущего авторизованного пользователя.'
+    )
     GET_ALL_USERS_SUMMARY = 'Получить всех пользователей'
     GET_ALL_USERS_DESCRIPTION = (
-        'Получить список всех пользователей. Доступно только '
-        'администраторам и суперпользователям.'
+        'Получить список всех пользователей. '
+        'Доступно администраторам и менеджерам.'
+    )
+    CREATE_USER_SUMMARY = 'Создать пользователя'
+    CREATE_USER_DESCRIPTION = (
+        'Создать нового пользователя. '
+        'Для неавторизованных: создает USER. '
+        'Для админ/менеджер: создает с любой ролью.'
+    )
+    GET_USER_BY_ID_SUMMARY = 'Получить пользователя по ID'
+    GET_USER_BY_ID_DESCRIPTION = (
+        'Получить данные пользователя по ID. '
+        'Доступно администраторам и менеджерам.'
+    )
+    UPDATE_USER_BY_ID_SUMMARY = 'Обновить пользователя по ID'
+    UPDATE_USER_BY_ID_DESCRIPTION = (
+        'Обновить данные пользователя по ID. '
+        'Доступно администраторам и менеджерам.'
     )
     DELETE_USER_SUMMARY = 'Удалить пользователя'
     DELETE_USER_DESCRIPTION = (
-        'Удалить пользователя по ID. Доступно только суперпользователям.'
+        'Деактивировать пользователя по ID. '
+        'Устанавливает is_active=False. '
+        'Доступно только администраторам.'
     )
     CHANGE_PASSWORD_SUMMARY = 'Изменить пароль'
     CHANGE_PASSWORD_DESCRIPTION = (
         'Изменить пароль текущего пользователя. Требуется указать '
         'текущий пароль для подтверждения.'
-    )
-    LOGOUT_SUMMARY = 'Выход из системы'
-    LOGOUT_DESCRIPTION = (
-        'Завершение сессии пользователя. Инвалидирует текущий токен.'
     )
 
     # Media descriptions

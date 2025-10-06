@@ -9,7 +9,6 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from app.core.config import settings
 from app.core.db import get_async_session
 from app.logging import get_logger
-from app.logging.decorators import log_http_request
 from app.models.user import User
 
 
@@ -29,12 +28,6 @@ class LoggingMiddleware(BaseHTTPMiddleware):
         start_time = time.time()
 
         user_info = await self._extract_user_info(request)
-
-        log_http_request(
-            request.method,
-            str(request.url.path),
-            user_info,
-        )
 
         try:
             response = await call_next(request)
