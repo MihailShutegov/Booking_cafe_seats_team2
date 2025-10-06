@@ -172,3 +172,5 @@ commands.txt
 
 # Logs
 logs/
+
+infra/pgdata/
