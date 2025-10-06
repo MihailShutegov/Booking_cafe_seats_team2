@@ -4,27 +4,56 @@ from app.schemas.action import (
     ActionRead,
     ActionUpdate,
 )
+from app.schemas.booking import (
+    BookingCreate,
+    BookingInfo,
+    BookingStatus,
+    BookingUpdate
+)
+from app.schemas.dish import DishCreate, DishInfo, DishUpdate
+from app.schemas.error import CustomError
+from app.schemas.cafe import CafeCreate, CafeInfo, CafeShortInfo, CafeUpdate
 from app.schemas.media import MediaBase, MediaCreate, MediaRead, MediaResponse
 from app.schemas.user import (
     UserBase,
     UserCreate,
     UserRead,
     UserShortInfo,
-    UserUpdate,
+    UserUpdate
 )
 
 __all__ = [
+    'ActionBase',
+    'ActionCreate',
+    'ActionRead',
+    'ActionUpdate',
+    'BookingCreate',
+    'BookingInfo',
+    'BookingStatus',
+    'BookingUpdate',
+    'CafeCreate',
+    'CafeInfo',
+    'CafeShortInfo',
+    'CafeUpdate',
+    'DishCreate',
+    'DishInfo',
+    'DishUpdate',
+    'CustomError',
+    'MediaBase',
+    'MediaCreate',
+    'MediaRead',
+    'MediaResponse',
+    'TableCreate',
+    'TableInfo',
+    'TableShortInfo',
+    'TableUpdate',
+    'TimeSlotCreate',
+    'TimeSlotInfo',
+    'TimeSlotShortInfo',
+    'TimeSlotUpdate',
     'UserBase',
     'UserCreate',
     'UserRead',
     'UserShortInfo',
     'UserUpdate',
-    'MediaBase',
-    'MediaCreate',
-    'MediaRead',
-    'MediaResponse',
-    'ActionBase',
-    'ActionCreate',
-    'ActionRead',
-    'ActionUpdate',
 ]

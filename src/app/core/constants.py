@@ -23,6 +23,7 @@ class Constants:
     MAX_SEAT_NUMBER = 150
     MIN_GUEST_NUMBER = 1
     MAX_GUEST_NUMBER = 1000
+    NOTE_MAX_LENGTH = 500
 
     # HTTP Status Codes
     HTTP_200_OK = 200
