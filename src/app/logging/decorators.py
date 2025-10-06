@@ -2,22 +2,23 @@ import functools
 import inspect
 from typing import Any, Callable, Optional
 
-from app.logging import get_logger
+from app.logging.logger import get_logger
 
 
 def log_user_action(
     action: str,
     entity_type: str = '',
-    include_params: bool = True
+    include_params: bool = True,
 ):
-    """
-    Декоратор для логирования действий пользователя.
+    """Декоратор для логирования действий пользователя.
 
     Args:
         action: Описание действия (например, 'создание', 'обновление')
         entity_type: Тип сущности (например, 'пользователь', 'заказ')
         include_params: Включать ли параметры в лог
+
     """
+
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         async def async_wrapper(*args, **kwargs):
@@ -34,7 +35,7 @@ def log_user_action(
 
             # Логируем начало действия
             logger.info(
-                f'Пользователь {username} (ID: {user_id}) начал {action_desc}'
+                f'Пользователь {username} (ID: {user_id}) начал {action_desc}',
             )
 
             try:
@@ -45,12 +46,12 @@ def log_user_action(
                     logger.info(
                         f'Пользователь {username} (ID: {user_id}) успешно '
                         f'выполнил {action_desc}. '
-                        f'Результат: {_format_result(result)}'
+                        f'Результат: {_format_result(result)}',
                     )
                 else:
                     logger.info(
                         f'Пользователь {username} (ID: {user_id}) успешно '
-                        f'выполнил {action_desc}'
+                        f'выполнил {action_desc}',
                     )
 
                 return result
@@ -59,7 +60,7 @@ def log_user_action(
                 # Логируем ошибку
                 logger.error(
                     f'Ошибка при выполнении {action_desc} пользователем '
-                    f'{username} (ID: {user_id}): {str(e)}'
+                    f'{username} (ID: {user_id}): {str(e)}',
                 )
                 raise
 
@@ -78,7 +79,7 @@ def log_user_action(
 
             # Логируем начало действия
             logger.info(
-                f'Пользователь {username} (ID: {user_id}) начал {action_desc}'
+                f'Пользователь {username} (ID: {user_id}) начал {action_desc}',
             )
 
             try:
@@ -89,12 +90,12 @@ def log_user_action(
                     logger.info(
                         f'Пользователь {username} (ID: {user_id}) успешно '
                         f'выполнил {action_desc}. '
-                        f'Результат: {_format_result(result)}'
+                        f'Результат: {_format_result(result)}',
                     )
                 else:
                     logger.info(
                         f'Пользователь {username} (ID: {user_id}) успешно '
-                        f'выполнил {action_desc}'
+                        f'выполнил {action_desc}',
                     )
 
                 return result
@@ -103,15 +104,14 @@ def log_user_action(
                 # Логируем ошибку
                 logger.error(
                     f'Ошибка при выполнении {action_desc} пользователем '
-                    f'{username} (ID: {user_id}): {str(e)}'
+                    f'{username} (ID: {user_id}): {str(e)}',
                 )
                 raise
 
         # Возвращаем соответствующий wrapper
         if inspect.iscoroutinefunction(func):
             return async_wrapper
-        else:
-            return sync_wrapper
+        return sync_wrapper
 
     return decorator
 
@@ -126,15 +126,17 @@ def _extract_user_info(args: tuple, kwargs: dict) -> dict:
             user_info['username'] = getattr(arg, 'username', 'SYSTEM')
             user_info['id'] = getattr(arg, 'id', 'SYSTEM')
             break
-        elif hasattr(arg, 'user') and hasattr(arg.user, 'username'):
+        if hasattr(arg, 'user') and hasattr(arg.user, 'username'):
             user_info['username'] = getattr(arg.user, 'username', 'SYSTEM')
             user_info['id'] = getattr(arg.user, 'id', 'SYSTEM')
             break
 
     # Ищем пользователя в kwargs
     for key, value in kwargs.items():
-        if (key in ['user', 'current_user', 'current'] and
-                hasattr(value, 'username')):
+        if key in ['user', 'current_user', 'current'] and hasattr(
+            value,
+            'username',
+        ):
             user_info['username'] = getattr(value, 'username', 'SYSTEM')
             user_info['id'] = getattr(value, 'id', 'SYSTEM')
             break
@@ -146,22 +148,21 @@ def _format_result(result: Any) -> str:
     """Форматирует результат для логирования."""
     if hasattr(result, 'id'):
         return f'ID: {result.id}'
-    elif isinstance(result, dict) and 'id' in result:
+    if isinstance(result, dict) and 'id' in result:
         return f'ID: {result["id"]}'
-    elif isinstance(result, (str, int, float)):
+    if isinstance(result, (str, int, float)):
         return str(result)
-    else:
-        return 'выполнено'
+    return 'выполнено'
 
 
 def log_http_request(method: str, path: str, user_info: Optional[dict] = None):
-    """
-    Логирует HTTP запрос.
+    """Логирует HTTP запрос.
 
     Args:
         method: HTTP метод
         path: Путь запроса
         user_info: Информация о пользователе
+
     """
     logger = get_logger('http_requests')
 
@@ -169,8 +170,7 @@ def log_http_request(method: str, path: str, user_info: Optional[dict] = None):
         username = user_info.get('username', 'SYSTEM')
         user_id = user_info.get('id', 'SYSTEM')
         logger.info(
-            f'HTTP {method} {path} - Пользователь: {username} '
-            f'(ID: {user_id})'
+            f'HTTP {method} {path} - Пользователь: {username} (ID: {user_id})',
         )
     else:
         logger.info(f'HTTP {method} {path} - Пользователь: SYSTEM')
@@ -180,16 +180,16 @@ def log_database_operation(
     operation: str,
     table: str,
     record_id: Optional[int] = None,
-    user_info: Optional[dict] = None
+    user_info: Optional[dict] = None,
 ):
-    """
-    Логирует операцию с базой данных.
+    """Логирует операцию с базой данных.
 
     Args:
         operation: Тип операции (создание, обновление, удаление, чтение)
         table: Название таблицы
         record_id: ID записи
         user_info: Информация о пользователе
+
     """
     logger = get_logger('database_operations')
 
@@ -199,11 +199,11 @@ def log_database_operation(
         record_info = f' с ID {record_id}' if record_id else ''
         logger.info(
             f'Пользователь {username} (ID: {user_id}) выполнил {operation} '
-            f'записи в таблице {table}{record_info}'
+            f'записи в таблице {table}{record_info}',
         )
     else:
         record_info = f' с ID {record_id}' if record_id else ''
         logger.info(
             f'SYSTEM выполнил {operation} записи в таблице '
-            f'{table}{record_info}'
+            f'{table}{record_info}',
         )

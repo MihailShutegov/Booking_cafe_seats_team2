@@ -19,6 +19,7 @@ from app.schemas.validators import (
 
 class LoginRequest(BaseModel):
     """Схема для логина по email или phone."""
+
     login: str  # email или phone
     password: str
 
@@ -27,14 +28,15 @@ class LoginRequest(BaseModel):
             'example': {
                 'login': 'ivan.petrov@example.com',  # или '+79123456789'
                 'password': 'SecurePass123',
-            }
-        }
+            },
+        },
     )
 
 
 # Алиас для совместимости с FastAPI Users
 class LoginForm(BaseModel):
     """Форма для логина (совместимость с FastAPI Users)."""
+
     login: str  # email или phone
     password: str
 
@@ -81,15 +83,17 @@ class UserBase(BaseModel):
                 'email': 'ivan.petrov@example.com',
                 'phone': '+79123456789',
                 'tg_id': '123456789',
-            }
-        }
+            },
+        },
     )
 
 
 class UserCreate(UserBase, schemas.CreateUpdateDictModel):
     """Схема для создания пользователя (POST)."""
 
-    password: str
+    # Переопределяем email как опциональный
+    # (у нас есть валидация в UserBase)
+    email: Optional[EmailStr] = None
     role: int = 0  # По умолчанию обычный пользователь
 
     @field_validator('password')
@@ -103,7 +107,7 @@ class UserCreate(UserBase, schemas.CreateUpdateDictModel):
         if value not in [0, 1, 2]:  # USER, MANAGER, ADMIN
             raise ValueError(
                 'Роль должна быть 0 (пользователь), '
-                '1 (менеджер) или 2 (администратор)'
+                '1 (менеджер) или 2 (администратор)',
             )
         return value
 
@@ -123,8 +127,8 @@ class UserCreate(UserBase, schemas.CreateUpdateDictModel):
                 'tg_id': '123456789',
                 'password': 'SecurePass123',
                 'role': 0,
-            }
-        }
+            },
+        },
     )
 
 
@@ -150,8 +154,8 @@ class UserRead(schemas.BaseUser[int], UserBase):
                 'is_active': True,
                 'created_at': '2024-10-01T12:00:00',
                 'updated_at': '2024-10-01T12:00:00',
-            }
-        }
+            },
+        },
     )
 
 
@@ -197,6 +201,6 @@ class UserUpdate(schemas.BaseUserUpdate):
                 'tg_id': '987654321',
                 'role': 1,
                 'password': 'NewSecurePass123',
-            }
-        }
+            },
+        },
     )

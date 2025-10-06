@@ -6,9 +6,8 @@ from pydantic import EmailStr
 from app.core.config import settings
 from app.core.db import get_async_session
 from app.core.user import get_user_db, get_user_manager
-from app.schemas.user import UserCreate
 from app.logging import get_logger
-
+from app.schemas.user import UserCreate
 
 get_async_session_context = contextlib.asynccontextmanager(get_async_session)
 get_user_db_context = contextlib.asynccontextmanager(get_user_db)
@@ -18,16 +17,16 @@ logger = get_logger('init_db')
 
 
 async def create_user(
-        email: EmailStr,
-        password: str,
-        username: str,
-        phone: str,
-        tg_id: str,
-        is_superuser: bool = False
+    email: EmailStr,
+    password: str,
+    username: str,
+    phone: str,
+    tg_id: str,
+    is_superuser: bool = False,
 ):
     logger.info(
         f'Создание пользователя: {username} (email: {email}, '
-        f'суперпользователь: {is_superuser})'
+        f'суперпользователь: {is_superuser})',
     )
     try:
         async with get_async_session_context() as session:
@@ -40,23 +39,25 @@ async def create_user(
                             username=username,
                             phone=phone,
                             tg_id=tg_id,
-                            is_superuser=is_superuser
-                        )
+                            is_superuser=is_superuser,
+                        ),
                     )
                     logger.info(
                         f'Пользователь успешно создан: {username} '
-                        f'(ID: {user.id})'
+                        f'(ID: {user.id})',
                     )
     except UserAlreadyExists:
         logger.warning(
-            f'Пользователь уже существует: {username} (email: {email})'
+            f'Пользователь уже существует: {username} (email: {email})',
         )
 
 
 async def create_first_superuser():
     logger.info('Проверка создания первого суперпользователя')
-    if (settings.first_superuser_email is not None and
-            settings.first_superuser_password is not None):
+    if (
+        settings.first_superuser_email is not None
+        and settings.first_superuser_password is not None
+    ):
         logger.info('Создание первого суперпользователя')
         await create_user(
             email=settings.first_superuser_email,
@@ -69,5 +70,5 @@ async def create_first_superuser():
     else:
         logger.info(
             'Данные для первого суперпользователя не предоставлены, '
-            'пропускаем создание'
+            'пропускаем создание',
         )

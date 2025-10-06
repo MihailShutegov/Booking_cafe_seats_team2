@@ -2,25 +2,45 @@ from app.core.config import settings
 
 
 class Constants:
+    """Класс для хранения констант проекта."""
+
     AUTH_PREFIX = '/auth'
     AUTH_TAGS = ('auth',)
     REGISTER_PREFIX = '/auth'
     USERS_PREFIX = '/users'
     USERS_TAGS = ('users',)
+    MEDIA_PREFIX = '/media'
+    MEDIA_TAGS = ('media',)
+    ACTIONS_PREFIX = '/actions'
+    ACTIONS_TAGS = ('actions',)
     JWT_TOKEN_URL = '/auth/login'
     JWT_AUTH_BACKEND_NAME = 'jwt'
     NAME_MIN_LEN = 1
     NAME_MAX_LEN = 50
     STRING_LEN = 120
+    DESCRIPTION_LEN = 1000
+    MIN_SEAT_NUMBER = 1
+    MAX_SEAT_NUMBER = 150
+    MIN_GUEST_NUMBER = 1
+    MAX_GUEST_NUMBER = 1000
 
     # HTTP Status Codes
+    HTTP_200_OK = 200
     HTTP_400_BAD_REQUEST = 400
     HTTP_401_UNAUTHORIZED = 401
     HTTP_403_FORBIDDEN = 403
     HTTP_404_NOT_FOUND = 404
+    HTTP_422_UNPROCESSABLE_ENTITY = 422
+
+    # Media constants
+    MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
+    ALLOWED_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/jpg']
+    MEDIA_DIR = 'media'
 
 
 class Messages:
+    """Класс для хранения текстовых сообщений проекта."""
+
     PASSWORD_TOO_SHORT = (
         f'Password must be not less {settings.user_password_min_len}'
     )
@@ -45,11 +65,30 @@ class Messages:
     )
     EMAIL_ALREADY_EXISTS_MSG = 'Email уже используется другим пользователем'
 
+    # Media messages
+    MEDIA_NOT_FOUND_MSG = 'Медиафайл не найден'
+    MEDIA_FILE_NOT_FOUND_MSG = 'Файл медиа не найден на сервере'
+    INVALID_FILE_TYPE_MSG = 'Недопустимый тип файла. Разрешены JPG и PNG'
+    FILE_TOO_LARGE_MSG = 'Файл слишком большой. Максимальный размер - 5MB'
+    FILE_SAVE_ERROR_MSG = 'Ошибка при сохранении файла'
+    IMAGE_PROCESSING_ERROR_MSG = 'Ошибка обработки изображения'
+
+    # Actions messages
+    ACTION_NOT_FOUND_MSG = 'Акция не найдена'
+    ACTION_NOT_AVAILABLE_MSG = 'Акция недоступна'
+    ACTION_DELETED_MSG = 'Акция успешно удалена'
+    VALIDATION_ERROR_MSG = 'Ошибка валидации данных'
+    UNAUTHORIZED_ACCESS_MSG = 'Неавторизованный доступ'
+
 
 class Descriptions:
+    """Класс для хранения описаний API эндпоинтов и параметров."""
+
     # Query descriptions
     SKIP_DESCRIPTION = 'Количество записей для пропуска'
     LIMIT_DESCRIPTION = 'Максимальное количество записей'
+    SHOW_ALL_DESCRIPTION = 'Показывать все акции?'
+    CAFE_ID_DESCRIPTION = 'ID кафе'
 
     # Endpoint summaries and descriptions
     GET_ALL_USERS_SUMMARY = 'Получить всех пользователей'
@@ -66,8 +105,40 @@ class Descriptions:
         'Изменить пароль текущего пользователя. Требуется указать '
         'текущий пароль для подтверждения.'
     )
-
     LOGOUT_SUMMARY = 'Выход из системы'
     LOGOUT_DESCRIPTION = (
         'Завершение сессии пользователя. Инвалидирует текущий токен.'
     )
+
+    # Media descriptions
+    GET_MEDIA_SUMMARY = 'Получить медиафайл'
+    GET_MEDIA_DESCRIPTION = 'Возвращает изображение в бинарном формате'
+    UPLOAD_MEDIA_SUMMARY = 'Загрузить медиафайл'
+    UPLOAD_MEDIA_DESCRIPTION = (
+        'Загрузка изображения на сервер. Поддерживаются форматы jpg, png. '
+        'Размер файла не более 5Мб. Только для администраторов и менеджеров.'
+    )
+
+    # Actions descriptions
+    GET_ACTIONS_SUMMARY = 'Получить список акций'
+    GET_ACTIONS_DESCRIPTION = (
+        'Получение списка акций. Для администраторов и менеджеров - все акции,'
+        ' для пользователей - только активные.'
+    )
+    CREATE_ACTION_SUMMARY = 'Создать новую акцию'
+    CREATE_ACTION_DESCRIPTION = (
+        'Создает новую акцию. Только для администраторов и менеджеров.'
+    )
+    GET_ACTION_BY_ID_SUMMARY = 'Получить информацию об акции по ID'
+    GET_ACTION_BY_ID_DESCRIPTION = (
+        'Получение информации об акции по ее ID. Для администраторов и '
+        'менеджеров - все акции, для пользователей - только активные.'
+    )
+    UPDATE_ACTION_SUMMARY = 'Обновить информацию об акции'
+    UPDATE_ACTION_DESCRIPTION = (
+        'Обновление информации об акции по ее ID. '
+        'Только для администраторов и менеджеров.'
+    )
+    DELETE_ACTION_SUMMARY = 'Удалить акцию'
+    DELETE_ACTION_DESCRIPTION = 'Удаление акции. Только для '
+    'администраторов и менеджеров.'
