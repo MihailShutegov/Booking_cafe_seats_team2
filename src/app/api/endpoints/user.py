@@ -29,11 +29,14 @@ from app.schemas.user import UserCreate, UserRead, UserUpdate
 router = APIRouter()
 logger = get_logger('user_endpoints')
 
-# Включаем только роутер для логаута и обновления токена
+# Включаем стандартный auth_router, но удаляем login и logout
+# (будем использовать свои кастомные эндпоинты)
 auth_router = fastapi_users.get_auth_router(auth_backend)
-# Удаляем роут логина из стандартного роутера
+# Удаляем роуты login и logout из стандартного роутера
 auth_router.routes = [
-    route for route in auth_router.routes if not route.path.endswith('/login')
+    route
+    for route in auth_router.routes
+    if not route.path.endswith('/login') and not route.path.endswith('/logout')
 ]
 router.include_router(
     auth_router,
@@ -45,8 +48,8 @@ router.include_router(
 @router.post(
     '/auth/login',
     tags=Constants.AUTH_TAGS,
-    summary='Логин по email или phone',
-    description='Аутентификация пользователя по email или phone и паролю.',
+    summary=Descriptions.LOGIN_SUMMARY,
+    description=Descriptions.LOGIN_DESCRIPTION,
 )
 async def login_by_email_or_phone(
     request: Request,
@@ -93,12 +96,33 @@ async def login_by_email_or_phone(
     }
 
 
+@router.post(
+    '/auth/logout',
+    tags=Constants.AUTH_TAGS,
+    summary=Descriptions.LOGOUT_SUMMARY,
+    description=Descriptions.LOGOUT_DESCRIPTION,
+)
+async def logout(
+    user: User = Depends(current_user),
+) -> Dict[str, str]:
+    """Выход из системы.
+
+    Логирует событие выхода пользователя.
+    JWT токены stateless, поэтому реальная инвалидация токена
+    происходит на клиенте (удаление токена из хранилища).
+    """
+    logger.info(
+        f'Выход пользователя из системы: {user.username} (ID: {user.id})',
+    )
+    return {'message': Messages.LOGOUT_SUCCESS_MSG}
+
+
 @router.get(
     '/users/me',
     response_model=UserRead,
     tags=Constants.USERS_TAGS,
-    summary='Получить данные текущего пользователя',
-    description='Получить данные текущего авторизованного пользователя.',
+    summary=Descriptions.GET_CURRENT_USER_SUMMARY,
+    description=Descriptions.GET_CURRENT_USER_DESCRIPTION,
 )
 async def get_current_user_data(
     current_user: User = Depends(current_user),
@@ -111,8 +135,8 @@ async def get_current_user_data(
     '/users/me',
     response_model=UserRead,
     tags=Constants.USERS_TAGS,
-    summary='Обновить данные текущего пользователя',
-    description='Обновить данные текущего авторизованного пользователя.',
+    summary=Descriptions.UPDATE_CURRENT_USER_SUMMARY,
+    description=Descriptions.UPDATE_CURRENT_USER_DESCRIPTION,
 )
 async def update_current_user(
     user_update: UserUpdate,
@@ -146,8 +170,7 @@ async def update_current_user(
     response_model=List[UserRead],
     tags=Constants.USERS_TAGS,
     summary=Descriptions.GET_ALL_USERS_SUMMARY,
-    description='Получить список всех пользователей. '
-    'Доступно администраторам и менеджерам.',
+    description=Descriptions.GET_ALL_USERS_DESCRIPTION,
 )
 async def get_all_users(
     session: AsyncSession = Depends(get_async_session),
@@ -167,10 +190,8 @@ async def get_all_users(
     response_model=UserRead,
     tags=Constants.USERS_TAGS,
     status_code=status.HTTP_201_CREATED,
-    summary='Создать пользователя',
-    description='Создать нового пользователя. '
-    'Для неавторизованных: создает USER. '
-    'Для админ/менеджер: создает с любой ролью.',
+    summary=Descriptions.CREATE_USER_SUMMARY,
+    description=Descriptions.CREATE_USER_DESCRIPTION,
 )
 @log_user_action('создание', 'пользователь')
 async def create_user(
@@ -216,9 +237,8 @@ async def create_user(
     '/users/{id}',
     response_model=UserRead,
     tags=Constants.USERS_TAGS,
-    summary='Получить пользователя по ID',
-    description='Получить данные пользователя по ID. '
-    'Доступно администраторам и менеджерам.',
+    summary=Descriptions.GET_USER_BY_ID_SUMMARY,
+    description=Descriptions.GET_USER_BY_ID_DESCRIPTION,
 )
 async def get_user_by_id(
     id: int,
@@ -242,9 +262,8 @@ async def get_user_by_id(
     '/users/{id}',
     response_model=UserRead,
     tags=Constants.USERS_TAGS,
-    summary='Обновить пользователя по ID',
-    description='Обновить данные пользователя по ID. '
-    'Доступно администраторам и менеджерам.',
+    summary=Descriptions.UPDATE_USER_BY_ID_SUMMARY,
+    description=Descriptions.UPDATE_USER_BY_ID_DESCRIPTION,
 )
 @log_user_action('обновление', 'пользователь')
 async def update_user_by_id(
@@ -306,9 +325,7 @@ async def update_user_by_id(
     status_code=status.HTTP_204_NO_CONTENT,
     tags=Constants.USERS_TAGS,
     summary=Descriptions.DELETE_USER_SUMMARY,
-    description='Деактивировать пользователя по ID. '
-    'Устанавливает is_active=False. '
-    'Доступно только администраторам.',
+    description=Descriptions.DELETE_USER_DESCRIPTION,
 )
 @log_user_action('деактивация', 'пользователь')
 async def deactivate_user_by_id(
