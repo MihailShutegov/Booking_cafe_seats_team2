@@ -27,7 +27,7 @@ class TimeSlotCreate(TimeSlotBase):
 class TimeSlotInfo(TimeSlotBase):
     """Схема для отображения информации о слоте времени."""
     id: int
-    cafe: CafeShortInfo
+    cafe: 'CafeShortInfo'
     is_active: bool
     created_at: datetime
     updated_at: datetime

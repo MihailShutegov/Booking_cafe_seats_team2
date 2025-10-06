@@ -30,7 +30,7 @@ class DishInfo(DishBase):
     """Схема для отображения информации о блюде."""
 
     id: int
-    cafes: List[CafeShortInfo]
+    cafes: List['CafeShortInfo']
     is_active: bool
     created_at: datetime
     updated_at: datetime

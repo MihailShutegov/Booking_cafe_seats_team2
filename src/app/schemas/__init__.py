@@ -7,7 +7,6 @@ from app.schemas.action import (
 from app.schemas.booking import (
     BookingCreate,
     BookingInfo,
-    BookingStatus,
     BookingUpdate
 )
 from app.schemas.dish import DishCreate, DishInfo, DishUpdate
@@ -29,7 +28,6 @@ __all__ = [
     'ActionUpdate',
     'BookingCreate',
     'BookingInfo',
-    'BookingStatus',
     'BookingUpdate',
     'CafeCreate',
     'CafeInfo',

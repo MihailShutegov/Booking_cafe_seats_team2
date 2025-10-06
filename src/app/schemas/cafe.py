@@ -31,7 +31,7 @@ class CafeInfo(CafeBase):
     """Схема для отображения информации о кафе."""
 
     id: int
-    managers: List[int]  # int заменить на UserShortInfo после реализации
+    managers: List[int]  # int заменить на 'UserShortInfo' после реализации
     is_active: bool
     created_at: datetime
     updated_at: datetime

@@ -27,7 +27,7 @@ class TableInfo(TableBase):
     """Схема для отображения информации о столе."""
 
     id: int
-    cafe: List[CafeShortInfo]
+    cafe: List['CafeShortInfo']
     is_active: bool
     created_at: datetime
     updated_at: datetime
