@@ -172,3 +172,45 @@ commands.txt
 
 # Logs
 logs/
+
+/media/
+!/media/.gitkeep
+
+# PostgreSQL data (если есть локальные дампы)
+*.sql
+*.dump
+
+# Alembic migrations (генерируем заново)
+/alembic/versions/
+src/alembic/versions/
+
+# Environment files (кроме примера)
+.env
+.env.local
+.env.prod
+!.env.example
+
+# Project documents (если есть)
+*.pdf
+*.doc
+*.docx
+
+# Test files (если есть)
+test_*.py
+/tests/__pycache__/
+
+# Coverage reports
+.coverage
+htmlcov/
+
+# Jupyter notebooks (если используете)
+.ipynb_checkpoints/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
