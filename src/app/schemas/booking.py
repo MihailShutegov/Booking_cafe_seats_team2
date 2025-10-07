@@ -16,22 +16,9 @@ if TYPE_CHECKING:
     from app.schemas import (
         CafeShortInfo,
         TableShortInfo,
-        TimeSlotShortInfo
+        TimeSlotShortInfo,
+        UserShortInfo
     )
-
-# --- Заглушка для вложенных схем ---
-# удалить после реализации UserShortInfo и добавить импорт в TYPE_CHECKING
-
-
-class UserShortInfo(BaseModel):
-    """Схема для отображения информации о пользователе. Заглушка."""
-
-    id: int
-    username: str
-
-    model_config = ConfigDict(from_attributes=True)
-
-# --- конец заглушек ---
 
 
 class BookingBase(BaseModel):

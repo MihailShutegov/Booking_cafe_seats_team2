@@ -7,8 +7,8 @@ from pydantic import (
     ConfigDict
 )
 
-# if TYPE_CHECKING:
-#     from app.schemas import UserShortInfo
+if TYPE_CHECKING:
+    from app.schemas import UserShortInfo
 
 
 class CafeBase(BaseModel):
@@ -31,7 +31,7 @@ class CafeInfo(CafeBase):
     """Схема для отображения информации о кафе."""
 
     id: int
-    managers: List[int]  # int заменить на 'UserShortInfo' после реализации
+    managers: List['UserShortInfo']
     is_active: bool
     created_at: datetime
     updated_at: datetime
