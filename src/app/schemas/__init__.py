@@ -4,20 +4,66 @@ from app.schemas.action import (
     ActionRead,
     ActionUpdate,
 )
+from app.schemas.booking import (
+    BookingCreate,
+    BookingInfo,
+    BookingUpdate
+)
+from app.schemas.cafe import CafeCreate, CafeInfo, CafeShortInfo, CafeUpdate
+from app.schemas.dish import DishCreate, DishInfo, DishUpdate
+from app.schemas.error import CustomError
 from app.schemas.media import MediaBase, MediaCreate, MediaRead, MediaResponse
-from app.schemas.user import UserBase, UserCreate, UserRead, UserUpdate
+from app.schemas.table import (
+    TableCreate,
+    TableInfo,
+    TableShortInfo,
+    TableUpdate
+)
+from app.schemas.timeslot import (
+    TimeSlotCreate,
+    TimeSlotInfo,
+    TimeSlotShortInfo,
+    TimeSlotUpdate
+)
+from app.schemas.user import (
+    UserBase,
+    UserCreate,
+    UserRead,
+    UserShortInfo,
+    UserUpdate
+)
 
 __all__ = [
-    'UserBase',
-    'UserCreate',
-    'UserRead',
-    'UserUpdate',
-    'MediaBase',
-    'MediaCreate',
-    'MediaRead',
-    'MediaResponse',
     'ActionBase',
     'ActionCreate',
     'ActionRead',
     'ActionUpdate',
+    'BookingCreate',
+    'BookingInfo',
+    'BookingUpdate',
+    'CafeCreate',
+    'CafeInfo',
+    'CafeShortInfo',
+    'CafeUpdate',
+    'CustomError',
+    'DishCreate',
+    'DishInfo',
+    'DishUpdate',
+    'MediaBase',
+    'MediaCreate',
+    'MediaRead',
+    'MediaResponse',
+    'TableCreate',
+    'TableInfo',
+    'TableShortInfo',
+    'TableUpdate',
+    'TimeSlotCreate',
+    'TimeSlotInfo',
+    'TimeSlotShortInfo',
+    'TimeSlotUpdate',
+    'UserBase',
+    'UserCreate',
+    'UserRead',
+    'UserShortInfo',
+    'UserUpdate',
 ]

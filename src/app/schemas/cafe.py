@@ -7,8 +7,8 @@ from pydantic import (
     ConfigDict
 )
 
-# if TYPE_CHECKING:
-#     from app.schemas import UserShortInfo
+if TYPE_CHECKING:
+    from app.schemas import UserShortInfo
 
 
 class CafeBase(BaseModel):
@@ -18,23 +18,20 @@ class CafeBase(BaseModel):
     address: str
     phone: str
     description: str
-#    photo_id: UUID
+    photo_id: UUID
 
 
 class CafeCreate(CafeBase):
     """Схема для создания кафе."""
 
-#    managers: List[int]
-    pass
+    managers_id: List[int]
 
 
 class CafeInfo(CafeBase):
     """Схема для отображения информации о кафе."""
 
     id: int
-    managers: Optional[List[int]] = None
-#    managers: List[int]  # int заменить на UserShortInfo после реализации
-    photo_id: Optional[UUID] = None
+    managers: List['UserShortInfo']
     is_active: bool
     created_at: datetime
     updated_at: datetime
@@ -57,5 +54,5 @@ class CafeUpdate(BaseModel):
     phone: Optional[str] = None
     description: Optional[str] = None
     photo_id: Optional[UUID] = None
-    managers: Optional[List[int]] = None
+    managers_id: Optional[List[int]] = None
     is_active: Optional[bool] = None
