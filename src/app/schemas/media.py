@@ -7,15 +7,13 @@ from pydantic import BaseModel, ConfigDict
 class MediaBase(BaseModel):
     """Базовая схема для медиафайлов."""
 
-    original_filename: str
-    content_type: str
-    file_size: int
+    image_path: str
 
 
 class MediaCreate(MediaBase):
     """Схема для создания медиафайла."""
 
-    file_path: str
+    pass
 
 
 class MediaRead(MediaBase):

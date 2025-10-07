@@ -34,9 +34,7 @@ class Dish(Base):
         unique=True,
         nullable=False
     )
-    photo: Mapped[Optional['Media']] = relationship(
-        'Media', back_populates='dish'
-    )
+    photo: Mapped[Optional['Media']] = relationship('Media')
     cafes: Mapped[List['Cafe']] = relationship(
         'Cafe',
         secondary='cafe_dishes',
