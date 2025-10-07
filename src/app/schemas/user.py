@@ -88,7 +88,7 @@ class UserBase(BaseModel):
     )
 
 
-class UserCreate(UserBase, schemas.CreateUpdateDictModel):
+class UserCreate(schemas.BaseUserCreate, UserBase):
     """Схема для создания пользователя (POST)."""
 
     # Переопределяем email как опциональный
@@ -130,6 +130,7 @@ class UserCreate(UserBase, schemas.CreateUpdateDictModel):
             },
         },
     )
+
 
 
 class UserRead(schemas.BaseUser[int], UserBase):

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.endpoints import actions_router, media_router, user_router
+from app.api.endpoints import actions_router, media_router, user_router, cafes_router
 from app.core.constants import Constants
 
 main_router = APIRouter()
@@ -15,4 +15,9 @@ main_router.include_router(
     actions_router,
     prefix=Constants.ACTIONS_PREFIX,
     tags=Constants.ACTIONS_TAGS,
+)
+main_router.include_router(
+    cafes_router,
+    prefix=Constants.CAFES_PREFIX,
+    tags=Constants.CAFES_TAGS,
 )
