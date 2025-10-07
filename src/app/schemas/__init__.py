@@ -9,9 +9,9 @@ from app.schemas.booking import (
     BookingInfo,
     BookingUpdate
 )
+from app.schemas.cafe import CafeCreate, CafeInfo, CafeShortInfo, CafeUpdate
 from app.schemas.dish import DishCreate, DishInfo, DishUpdate
 from app.schemas.error import CustomError
-from app.schemas.cafe import CafeCreate, CafeInfo, CafeShortInfo, CafeUpdate
 from app.schemas.media import MediaBase, MediaCreate, MediaRead, MediaResponse
 from app.schemas.table import (
     TableCreate,
@@ -45,10 +45,10 @@ __all__ = [
     'CafeInfo',
     'CafeShortInfo',
     'CafeUpdate',
+    'CustomError',
     'DishCreate',
     'DishInfo',
     'DishUpdate',
-    'CustomError',
     'MediaBase',
     'MediaCreate',
     'MediaRead',
