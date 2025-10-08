@@ -2,6 +2,7 @@ import re
 from typing import Optional
 
 from app.core.config import settings
+from app.models.user import UserRole
 
 
 def validate_phone(phone: Optional[str]) -> Optional[str]:
@@ -59,4 +60,25 @@ def validate_password(value: str) -> str:
     if not re.search(r'\d', value):
         raise ValueError('Пароль должен содержать минимум одну цифру')
 
+    return value
+
+
+def validate_role(value: Optional[int]) -> Optional[int]:
+    """Валидация роли пользователя.
+
+    Роль должна быть одной из:
+    - UserRole.USER (0) - пользователь
+    - UserRole.MANAGER (1) - менеджер
+    - UserRole.ADMIN (2) - администратор
+    """
+    if value is None:
+        return None
+
+    valid_roles = [UserRole.USER, UserRole.MANAGER, UserRole.ADMIN]
+    if value not in valid_roles:
+        raise ValueError(
+            f'Роль должна быть {UserRole.USER} (пользователь), '
+            f'{UserRole.MANAGER} (менеджер) или '
+            f'{UserRole.ADMIN} (администратор)',
+        )
     return value

@@ -10,9 +10,11 @@ from pydantic import (
     model_validator,
 )
 
+from app.models.user import UserRole
 from app.schemas.validators import (
     validate_password,
     validate_phone,
+    validate_role,
     validate_tg_id,
 )
 
@@ -105,23 +107,43 @@ class UserCreate(
     PasswordValidatorMixin,
     EmailNotInPasswordMixin,
 ):
-    """Схема для создания пользователя (POST)."""
+    """Схема для создания пользователя (POST).
+
+    Используется для обычной регистрации пользователей.
+    Роль назначается автоматически (USER) в бизнес-логике.
+    """
 
     # ВАЖНО: Переопределяем email как Optional, т.к. BaseUserCreate
     # требует обязательный email, а нам нужна регистрация через phone
     email: Optional[EmailStr] = None
-    role: int = 0  # По умолчанию обычный пользователь
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            'example': {
+                'username': 'ivan_petrov',
+                'email': 'ivan.petrov@example.com',
+                'phone': '+79123456789',
+                'tg_id': '123456789',
+                'password': 'SecurePass123',
+            },
+        },
+    )
+
+
+class UserCreateByAdmin(UserCreate):
+    """Схема для создания пользователя менеджером или администратором.
+
+    Позволяет назначать роль при создании пользователя.
+    Доступна только пользователям с ролью MANAGER или ADMIN.
+    """
+
+    role: int = UserRole.USER  # По умолчанию обычный пользователь
 
     @field_validator('role')
     @classmethod
     def validate_role_field(cls, value: int) -> int:
         """Валидация роли пользователя."""
-        if value not in [0, 1, 2]:  # USER, MANAGER, ADMIN
-            raise ValueError(
-                'Роль должна быть 0 (пользователь), '
-                '1 (менеджер) или 2 (администратор)',
-            )
-        return value
+        return validate_role(value)
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -189,12 +211,52 @@ class UserUpdate(
     PasswordValidatorMixin,
     EmailNotInPasswordMixin,
 ):
-    """Схема для обновления пользователя (PATCH)."""
+    """Схема для обновления пользователя (PATCH).
+
+    Используется для обновления профиля пользователя.
+    Не включает поле role - роли изменяются отдельно.
+    """
+
+    username: Optional[str] = None
+    phone: Optional[str] = None
+    tg_id: Optional[str] = None
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            'example': {
+                'username': 'ivan_petrov_new',
+                'email': 'ivan.new@example.com',
+                'phone': '+79987654321',
+                'tg_id': '987654321',
+                'password': 'NewSecurePass123',
+            },
+        },
+    )
+
+
+class UserUpdateRole(
+    schemas.BaseUserUpdate,
+    PhoneTgIdValidatorMixin,
+    PasswordValidatorMixin,
+    EmailNotInPasswordMixin,
+):
+    """Схема для обновления пользователя администратором.
+
+    Позволяет администратору изменять любые поля пользователя,
+    включая роль. Доступна только пользователям с ролью ADMIN.
+    """
 
     username: Optional[str] = None
     phone: Optional[str] = None
     tg_id: Optional[str] = None
     role: Optional[int] = None
+
+    @field_validator('role')
+    @classmethod
+    def validate_role_field(cls, value: Optional[int]) -> Optional[int]:
+        """Валидация роли пользователя."""
+        return validate_role(value)
 
     model_config = ConfigDict(
         from_attributes=True,

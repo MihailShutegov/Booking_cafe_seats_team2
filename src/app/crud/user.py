@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, Union
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -7,7 +7,12 @@ from app.crud.base import CRUDBase
 from app.logging import get_logger
 from app.logging.decorators import log_database_operation
 from app.models.user import User, UserRole
-from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.user import (
+    UserCreate,
+    UserCreateByAdmin,
+    UserUpdate,
+    UserUpdateRole,
+)
 
 
 class CRUDUser(CRUDBase):
@@ -119,7 +124,7 @@ class CRUDUser(CRUDBase):
 
     async def create_user(
         self,
-        user_create: UserCreate,
+        user_create: Union[UserCreate, UserCreateByAdmin],
         session: AsyncSession,
         user_manager=None,
         current_user: Optional[User] = None,
@@ -160,13 +165,17 @@ class CRUDUser(CRUDBase):
         user_email = user_create.email
         # Если email не указан, оставляем его пустым (None)
 
+        # Определяем роль пользователя
+        # Если в схеме есть поле role, используем его, иначе USER
+        user_role = getattr(user_create, 'role', UserRole.USER)
+
         # Создаем объект пользователя
         user = User(
             username=user_create.username,
             email=user_email,
             phone=user_create.phone,
             tg_id=user_create.tg_id,
-            role=UserRole(user_create.role),
+            role=UserRole(user_role),
             hashed_password=hashed_password,
             is_active=True,
             is_superuser=False,
@@ -196,7 +205,7 @@ class CRUDUser(CRUDBase):
     async def update_user(
         self,
         user_id: int,
-        user_update: UserUpdate,
+        user_update: Union[UserUpdate, UserUpdateRole],
         session: AsyncSession,
         user_manager=None,
         current_user: Optional[User] = None,
@@ -239,7 +248,10 @@ class CRUDUser(CRUDBase):
 
         # Обновляем поля напрямую
         for field, value in update_data.items():
-            if hasattr(user, field):
+            if field == 'role':
+                # Специальная обработка роли
+                setattr(user, field, UserRole(value))
+            elif hasattr(user, field):
                 setattr(user, field, value)
 
         # Если есть пароль, хешируем его
