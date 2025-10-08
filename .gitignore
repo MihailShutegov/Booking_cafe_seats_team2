@@ -180,9 +180,6 @@ logs/
 *.sql
 *.dump
 
-# Alembic migrations (генерируем заново)
-/alembic/versions/
-src/alembic/versions/
 
 # Environment files (кроме примера)
 .env
