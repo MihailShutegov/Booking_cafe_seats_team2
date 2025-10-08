@@ -1,14 +1,11 @@
-from typing import Optional, TYPE_CHECKING
 from uuid import UUID, uuid4
 
-from sqlalchemy import LargeBinary
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 
 from app.core.db import Base
-
-if TYPE_CHECKING:
-    from app.models import Action, Cafe, Dish
+from app.core.constants import Constants
 
 
 class Media(Base):
@@ -19,18 +16,9 @@ class Media(Base):
         primary_key=True,
         default=uuid4
     )
-    image: Mapped[bytes] = mapped_column(
-        LargeBinary,
+    image_path: Mapped[str] = mapped_column(
+        String(Constants.FILE_PATH_LEN),
         nullable=False
-    )
-    dish: Mapped[Optional['Dish']] = relationship(
-        'Dish', back_populates='photo', uselist=False
-    )
-    action: Mapped[Optional['Action']] = relationship(
-        'Action', back_populates='photo', uselist=False
-    )
-    cafe: Mapped[Optional['Cafe']] = relationship(
-        'Cafe', back_populates='photo', uselist=False
     )
 
     def __str__(self):

@@ -1,5 +1,5 @@
-import os
 import uuid
+from pathlib import Path
 
 import aiofiles
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -15,6 +15,9 @@ from app.models.user import User
 from app.schemas.media import MediaCreate, MediaResponse
 
 router = APIRouter()
+
+MEDIA_DIR = Path(Constants.MEDIA_DIR) / "images"
+MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 
 
 @router.get(
@@ -42,8 +45,8 @@ async def get_media(
             detail=Messages.MEDIA_NOT_FOUND_MSG,
         )
 
-    file_path = media.file_path
-    if not os.path.exists(file_path):
+    file_path = Path(media.image_path)
+    if not file_path.exists():
         raise HTTPException(
             status_code=Constants.HTTP_404_NOT_FOUND,
             detail=Messages.MEDIA_FILE_NOT_FOUND_MSG,
@@ -111,25 +114,20 @@ async def upload_media(
         )
 
     unique_filename = f'{uuid.uuid4()}.jpg'
-    file_path = os.path.join(Constants.MEDIA_DIR, unique_filename)
+    file_path = MEDIA_DIR / unique_filename
 
     try:
         async with aiofiles.open(file_path, 'wb') as f:
             await f.write(jpg_contents)
 
-        media_create = MediaCreate(
-            original_filename=file.filename,
-            content_type='image/jpeg',
-            file_size=len(jpg_contents),
-            file_path=file_path,
-        )
-
+        media_create = MediaCreate(image_path=str(file_path))
         media = await media_crud.create_media(media_create, session)
+
         return MediaResponse(media_id=media.id)
 
     except Exception:
-        if os.path.exists(file_path):
-            os.remove(file_path)
+        if file_path.exists():
+            file_path.unlink()
         raise HTTPException(
             status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=Messages.FILE_SAVE_ERROR_MSG,
