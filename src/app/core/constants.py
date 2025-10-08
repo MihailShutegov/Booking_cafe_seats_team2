@@ -100,6 +100,17 @@ class Messages:
     CREATE_BOOKING_ERROR_MSG = 'Не удалось получить созданное бронирование.'
     UPDATE_BOOKING_ERROR_MSG = 'Не удалось получить обновленное бронирование.'
 
+    # Booking CRUD messages
+    BOOKING_OVERLAP_USER_MSG = 'У вас уже есть бронирование на это время.'
+    TABLES_NOT_FOUND_OR_WRONG_CAFE_MSG = (
+        'Один или несколько выбранных столов не найдены '
+        'или принадлежат другому кафе.'
+    )
+    SLOTS_NOT_FOUND_OR_WRONG_CAFE_MSG = (
+        'Один или несколько выбранных слотов не найдены или '
+        'принадлежат другому кафе.'
+    )
+
 
 class Descriptions:
     """Класс для хранения описаний API эндпоинтов и параметров."""
