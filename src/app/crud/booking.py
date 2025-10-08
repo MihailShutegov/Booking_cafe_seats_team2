@@ -1,5 +1,3 @@
-# app/crud/booking.py
-
 from datetime import date
 from typing import List, Optional, Tuple
 
