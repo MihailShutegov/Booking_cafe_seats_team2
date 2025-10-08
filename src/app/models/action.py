@@ -25,10 +25,7 @@ class Action(Base):
         unique=True,
         nullable=True,
     )
-    photo: Mapped[Optional['Media']] = relationship(
-        'Media',
-        back_populates='action',
-    )
+    photo: Mapped[Optional['Media']] = relationship('Media')
     cafes: Mapped[List['Cafe']] = relationship(
         'Cafe',
         secondary='cafe_actions',

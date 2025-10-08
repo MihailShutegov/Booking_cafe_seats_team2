@@ -48,9 +48,7 @@ class Cafe(Base):
         unique=True,
         nullable=False,
     )
-    photo: Mapped[Optional['Media']] = relationship(
-        'Media', back_populates='cafe',
-    )
+    photo: Mapped[Optional['Media']] = relationship('Media')
     tables: Mapped[List['Table']] = relationship(
         'Table', back_populates='cafe', cascade='save-update, merge',
     )

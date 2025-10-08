@@ -41,6 +41,7 @@ class Constants:
     MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
     ALLOWED_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/jpg']
     MEDIA_DIR = 'media'
+    FILE_PATH_LEN = 500
 
 
 class Messages:
