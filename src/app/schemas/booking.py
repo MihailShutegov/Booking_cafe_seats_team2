@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import List, Optional
+from typing import List, Optional, TYPE_CHECKING
 
 from pydantic import (
     BaseModel,
@@ -10,49 +10,15 @@ from pydantic import (
 )
 
 from app.core.constants import Constants
-from app.models.booking import BookingStatus
 
-# --- Заглушки для вложенных схем ---
-
-
-class UserInfo(BaseModel):
-    """Схема для отображения информации о пользователе. Заглушка."""
-
-    id: int
-    username: str
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class CafeInfo(BaseModel):
-    """Схема для отображения информации о кафе. Заглушка."""
-
-    id: int
-    name: str
-    address: str
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class TableInfo(BaseModel):
-    """Схема для отображения информации о столе. Заглушка."""
-
-    id: int
-    description: str | None
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class SlotInfo(BaseModel):
-    """Схема для отображения информации о временном слоте. Заглушка."""
-
-    id: int
-    start_time: datetime
-    end_time: datetime
-
-    model_config = ConfigDict(from_attributes=True)
-
-# --- конец заглушек ---
+if TYPE_CHECKING:
+    from app.models.booking import BookingStatus
+    from app.schemas import (
+        CafeShortInfo,
+        TableShortInfo,
+        TimeSlotShortInfo,
+        UserShortInfo
+    )
 
 
 class BookingBase(BaseModel):
@@ -99,7 +65,7 @@ class BookingUpdate(BaseModel):
     booking_date: Optional[date] = None
     table_ids: Optional[list[int]] = None
     slot_ids: Optional[list[int]] = None
-    status: Optional[BookingStatus] = None
+    status: Optional['BookingStatus'] = None
 
     @field_validator('booking_date')
     @classmethod
@@ -117,13 +83,13 @@ class BookingInfo(BookingBase):
     guest_number: int
     booking_date: date
     note: Optional[str]
-    status: BookingStatus
+    status: 'BookingStatus'
     created_at: datetime
     updated_at: datetime
 
-    user: UserInfo
-    cafe: CafeInfo
-    tables: List[TableInfo]
-    slots: List[SlotInfo]
+    user: 'UserShortInfo'
+    cafe: 'CafeShortInfo'
+    tables: List['TableShortInfo']
+    slots: List['TimeSlotShortInfo']
 
     model_config = ConfigDict(from_attributes=True)

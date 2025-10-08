@@ -2,7 +2,7 @@ import functools
 import inspect
 from typing import Any, Callable, Optional
 
-from app.logging import get_logger
+from app.logging.logger import get_logger
 
 
 def log_user_action(
@@ -18,6 +18,7 @@ def log_user_action(
         include_params: Включать ли параметры в лог
 
     """
+
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         async def async_wrapper(*args, **kwargs):
@@ -132,8 +133,10 @@ def _extract_user_info(args: tuple, kwargs: dict) -> dict:
 
     # Ищем пользователя в kwargs
     for key, value in kwargs.items():
-        if (key in ['user', 'current_user', 'current'] and
-                hasattr(value, 'username')):
+        if key in ['user', 'current_user', 'current'] and hasattr(
+            value,
+            'username',
+        ):
             user_info['username'] = getattr(value, 'username', 'SYSTEM')
             user_info['id'] = getattr(value, 'id', 'SYSTEM')
             break
@@ -167,8 +170,7 @@ def log_http_request(method: str, path: str, user_info: Optional[dict] = None):
         username = user_info.get('username', 'SYSTEM')
         user_id = user_info.get('id', 'SYSTEM')
         logger.info(
-            f'HTTP {method} {path} - Пользователь: {username} '
-            f'(ID: {user_id})',
+            f'HTTP {method} {path} - Пользователь: {username} (ID: {user_id})',
         )
     else:
         logger.info(f'HTTP {method} {path} - Пользователь: SYSTEM')

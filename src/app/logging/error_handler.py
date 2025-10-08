@@ -4,7 +4,7 @@ from typing import Any, Dict, Optional
 from fastapi import HTTPException, Request, status
 from fastapi.responses import JSONResponse
 
-from app.logging import get_logger
+from app.logging.logger import get_logger
 
 
 class ErrorHandler:
@@ -22,7 +22,7 @@ class ErrorHandler:
         """Обрабатывает HTTP исключения с логированием."""
         username = (
             user_info.get('username', 'SYSTEM') if user_info else 'SYSTEM'
-            )
+        )
         user_id = user_info.get('id', 'SYSTEM') if user_info else 'SYSTEM'
 
         self.logger.error(
@@ -50,7 +50,7 @@ class ErrorHandler:
         """Обрабатывает общие исключения с детальным логированием."""
         username = (
             user_info.get('username', 'SYSTEM') if user_info else 'SYSTEM'
-            )
+        )
         user_id = user_info.get('id', 'SYSTEM') if user_info else 'SYSTEM'
 
         # Получаем полный traceback
@@ -83,7 +83,7 @@ class ErrorHandler:
         """Логирует ошибки валидации."""
         username = (
             user_info.get('username', 'SYSTEM') if user_info else 'SYSTEM'
-            )
+        )
         user_id = user_info.get('id', 'SYSTEM') if user_info else 'SYSTEM'
 
         self.logger.warning(
@@ -102,7 +102,7 @@ class ErrorHandler:
         """Логирует ошибки базы данных."""
         username = (
             user_info.get('username', 'SYSTEM') if user_info else 'SYSTEM'
-            )
+        )
         user_id = user_info.get('id', 'SYSTEM') if user_info else 'SYSTEM'
 
         self.logger.error(

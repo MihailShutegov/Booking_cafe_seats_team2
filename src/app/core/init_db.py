@@ -17,12 +17,12 @@ logger = get_logger('init_db')
 
 
 async def create_user(
-        email: EmailStr,
-        password: str,
-        username: str,
-        phone: str,
-        tg_id: str,
-        is_superuser: bool = False,
+    email: EmailStr,
+    password: str,
+    username: str,
+    phone: str,
+    tg_id: str,
+    is_superuser: bool = False,
 ):
     logger.info(
         f'Создание пользователя: {username} (email: {email}, '
@@ -54,8 +54,10 @@ async def create_user(
 
 async def create_first_superuser():
     logger.info('Проверка создания первого суперпользователя')
-    if (settings.first_superuser_email is not None and
-            settings.first_superuser_password is not None):
+    if (
+        settings.first_superuser_email is not None
+        and settings.first_superuser_password is not None
+    ):
         logger.info('Создание первого суперпользователя')
         await create_user(
             email=settings.first_superuser_email,

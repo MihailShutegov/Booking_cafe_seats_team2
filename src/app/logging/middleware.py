@@ -3,12 +3,12 @@ from typing import Callable
 
 import jwt
 from fastapi import Request, Response
+from sqlalchemy import select
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.config import settings
 from app.core.db import get_async_session
 from app.logging import get_logger
-from app.logging.decorators import log_http_request
 from app.models.user import User
 
 
@@ -28,12 +28,6 @@ class LoggingMiddleware(BaseHTTPMiddleware):
         start_time = time.time()
 
         user_info = await self._extract_user_info(request)
-
-        log_http_request(
-            request.method,
-            str(request.url.path),
-            user_info,
-        )
 
         try:
             response = await call_next(request)
@@ -83,7 +77,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
                     token,
                     settings.secret,
                     algorithms=['HS256'],
-                    audience=["fastapi-users:auth"],
+                    audience=['fastapi-users:auth'],
                 )
 
                 # Извлекаем информацию о пользователе
@@ -111,8 +105,6 @@ class LoggingMiddleware(BaseHTTPMiddleware):
             session_gen = get_async_session()
             session = await anext(session_gen)
             try:
-                from sqlalchemy import select
-
                 query = select(User).where(User.id == int(user_id))
                 result = await session.execute(query)
                 user = result.scalar_one_or_none()

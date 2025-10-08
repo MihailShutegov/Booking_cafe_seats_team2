@@ -1,16 +1,18 @@
-from typing import Optional
+from typing import Optional, Union
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.constants import Messages
-
-# Импорт get_user_manager убран для избежания циклического импорта
 from app.crud.base import CRUDBase
 from app.logging import get_logger
 from app.logging.decorators import log_database_operation
 from app.models.user import User, UserRole
-from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.user import (
+    UserCreate,
+    UserCreateByAdmin,
+    UserUpdate,
+    UserUpdateRole,
+)
 
 
 class CRUDUser(CRUDBase):
@@ -33,7 +35,10 @@ class CRUDUser(CRUDBase):
         }
 
         log_database_operation(
-            'чтение', 'users', user_id, user_info,
+            'чтение',
+            'users',
+            user_id,
+            user_info,
         )
 
         self.logger.debug(f'Поиск активного пользователя по ID: {user_id}')
@@ -69,7 +74,7 @@ class CRUDUser(CRUDBase):
         session: AsyncSession,
     ) -> Optional[User]:
         """Получить пользователя по email."""
-        return await self.get_by_attribute("email", email, session)
+        return await self.get_by_attribute('email', email, session)
 
     async def get_by_username(
         self,
@@ -77,7 +82,7 @@ class CRUDUser(CRUDBase):
         session: AsyncSession,
     ) -> Optional[User]:
         """Получить пользователя по username."""
-        return await self.get_by_attribute("username", username, session)
+        return await self.get_by_attribute('username', username, session)
 
     async def get_by_email_or_phone(
         self,
@@ -91,7 +96,7 @@ class CRUDUser(CRUDBase):
             return user
 
         # Если не найден по email, ищем по phone
-        return await self.get_by_attribute("phone", login, session)
+        return await self.get_by_attribute('phone', login, session)
 
     async def get_multi(
         self,
@@ -119,7 +124,7 @@ class CRUDUser(CRUDBase):
 
     async def create_user(
         self,
-        user_create: UserCreate,
+        user_create: Union[UserCreate, UserCreateByAdmin],
         session: AsyncSession,
         user_manager=None,
         current_user: Optional[User] = None,
@@ -133,12 +138,15 @@ class CRUDUser(CRUDBase):
         # user_manager должен быть передан извне
         if user_manager is None:
             raise ValueError(
-                "user_manager обязателен для создания пользователя",
+                'user_manager обязателен для создания пользователя',
             )
 
         # Логируем создание пользователя
         log_database_operation(
-            'создание', 'users', None, user_info,
+            'создание',
+            'users',
+            None,
+            user_info,
         )
 
         self.logger.info(
@@ -157,13 +165,17 @@ class CRUDUser(CRUDBase):
         user_email = user_create.email
         # Если email не указан, оставляем его пустым (None)
 
+        # Определяем роль пользователя
+        # Если в схеме есть поле role, используем его, иначе USER
+        user_role = getattr(user_create, 'role', UserRole.USER)
+
         # Создаем объект пользователя
         user = User(
             username=user_create.username,
             email=user_email,
             phone=user_create.phone,
             tg_id=user_create.tg_id,
-            role=UserRole(user_create.role),
+            role=UserRole(user_role),
             hashed_password=hashed_password,
             is_active=True,
             is_superuser=False,
@@ -176,7 +188,10 @@ class CRUDUser(CRUDBase):
 
         # Логируем успешное создание
         log_database_operation(
-            'создание', 'users', user.id, user_info,
+            'создание',
+            'users',
+            user.id,
+            user_info,
         )
 
         self.logger.info(
@@ -190,7 +205,7 @@ class CRUDUser(CRUDBase):
     async def update_user(
         self,
         user_id: int,
-        user_update: UserUpdate,
+        user_update: Union[UserUpdate, UserUpdateRole],
         session: AsyncSession,
         user_manager=None,
         current_user: Optional[User] = None,
@@ -207,12 +222,15 @@ class CRUDUser(CRUDBase):
 
         if user_manager is None:
             raise ValueError(
-                "user_manager обязателен для обновления пользователя",
+                'user_manager обязателен для обновления пользователя',
             )
 
         # Логируем обновление пользователя
         log_database_operation(
-            'обновление', 'users', user_id, user_info,
+            'обновление',
+            'users',
+            user_id,
+            user_info,
         )
 
         self.logger.info(
@@ -224,32 +242,23 @@ class CRUDUser(CRUDBase):
         # чтобы избежать проверок уникальности email в FastAPI Users
         update_data = user_update.model_dump(exclude_unset=True)
 
-        # Проверяем email
-        if 'email' in update_data:
-            new_email = update_data['email']
-            if new_email == user.email:
-                # Если email не изменился, исключаем его из обновления
-                del update_data['email']
-            else:
-                # Если email изменился, проверяем уникальность
-                existing_user = await self.get_by_email(new_email, session)
-                if existing_user and existing_user.id != user.id:
-                    # Email уже занят другим пользователем
-                    raise ValueError(
-                        Messages.EMAIL_ALREADY_EXISTS_MSG,
-                    )
-                # Email свободен - оставляем для обновления
+        # Если email не изменился, исключаем его из обновления
+        if 'email' in update_data and update_data['email'] == user.email:
+            del update_data['email']
 
         # Обновляем поля напрямую
         for field, value in update_data.items():
-            if hasattr(user, field):
+            if field == 'role':
+                # Специальная обработка роли
+                setattr(user, field, UserRole(value))
+            elif hasattr(user, field):
                 setattr(user, field, value)
 
         # Если есть пароль, хешируем его
         if 'password' in update_data:
             if user_manager is None:
                 raise ValueError(
-                    "user_manager обязателен для обновления пароля",
+                    'user_manager обязателен для обновления пароля',
                 )
             user.hashed_password = user_manager.password_helper.hash(
                 update_data['password'],
@@ -281,7 +290,10 @@ class CRUDUser(CRUDBase):
 
         # Логируем деактивацию пользователя
         log_database_operation(
-            'деактивация', 'users', user_id, user_info,
+            'деактивация',
+            'users',
+            user_id,
+            user_info,
         )
 
         self.logger.info(

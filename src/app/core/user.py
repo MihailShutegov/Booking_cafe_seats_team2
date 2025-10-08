@@ -25,7 +25,7 @@ from app.schemas.validators import validate_password
 
 
 async def get_user_db(
-        session: AsyncSession = Depends(get_async_session),
+    session: AsyncSession = Depends(get_async_session),
 ):
     yield SQLAlchemyUserDatabase(session, User)
 
@@ -50,10 +50,40 @@ auth_backend = AuthenticationBackend(
 
 
 class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
+    async def create(
+        self,
+        user_create: UserCreate,
+        safe: bool = False,
+        request: Optional[Request] = None
+    ) -> User:
+        """Создать пользователя с проверкой уникальности."""
+        # Проверяем уникальность email если он указан
+        if user_create.email:
+            existing_user = await self.get_by_email(user_create.email)
+            if existing_user:
+                from fastapi_users.exceptions import UserAlreadyExists
+                raise UserAlreadyExists()
+
+        # Проверяем уникальность username
+        existing_user = await self.get_by_username(user_create.username)
+        if existing_user:
+            from fastapi_users.exceptions import UserAlreadyExists
+            raise UserAlreadyExists()
+
+        # Проверяем уникальность phone если он указан
+        if user_create.phone:
+            existing_user = await self.get_by_phone(user_create.phone)
+            if existing_user:
+                from fastapi_users.exceptions import UserAlreadyExists
+                raise UserAlreadyExists()
+
+        # Создаем пользователя через родительский метод
+        return await super().create(user_create, safe, request)
 
     async def get_by_email(self, email: str) -> Optional[User]:
         """Получить пользователя по email."""
         from sqlalchemy import select
+
         result = await self.user_db.session.execute(
             select(User).where(User.email == email),
         )
@@ -62,8 +92,18 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
     async def get_by_username(self, username: str) -> Optional[User]:
         """Получить пользователя по username."""
         from sqlalchemy import select
+
         result = await self.user_db.session.execute(
             select(User).where(User.username == username),
+        )
+        return result.scalar_one_or_none()
+
+    async def get_by_phone(self, phone: str) -> Optional[User]:
+        """Получить пользователя по phone."""
+        from sqlalchemy import select
+
+        result = await self.user_db.session.execute(
+            select(User).where(User.phone == phone),
         )
         return result.scalar_one_or_none()
 
@@ -124,14 +164,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
                 )
                 return user
 
-        # Показываем все номера телефонов в базе для отладки
-        result = await self.user_db.session.execute(
-            select(User.phone).where(User.phone.isnot(None)),
-        )
-        all_phones = result.scalars().all()
-        logger.warning(f'Все номера телефонов в базе: {all_phones}')
-        logger.warning(f'Искомый номер: "{login}" (длина: {len(login)})')
-
+        logger.info(f'Пользователь не найден по email или phone: "{login}"')
         return None
 
     async def validate_password(
@@ -147,11 +180,13 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         # Проверяем, что username не содержится в пароле
         if hasattr(user, 'username') and user.username in password:
             raise InvalidPasswordException(
-                reason="Пароль не должен содержать имя пользователя",
+                reason='Пароль не должен содержать имя пользователя',
             )
 
     async def on_after_register(
-            self, user: User, request: Optional[Request] = None,
+        self,
+        user: User,
+        request: Optional[Request] = None,
     ):
         logging.info(f'{Messages.USER_REGISTERED}{user.email}')
 

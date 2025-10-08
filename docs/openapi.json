@@ -3090,7 +3090,23 @@
       },
       "BookingStatus": {
         "type": "integer",
-        "enum": [0, 1, 2],
+        "anyOf": [
+          {
+            "type": "integer",
+            "title": "booking",
+            "const": 1
+          },
+          {
+            "type": "integer",
+            "title": "canceled",
+            "const": 2
+          },
+          {
+            "type": "integer",
+            "title": "active",
+            "const": 3
+          }
+        ],
         "title": "BookingStatus"
       },
       "BookingUpdate": {
