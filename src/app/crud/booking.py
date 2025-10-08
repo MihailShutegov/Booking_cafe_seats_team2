@@ -74,7 +74,7 @@ class CRUDBooking(CRUDBase):
         if active_only:
             query = query.where(
                 self.model.booking_date >= date.today(),
-                self.model.status == BookingStatus.CONFIRMED
+                self.model.status == BookingStatus.CONFIRMED,
             )
 
         result = await session.execute(query)

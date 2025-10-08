@@ -4,11 +4,7 @@ from app.schemas.action import (
     ActionRead,
     ActionUpdate,
 )
-from app.schemas.booking import (
-    BookingCreate,
-    BookingInfo,
-    BookingUpdate
-)
+from app.schemas.booking import BookingCreate, BookingInfo, BookingUpdate
 from app.schemas.cafe import CafeCreate, CafeInfo, CafeShortInfo, CafeUpdate
 from app.schemas.dish import DishCreate, DishInfo, DishUpdate
 from app.schemas.error import CustomError
@@ -17,13 +13,13 @@ from app.schemas.table import (
     TableCreate,
     TableInfo,
     TableShortInfo,
-    TableUpdate
+    TableUpdate,
 )
 from app.schemas.timeslot import (
     TimeSlotCreate,
     TimeSlotInfo,
     TimeSlotShortInfo,
-    TimeSlotUpdate
+    TimeSlotUpdate,
 )
 from app.schemas.user import (
     UserBase,

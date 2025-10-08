@@ -1,6 +1,11 @@
 from fastapi import APIRouter
 
-from app.api.endpoints import actions_router, booking_router, media_router, user_router
+from app.api.endpoints import (
+    actions_router,
+    booking_router,
+    media_router,
+    user_router,
+)
 from app.core.constants import Constants
 
 main_router = APIRouter()

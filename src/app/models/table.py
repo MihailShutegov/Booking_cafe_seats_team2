@@ -1,4 +1,4 @@
-from typing import List, TYPE_CHECKING
+from typing import TYPE_CHECKING, List
 
 from sqlalchemy import CheckConstraint, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -15,31 +15,31 @@ class Table(Base):
 
     description: Mapped[str] = mapped_column(
         String(Constants.DESCRIPTION_LEN),
-        nullable=False
+        nullable=False,
     )
     seat_number: Mapped[int] = mapped_column(
         Integer,
-        nullable=False
+        nullable=False,
     )
     cafe_id: Mapped[int] = mapped_column(
         ForeignKey('cafes.id', ondelete='RESTRICT'),
-        nullable=False
+        nullable=False,
     )
     cafe: Mapped['Cafe'] = relationship(
-        'Cafe', back_populates='tables'
+        'Cafe', back_populates='tables',
     )
     bookings: Mapped[List['Booking']] = relationship(
         'Booking',
         secondary='booking_tables',
         back_populates='tables',
-        cascade='save-update, merge'
+        cascade='save-update, merge',
     )
 
     __table_args__ = (
         CheckConstraint(
             f'seat_number >= {Constants.MIN_SEAT_NUMBER} AND '
             f'seat_number <= {Constants.MAX_SEAT_NUMBER}',
-            name='check_seat_number_range'
+            name='check_seat_number_range',
         ),
     )
 

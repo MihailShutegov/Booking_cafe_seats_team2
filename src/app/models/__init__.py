@@ -12,5 +12,5 @@ from .associations import (  # noqa
     cafe_dishes,
     cafe_actions,
     booking_tables,
-    booking_time_slots
+    booking_time_slots,
 )

@@ -1,5 +1,5 @@
 from datetime import time
-from typing import List, TYPE_CHECKING
+from typing import TYPE_CHECKING, List
 
 from sqlalchemy import CheckConstraint, ForeignKey, String, Time
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -18,20 +18,20 @@ class TimeSlot(Base):
     end_time: Mapped[time] = mapped_column(Time, nullable=False)
     description: Mapped[str] = mapped_column(
         String(Constants.DESCRIPTION_LEN),
-        nullable=False
+        nullable=False,
     )
     cafe_id: Mapped[int] = mapped_column(
         ForeignKey('cafes.id', ondelete='RESTRICT'),
-        nullable=False
+        nullable=False,
     )
     cafe: Mapped['Cafe'] = relationship(
-        'Cafe', back_populates='time_slots'
+        'Cafe', back_populates='time_slots',
     )
     bookings: Mapped[List['Booking']] = relationship(
         'Booking',
         secondary='booking_time_slots',
         back_populates='time_slots',
-        cascade='save-update, merge'
+        cascade='save-update, merge',
     )
 
     __table_args__ = (

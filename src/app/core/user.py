@@ -54,7 +54,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         self,
         user_create: UserCreate,
         safe: bool = False,
-        request: Optional[Request] = None
+        request: Optional[Request] = None,
     ) -> User:
         """Создать пользователя с проверкой уникальности."""
         # Проверяем уникальность email если он указан

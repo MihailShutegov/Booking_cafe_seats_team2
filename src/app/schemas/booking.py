@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, List, Optional
 
 from pydantic import (
     BaseModel,
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
         CafeShortInfo,
         TableShortInfo,
         TimeSlotShortInfo,
-        UserShortInfo
+        UserShortInfo,
     )
 
 

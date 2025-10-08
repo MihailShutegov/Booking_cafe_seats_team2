@@ -1,11 +1,8 @@
 from datetime import datetime
-from typing import List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, List, Optional
 from uuid import UUID
 
-from pydantic import (
-    BaseModel,
-    ConfigDict
-)
+from pydantic import BaseModel, ConfigDict
 
 if TYPE_CHECKING:
     from app.schemas import UserShortInfo
@@ -41,6 +38,7 @@ class CafeInfo(CafeBase):
 
 class CafeShortInfo(CafeBase):
     """Схема для отображения сокращенной информации о кафе."""
+
     id: int
 
     model_config = ConfigDict(from_attributes=True)

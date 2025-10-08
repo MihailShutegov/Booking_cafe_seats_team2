@@ -1,4 +1,4 @@
-from typing import List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, List, Optional
 from uuid import UUID
 
 from sqlalchemy import CheckConstraint, ForeignKey, Numeric, String
@@ -18,30 +18,30 @@ class Dish(Base):
     name: Mapped[str] = mapped_column(
         String(Constants.STRING_LEN),
         nullable=False,
-        unique=True
+        unique=True,
     )
     description: Mapped[str] = mapped_column(
         String(Constants.DESCRIPTION_LEN),
-        nullable=False
+        nullable=False,
     )
     price: Mapped[float] = mapped_column(
         Numeric(10, 2),
-        nullable=False
+        nullable=False,
     )
     photo_id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         ForeignKey('media.id', ondelete='RESTRICT'),
         unique=True,
-        nullable=False
+        nullable=False,
     )
     photo: Mapped[Optional['Media']] = relationship(
-        'Media', back_populates='dish'
+        'Media', back_populates='dish',
     )
     cafes: Mapped[List['Cafe']] = relationship(
         'Cafe',
         secondary='cafe_dishes',
         back_populates='dishes',
-        cascade='save-update, merge'
+        cascade='save-update, merge',
     )
 
     __table_args__ = (

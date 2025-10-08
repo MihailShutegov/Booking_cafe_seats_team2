@@ -1,4 +1,4 @@
-from typing import Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -31,7 +31,7 @@ async def validate_email_uniqueness(
     email: Optional[str],
     session: AsyncSession,
     user_crud: 'CRUDUser',
-    exclude_user_id: Optional[int] = None
+    exclude_user_id: Optional[int] = None,
 ) -> None:
     """Валидация уникальности email.
 
@@ -58,7 +58,7 @@ async def validate_username_uniqueness(
     username: str,
     session: AsyncSession,
     user_crud: 'CRUDUser',
-    exclude_user_id: Optional[int] = None
+    exclude_user_id: Optional[int] = None,
 ) -> None:
     """Валидация уникальности username.
 
@@ -82,7 +82,7 @@ async def validate_phone_uniqueness(
     phone: Optional[str],
     session: AsyncSession,
     user_crud: 'CRUDUser',
-    exclude_user_id: Optional[int] = None
+    exclude_user_id: Optional[int] = None,
 ) -> None:
     """Валидация уникальности phone.
 
@@ -103,7 +103,7 @@ async def validate_phone_uniqueness(
 
     if existing_user and existing_user.id != exclude_user_id:
         raise ValueError(
-            'Пользователь с таким номером телефона уже существует'
+            'Пользователь с таким номером телефона уже существует',
         )
 
 
@@ -113,7 +113,7 @@ async def validate_user_uniqueness(
     phone: Optional[str],
     session: AsyncSession,
     user_crud: 'CRUDUser',
-    exclude_user_id: Optional[int] = None
+    exclude_user_id: Optional[int] = None,
 ) -> None:
     """Валидация уникальности всех полей пользователя.
 
@@ -130,11 +130,11 @@ async def validate_user_uniqueness(
 
     """
     await validate_email_uniqueness(
-        email, session, user_crud, exclude_user_id
+        email, session, user_crud, exclude_user_id,
     )
     await validate_username_uniqueness(
-        username, session, user_crud, exclude_user_id
+        username, session, user_crud, exclude_user_id,
     )
     await validate_phone_uniqueness(
-        phone, session, user_crud, exclude_user_id
+        phone, session, user_crud, exclude_user_id,
     )
