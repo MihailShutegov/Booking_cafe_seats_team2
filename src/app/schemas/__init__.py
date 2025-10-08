@@ -28,9 +28,11 @@ from app.schemas.timeslot import (
 from app.schemas.user import (
     UserBase,
     UserCreate,
+    UserCreateByAdmin,
     UserRead,
     UserShortInfo,
-    UserUpdate
+    UserUpdate,
+    UserUpdateRole,
 )
 
 __all__ = [
@@ -63,7 +65,9 @@ __all__ = [
     'TimeSlotUpdate',
     'UserBase',
     'UserCreate',
+    'UserCreateByAdmin',
     'UserRead',
     'UserShortInfo',
     'UserUpdate',
+    'UserUpdateRole',
 ]
