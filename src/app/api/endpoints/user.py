@@ -23,8 +23,13 @@ from app.core.user import (
 )
 from app.crud.user import user_crud
 from app.logging import get_logger, log_user_action
-from app.models.user import User
-from app.schemas.user import UserCreate, UserRead, UserUpdate
+from app.models.user import User, UserRole
+from app.schemas.user import (
+    UserCreateByAdmin,
+    UserRead,
+    UserUpdate,
+    UserUpdateRole,
+)
 
 router = APIRouter()
 logger = get_logger('user_endpoints')
@@ -195,25 +200,35 @@ async def get_all_users(
 )
 @log_user_action('создание', 'пользователь')
 async def create_user(
-    user_create: UserCreate,
+    user_create: UserCreateByAdmin,
     session: AsyncSession = Depends(get_async_session),
     user_manager: UserManager = Depends(get_user_manager),
     current: Optional[User] = Depends(optional_current_user),
 ) -> UserRead:
     """Создать пользователя.
 
-    Логика работы:
-    - Если пользователь не авторизован: создает USER (роль 0)
-    - Если пользователь админ/менеджер: создает с указанной ролью
+    Логика работы в зависимости от роли вызывающего:
+    - Неавторизованный пользователь: создается USER,
+      поле role игнорируется
+    - Менеджер или Администратор: может назначить любую роль
+      (USER, MANAGER, ADMIN)
+    - Обычный пользователь: доступ запрещен
     """
-    if current is not None:
-        if current.role not in [1, 2]:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=Messages.INSUFFICIENT_PERMISSIONS_CREATE_MSG,
-            )
+    # Проверяем права доступа и назначаем роль
+    if current is None:
+        # Неавторизованный пользователь - регистрация
+        # Принудительно устанавливаем роль USER
+        user_create.role = UserRole.USER
+    elif current.role in [UserRole.MANAGER, UserRole.ADMIN]:
+        # Менеджер или администратор - может указать любую роль
+        # Роль берется из user_create.role (по умолчанию USER)
+        pass
     else:
-        user_create.role = 0
+        # Обычный пользователь не может создавать других
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=Messages.INSUFFICIENT_PERMISSIONS_CREATE_MSG,
+        )
 
     # Проверяем уникальность полей
     try:
@@ -268,7 +283,7 @@ async def get_user_by_id(
 @log_user_action('обновление', 'пользователь')
 async def update_user_by_id(
     id: int,
-    user_update: UserUpdate,
+    user_update: UserUpdateRole,
     session: AsyncSession = Depends(get_async_session),
     user_manager=Depends(get_user_manager),
     current: User = Depends(admin_or_manager),
@@ -276,6 +291,7 @@ async def update_user_by_id(
     """Обновить пользователя по ID.
 
     Доступно администраторам и менеджерам.
+    Администраторы могут дополнительно изменять роль пользователя.
     """
     # Получаем текущего пользователя для проверки уникальности
     current_user = await user_crud.get(id, session)
