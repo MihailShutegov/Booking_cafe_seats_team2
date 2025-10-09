@@ -1,5 +1,6 @@
+from app.api.endpoints.booking import router as booking_router # noqa
 from app.api.endpoints.user import router as user_router  # noqa
 from app.api.endpoints.media import router as media_router
 from app.api.endpoints.actions import router as actions_router
 
-__all__ = ['user_router', 'media_router', 'actions_router']
+__all__ = ['user_router', 'media_router', 'actions_router', 'booking_router']

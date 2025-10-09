@@ -93,13 +93,13 @@ class DatabaseSessionManager:
             elif exc_type is GeneratorExit:
                 await self.session.commit()
                 self.logger.debug(
-                    'Транзакция закоммичена (завершение генератора)'
+                    'Транзакция закоммичена (завершение генератора)',
                 )
             else:
                 await self.session.rollback()
                 self.logger.warning(
                     f'Транзакция откачена из-за ошибки: '
-                    f'{exc_type.__name__}: {exc_val}'
+                    f'{exc_type.__name__}: {exc_val}',
                 )
 
                 # Обрабатываем специфичные ошибки БД
@@ -108,7 +108,7 @@ class DatabaseSessionManager:
 
         except Exception as session_error:
             self.logger.error(
-                f'Ошибка при закрытии сессии БД: {session_error}'
+                f'Ошибка при закрытии сессии БД: {session_error}',
             )
         finally:
             await self.session.close()
@@ -117,13 +117,13 @@ class DatabaseSessionManager:
     def _handle_database_error(self, exc_type, exc_val, exc_tb):
         """Обрабатывает ошибки БД и преобразует их в HTTP исключения."""
         error_traceback = traceback.format_exception(
-            exc_type, exc_val, exc_tb
+            exc_type, exc_val, exc_tb,
         )
         error_traceback_str = ''.join(error_traceback)
 
         self.logger.error(
             f'Ошибка БД: {exc_type.__name__}: {exc_val}\n'
-            f'Traceback: {error_traceback_str}'
+            f'Traceback: {error_traceback_str}',
         )
 
         # Преобразуем ошибки БД в понятные HTTP ошибки
@@ -143,23 +143,22 @@ class DatabaseSessionManager:
                     detail=(
                         'Нарушение уникальности данных. Возможно, '
                         'запись с такими данными уже существует.'
-                    )
+                    ),
                 )
-            elif 'foreign key' in error_msg.lower():
+            if 'foreign key' in error_msg.lower():
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=(
                         'Нарушение связности данных. Ссылка на '
                         'несуществующую запись.'
-                    )
+                    ),
                 )
-            else:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail='Нарушение целостности данных.'
-                )
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail='Нарушение целостности данных.',
+            )
 
-        elif issubclass(exc_type, OperationalError):
+        if issubclass(exc_type, OperationalError):
             # Ошибки подключения к БД, таймауты
             self.logger.critical(f'Критическая ошибка БД: {exc_val}')
             raise HTTPException(
@@ -167,24 +166,23 @@ class DatabaseSessionManager:
                 detail=(
                     'Сервис базы данных временно недоступен. '
                     'Попробуйте позже.'
-                )
+                ),
             )
 
-        elif issubclass(exc_type, ProgrammingError):
+        if issubclass(exc_type, ProgrammingError):
             # Ошибки в SQL запросах
             self.logger.error(f'Ошибка программирования БД: {exc_val}')
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail='Внутренняя ошибка сервера при выполнении запроса.'
+                detail='Внутренняя ошибка сервера при выполнении запроса.',
             )
 
-        else:
-            # Другие ошибки SQLAlchemy
-            self.logger.error(f'Неизвестная ошибка БД: {exc_val}')
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail='Ошибка при работе с базой данных.'
-            )
+        # Другие ошибки SQLAlchemy
+        self.logger.error(f'Неизвестная ошибка БД: {exc_val}')
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail='Ошибка при работе с базой данных.',
+        )
 
 
 async def get_async_session() -> AsyncGenerator[AsyncSession, None]:
@@ -193,6 +191,7 @@ async def get_async_session() -> AsyncGenerator[AsyncSession, None]:
     Yields:
         AsyncSession: Сессия БД с автоматической обработкой ошибок,
                      rollback и логированием.
+
     """
     async with DatabaseSessionManager() as session:
         yield session

@@ -1,6 +1,6 @@
 from datetime import date
 from enum import IntEnum
-from typing import List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, List, Optional
 
 from sqlalchemy import CheckConstraint, Date, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -24,46 +24,46 @@ class Booking(Base):
     guest_number: Mapped[int] = mapped_column(Integer, nullable=False)
     note: Mapped[Optional[str]] = mapped_column(
         String(Constants.DESCRIPTION_LEN),
-        nullable=True
+        nullable=True,
     )
     status: Mapped[BookingStatus] = mapped_column(
         Integer,
         default=BookingStatus.BOOKING,
-        nullable=False
+        nullable=False,
     )
     booking_date: Mapped[date] = mapped_column(Date, nullable=False)
     cafe_id: Mapped[int] = mapped_column(
         ForeignKey('cafes.id', ondelete='RESTRICT'),
-        nullable=False
+        nullable=False,
     )
     cafe: Mapped['Cafe'] = relationship(
-        'Cafe', back_populates='bookings'
+        'Cafe', back_populates='bookings',
     )
     user_id: Mapped[int] = mapped_column(
         ForeignKey('users.id', ondelete='RESTRICT'),
-        nullable=False
+        nullable=False,
     )
     user: Mapped['User'] = relationship(
-        'User', back_populates='bookings'
+        'User', back_populates='bookings',
     )
     tables: Mapped[List['Table']] = relationship(
         'Table',
         secondary='booking_tables',
         back_populates='bookings',
-        cascade='save-update, merge'
+        cascade='save-update, merge',
     )
     time_slots: Mapped[List['TimeSlot']] = relationship(
         'TimeSlot',
         secondary='booking_time_slots',
         back_populates='bookings',
-        cascade='save-update, merge'
+        cascade='save-update, merge',
     )
 
     __table_args__ = (
         CheckConstraint(
             f'guest_number >= {Constants.MIN_GUEST_NUMBER} AND '
             f'guest_number <= {Constants.MAX_GUEST_NUMBER}',
-            name='check_guest_number_range'
+            name='check_guest_number_range',
         ),
     )
 

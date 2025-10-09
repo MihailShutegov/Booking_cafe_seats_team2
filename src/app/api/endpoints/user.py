@@ -173,7 +173,7 @@ async def get_all_users(
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(admin_or_manager),
     skip: int = 0,
-    limit: int = 100
+    limit: int = 100,
 ) -> List[UserRead]:
     """Получить список всех активных пользователей.
 
@@ -229,12 +229,12 @@ async def create_user(
             user_create.username,
             user_create.phone,
             session,
-            user_crud
+            user_crud,
         )
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=str(e)
+            detail=str(e),
         )
 
     return await user_crud.create_user(user_create, session, user_manager)

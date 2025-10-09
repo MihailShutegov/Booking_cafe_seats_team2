@@ -14,7 +14,7 @@ class Media(Base):
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         primary_key=True,
-        default=uuid4
+        default=uuid4,
     )
     image_path: Mapped[str] = mapped_column(
         String(Constants.FILE_PATH_LEN),
