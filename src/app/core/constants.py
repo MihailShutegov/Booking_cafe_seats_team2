@@ -111,6 +111,14 @@ class Messages:
         'принадлежат другому кафе.'
     )
 
+    # Timeslot messages
+    INVALID_CAFE_ID_MSG = 'ID кафе должен быть >= 0'
+    INVALID_TIME_MSG = 'end_time должно быть больше start_time'
+    INVALID_DESCRIPTION_LEN_MSG = (
+        'Длина описания не может превышать '
+        f'{Constants.DESCRIPTION_LEN} символов.'
+    )
+
 
 class Descriptions:
     """Класс для хранения описаний API эндпоинтов и параметров."""
