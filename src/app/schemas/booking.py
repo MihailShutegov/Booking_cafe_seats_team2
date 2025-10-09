@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 from datetime import date, datetime
-from typing import TYPE_CHECKING, List, Optional
+from typing import List, Optional
 
 from pydantic import (
     BaseModel,
@@ -10,15 +12,11 @@ from pydantic import (
 )
 
 from app.core.constants import Constants
-
-if TYPE_CHECKING:
-    from app.models.booking import BookingStatus
-    from app.schemas import (
-        CafeShortInfo,
-        TableShortInfo,
-        TimeSlotShortInfo,
-        UserShortInfo,
-    )
+from app.models.booking import BookingStatus
+from app.schemas.cafe import CafeShortInfo
+from app.schemas.table import TableShortInfo
+from app.schemas.timeslot import TimeSlotShortInfo
+from app.schemas.user import UserShortInfo
 
 
 class BookingBase(BaseModel):
@@ -65,7 +63,7 @@ class BookingUpdate(BaseModel):
     booking_date: Optional[date] = None
     table_ids: Optional[list[int]] = None
     slot_ids: Optional[list[int]] = None
-    status: Optional['BookingStatus'] = None
+    status: Optional[BookingStatus] = None
 
     @field_validator('booking_date')
     @classmethod
@@ -83,13 +81,13 @@ class BookingInfo(BookingBase):
     guest_number: int
     booking_date: date
     note: Optional[str]
-    status: 'BookingStatus'
+    status: BookingStatus
     created_at: datetime
     updated_at: datetime
 
-    user: 'UserShortInfo'
-    cafe: 'CafeShortInfo'
-    tables: List['TableShortInfo']
-    slots: List['TimeSlotShortInfo']
+    user: UserShortInfo
+    cafe: CafeShortInfo
+    tables: List[TableShortInfo]
+    slots: List[TimeSlotShortInfo]
 
     model_config = ConfigDict(from_attributes=True)
