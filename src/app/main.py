@@ -52,9 +52,26 @@ async def validation_exception_handler(
     logger.error(
         f'Ошибка валидации: {exc.errors()} - Путь: {request.url.path}',
     )
+    # Преобразуем ошибки в JSON-сериализуемый формат
+    errors = []
+    for error in exc.errors():
+        error_dict = {
+            'loc': error.get('loc', []),
+            'msg': error.get('msg', ''),
+            'type': error.get('type', ''),
+        }
+        if 'input' in error:
+            error_dict['input'] = error['input']
+        # Если есть ctx с ошибкой, преобразуем в строку
+        if 'ctx' in error and 'error' in error['ctx']:
+            error_dict['ctx'] = {'error': str(error['ctx']['error'])}
+        elif 'ctx' in error:
+            error_dict['ctx'] = error['ctx']
+        errors.append(error_dict)
+
     return JSONResponse(
         status_code=422,
-        content={'detail': exc.errors(), 'status_code': 422},
+        content={'detail': errors, 'status_code': 422},
     )
 
 
