@@ -68,9 +68,22 @@ class EmailNotInPasswordMixin(BaseModel):
             and hasattr(self, 'password')
             and self.email
             and self.password
-            and self.email in self.password
         ):
-            raise ValueError('Пароль не должен содержать email')
+            email_lower = self.email.lower()
+            password_lower = self.password.lower()
+
+            # Проверяем полный email
+            if email_lower in password_lower:
+                raise ValueError('Пароль не должен содержать email')
+
+            # Проверяем локальную часть email только если она > 4 символов
+            # (чтобы не блокировать общие слова типа "test", "user")
+            if '@' in email_lower:
+                local_part = email_lower.split('@')[0]
+                if local_part and len(local_part) > 4:
+                    if local_part in password_lower:
+                        raise ValueError('Пароль не должен содержать email')
+
         return self
 
 

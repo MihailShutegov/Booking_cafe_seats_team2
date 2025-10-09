@@ -301,6 +301,87 @@ if __name__ == "__main__":
         test_users_with_token(token)
 ```
 
+## Автоматизированное тестирование
+
+Проект включает комплексный набор автоматизированных тестов с использованием **pytest**.
+
+### Структура тестов
+
+```
+tests/
+├── conftest.py              # Фикстуры и конфигурация тестов
+├── test_validators.py       # Тесты валидаторов схем и полей
+├── test_auth.py             # Тесты регистрации и авторизации
+├── test_user_crud.py        # Тесты CRUD операций
+├── test_user_endpoints.py   # Тесты эндпоинтов API
+└── test_api_validators.py   # Тесты валидаторов API уровня
+```
+
+### Быстрый старт
+
+#### 1. Установка зависимостей для тестирования
+
+```bash
+pip install pytest-asyncio httpx
+```
+
+#### 2. Создание тестовой базы данных
+
+```bash
+# Подключение к PostgreSQL
+psql -U postgres
+
+# Создание тестовой БД (добавляется суффикс _test к основной БД)
+CREATE DATABASE cafe_eservation_system_test;
+GRANT ALL PRIVILEGES ON DATABASE cafe_eservation_system_test TO your_user;
+```
+
+**Важно**: Тесты автоматически добавляют суффикс `_test` к имени БД из `.env`.
+
+#### 3. Запуск тестов
+
+```bash
+# Запуск всех тестов
+pytest tests/ -v
+
+# Запуск конкретного файла
+pytest tests/test_auth.py -v
+
+# Запуск с покрытием кода
+pytest tests/ --cov=src/app --cov-report=html
+
+# Запуск тестов по маркерам
+pytest tests/ -m unit          # Только unit-тесты
+pytest tests/ -m integration   # Только integration-тесты
+pytest tests/ -m auth          # Только тесты авторизации
+```
+
+### Особенности тестов
+
+- ✅ **134 теста** покрывают все основные функции модуля User
+- ✅ Изолированная тестовая БД (автоматически создается и очищается)
+- ✅ Тестирование валидаторов, CRUD, эндпоинтов, авторизации
+- ✅ Асинхронные тесты с использованием `pytest-asyncio`
+- ✅ Фикстуры для автоматической аутентификации
+- ✅ Маркеры для категоризации тестов
+
+### Настройки pytest
+
+Конфигурация в файле `pytest.ini`:
+
+```ini
+[pytest]
+testpaths = tests
+pythonpath = src
+asyncio_mode = auto
+```
+
+**Важно**: В проекте используется `pythonpath = src`, поэтому импорты в тестах используют вид `from app.*` (без префикса `src.`).
+
+### Подробная документация
+
+Полное руководство по тестированию доступно в **[docs/TESTS_README.md](docs/TESTS_README.md)**
+
 ## Система логирования
 
 ### Настройка логирования
@@ -512,8 +593,6 @@ npx redoc-cli serve openapi.yml
 │   │   │   ├── user.py           # Схемы пользователя
 │   │   │   ├── validators.py     # Валидаторы
 │   │   │   └── __init__.py
-│   │   ├── tests/                # Тесты
-│   │   │   └── __init__.py
 │   │   ├── main.py               # Точка входа
 │   │   └── __init__.py
 │   ├── alembic/                  # Миграции БД
@@ -522,11 +601,20 @@ npx redoc-cli serve openapi.yml
 │   │   └── script.py.mako        # Шаблон миграций
 │   ├── alembic.ini               # Конфигурация Alembic
 │   └── requirements.txt          # Зависимости
+├── tests/                        # Автоматизированные тесты
+│   ├── conftest.py               # Фикстуры и конфигурация
+│   ├── test_validators.py        # Тесты валидаторов
+│   ├── test_auth.py              # Тесты авторизации
+│   ├── test_user_crud.py         # Тесты CRUD
+│   ├── test_user_endpoints.py    # Тесты эндпоинтов
+│   └── test_api_validators.py    # Тесты API валидаторов
 ├── docs/                         # Документация
+│   └── TESTS_README.md           # Руководство по тестам
 ├── infra/                        # Инфраструктурные файлы
 │   ├── .env                      # Переменные окружения
 │   └── docker-compose.yml        # Docker конфигурация
 ├── logs/                         # Логи приложения
+├── pytest.ini                    # Конфигурация pytest
 ├── openapi.json                  # OpenAPI спецификация (JSON)
 ├── openapi.yml                   # OpenAPI спецификация (YAML)
 ├── quick_test.py                 # Быстрый тест приложения
@@ -539,7 +627,8 @@ npx redoc-cli serve openapi.yml
 
 - **[Чек-лист для разработчиков](DEVELOPER_CHECKLIST.md)** - быстрый старт и ежедневная работа
 - **[Настройка переменных окружения](ENV_SETUP.md)** - детальное описание всех переменных окружения
-- **[Руководство по тестированию](TESTING.md)** - примеры тестовых запросов и автоматизированное тестирование
+- **[Руководство по тестированию API](TESTING.md)** - примеры тестовых запросов и автоматизированное тестирование
+- **[Автоматизированные тесты (Pytest)](docs/TESTS_README.md)** - полное руководство по pytest тестам
 - **[Процесс разработки с Git](GIT_WORKFLOW.md)** - правила работы с ветками и пулл-реквестами
 - **[Работа с миграциями](MIGRATIONS.md)** - полное руководство по миграциям базы данных
 - **[Правила миграций - Краткая памятка](MIGRATION_RULES.md)** - быстрая справка по работе с миграциями
