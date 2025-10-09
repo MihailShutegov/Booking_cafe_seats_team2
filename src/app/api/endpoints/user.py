@@ -8,6 +8,7 @@ from app.api.validators import (
     validate_not_self_deletion,
     validate_user_uniqueness,
 )
+from app.api.utils import update_user
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
 from app.core.user import (
@@ -147,27 +148,18 @@ async def update_current_user(
     user_update: UserUpdate,
     session: AsyncSession = Depends(get_async_session),
     user_manager: UserManager = Depends(get_user_manager),
-    current_user: User = Depends(current_user),
+    current: User = Depends(current_user),
 ) -> UserRead:
     """Обновить данные текущего пользователя."""
-    try:
-        updated_user = await user_crud.update_user(
-            current_user.id,
-            user_update,
-            session,
-            user_manager,
-        )
-        if not updated_user:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=Messages.USER_NOT_FOUND_MSG,
-            )
-        return updated_user
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e),
-        )
+    updated_user = await update_user(
+        current.id,
+        user_update,
+        session,
+        user_manager,
+        current,  # пользователь, которого обновляем (сам себя)
+        current,  # кто выполняет обновление (тот же пользователь)
+    )
+    return updated_user
 
 
 @router.get(
@@ -287,52 +279,28 @@ async def update_user_by_id(
     session: AsyncSession = Depends(get_async_session),
     user_manager=Depends(get_user_manager),
     current: User = Depends(admin_or_manager),
-):
+) -> UserRead:
     """Обновить пользователя по ID.
 
     Доступно администраторам и менеджерам.
     Администраторы могут дополнительно изменять роль пользователя.
     """
-    # Получаем текущего пользователя для проверки уникальности
-    current_user = await user_crud.get(id, session)
-    if not current_user:
+    # Получаем пользователя для обновления
+    target_user = await user_crud.get(id, session)
+    if not target_user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=Messages.USER_NOT_FOUND_MSG,
         )
 
-    # Проверяем уникальность измененных полей
-    update_data = user_update.model_dump(exclude_unset=True)
-    email_to_check = update_data.get('email', current_user.email)
-    username_to_check = update_data.get('username', current_user.username)
-    phone_to_check = update_data.get('phone', current_user.phone)
-
-    try:
-        await validate_user_uniqueness(
-            email_to_check,
-            username_to_check,
-            phone_to_check,
-            session,
-            user_crud,
-            exclude_user_id=current_user.id,
-        )
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=str(e),
-        )
-
-    updated_user = await user_crud.update_user(
+    updated_user = await update_user(
         id,
         user_update,
         session,
         user_manager,
+        target_user,  # пользователь, которого обновляем
+        current,  # кто выполняет обновление (админ/менеджер)
     )
-    if not updated_user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=Messages.USER_NOT_FOUND_MSG,
-        )
     return updated_user
 
 
