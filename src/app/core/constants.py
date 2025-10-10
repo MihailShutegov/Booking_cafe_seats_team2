@@ -194,3 +194,13 @@ class Descriptions:
     )
     DELETE_CAFE_DESCRIPTION = 'Удаление кафе. Только для '
     'администраторов.'
+    GET_CAFE_BY_ID_SUMMARY = 'Получить информацию о кафе по ID'
+    GET_CAFE_BY_ID_DESCRIPTION = (
+        'Получение информации о кафе по ID. Для администраторов и '
+        'менеджеров - все кафе, для пользователей - только активные.'
+    )
+    DELETE_CAFE_SUMMARY = 'Удалить кафе'
+    DELETE_CAFE_DESCRIPTION = 'Удаление кафе. Только для '
+    'администраторов.'
+    CAFE_NOT_FOUND_MSG = 'Кафе не найдено'
+    CAFE_DELETED_MSG = 'Кафе успешно удалено'

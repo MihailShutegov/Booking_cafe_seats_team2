@@ -26,18 +26,20 @@ class CafeCreate(CafeBase):
 
     managers_id: List[int]
 
+    model_config = ConfigDict(from_attributes=True)
 
 class CafeInfo(CafeBase):
     """Схема для отображения информации о кафе."""
 
     id: int
-    #managers: List['UserShortInfo']
+    #managers: Optional[List[int]] = None
+    managers: List['UserShortInfo']
     is_active: bool
     created_at: datetime
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
-
+    
 
 class CafeShortInfo(CafeBase):
     """Схема для отображения сокращенной информации о кафе."""
@@ -54,5 +56,6 @@ class CafeUpdate(BaseModel):
     phone: Optional[str] = None
     description: Optional[str] = None
     photo_id: Optional[UUID] = None
+    #managers: Optional[List[int]] = None
     managers_id: Optional[List[int]] = None
     is_active: Optional[bool] = None
