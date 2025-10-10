@@ -48,7 +48,7 @@ class CRUDCafes(CRUDBase):
         session.add(new_cafe)
         print('new_cafe2:', new_cafe, type(new_cafe))
         await session.commit()
-        await session.refresh(new_cafe)
+        #await session.refresh(new_cafe)
         print('new_cafe3:', new_cafe, type(new_cafe))
         return new_cafe
         
