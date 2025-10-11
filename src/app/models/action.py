@@ -1,4 +1,4 @@
-from typing import List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, List, Optional
 from uuid import UUID
 
 from sqlalchemy import ForeignKey, String
@@ -17,20 +17,20 @@ class Action(Base):
 
     description: Mapped[str] = mapped_column(
         String(Constants.DESCRIPTION_LEN),
-        nullable=False
+        nullable=False,
     )
     photo_id: Mapped[Optional[UUID]] = mapped_column(
         PG_UUID(as_uuid=True),
         ForeignKey('media.id', ondelete='RESTRICT'),
         unique=True,
-        nullable=True
+        nullable=True,
     )
     photo: Mapped[Optional['Media']] = relationship('Media')
     cafes: Mapped[List['Cafe']] = relationship(
         'Cafe',
         secondary='cafe_actions',
         back_populates='actions',
-        cascade='save-update, merge'
+        cascade='save-update, merge',
     )
 
     def __str__(self):

@@ -1,10 +1,7 @@
 from datetime import datetime, time
-from typing import Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
-from pydantic import (
-    BaseModel,
-    ConfigDict
-)
+from pydantic import BaseModel, ConfigDict
 
 if TYPE_CHECKING:
     from app.schemas import CafeShortInfo
@@ -26,6 +23,7 @@ class TimeSlotCreate(TimeSlotBase):
 
 class TimeSlotInfo(TimeSlotBase):
     """Схема для отображения информации о слоте времени."""
+
     id: int
     cafe: 'CafeShortInfo'
     is_active: bool

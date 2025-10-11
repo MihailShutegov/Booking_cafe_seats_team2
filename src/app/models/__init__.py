@@ -1,3 +1,4 @@
+from .booking import Booking  # noqa
 from .user import User # noqa
 from .cafe import Cafe # noqa
 from .dish import Dish # noqa
@@ -11,5 +12,5 @@ from .associations import (  # noqa
     cafe_dishes,
     cafe_actions,
     booking_tables,
-    booking_time_slots
+    booking_time_slots,
 )

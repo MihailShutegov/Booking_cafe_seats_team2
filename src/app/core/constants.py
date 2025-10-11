@@ -6,6 +6,8 @@ class Constants:
 
     AUTH_PREFIX = '/auth'
     AUTH_TAGS = ('auth',)
+    BOOKING_PREFIX = '/booking'
+    BOOKING_TAGS = ('booking',)
     REGISTER_PREFIX = '/auth'
     USERS_PREFIX = '/users'
     USERS_TAGS = ('users',)
@@ -19,6 +21,8 @@ class Constants:
     CAFES_TAGS = ('cafes',)
     NAME_MIN_LEN = 1
     NAME_MAX_LEN = 50
+    NOTE_MIN_LENGTH = 1
+    NOTE_MAX_LENGTH = 255
     STRING_LEN = 120
     DESCRIPTION_LEN = 1000
     MIN_SEAT_NUMBER = 1
@@ -84,6 +88,30 @@ class Messages:
     ACTION_DELETED_MSG = 'Акция успешно удалена'
     VALIDATION_ERROR_MSG = 'Ошибка валидации данных'
     UNAUTHORIZED_ACCESS_MSG = 'Неавторизованный доступ'
+
+    # Booking messages
+    BOOKING_NOT_FOUND_MSG = 'Бронирование не найдено'
+    BOOKING_ACCESS_DENIED_MSG = 'Доступ к этому бронированию запрещен'
+    BOOKING_FORBIDDEN_CAFE_MSG = 'Доступ к бронированиям этого кафе запрещен'
+    CANNOT_MODIFY_PAST_BOOKING_MSG = (
+        'Нельзя изменить прошедшее, отмененное или активное бронирование'
+    )
+    BOOKING_OVERLAP_MSG = (
+        'Изменение приведет к пересечению с другим вашим бронированием'
+    )
+    CREATE_BOOKING_ERROR_MSG = 'Не удалось получить созданное бронирование.'
+    UPDATE_BOOKING_ERROR_MSG = 'Не удалось получить обновленное бронирование.'
+
+    # Booking CRUD messages
+    BOOKING_OVERLAP_USER_MSG = 'У вас уже есть бронирование на это время.'
+    TABLES_NOT_FOUND_OR_WRONG_CAFE_MSG = (
+        'Один или несколько выбранных столов не найдены '
+        'или принадлежат другому кафе.'
+    )
+    SLOTS_NOT_FOUND_OR_WRONG_CAFE_MSG = (
+        'Один или несколько выбранных слотов не найдены или '
+        'принадлежат другому кафе.'
+    )
 
 
 class Descriptions:
@@ -181,6 +209,25 @@ class Descriptions:
     DELETE_ACTION_DESCRIPTION = 'Удаление акции. Только для '
     'администраторов и менеджеров.'
 
+    # Booking descriptions
+    GET_ALL_BOOKINGS_SUMMARY = 'Получение списка бронирований'
+    GET_ALL_BOOKINGS_DESCRIPTION = (
+        'Получение списка бронирований. '
+        'Пользователи видят только свои активные бронирования. '
+        'Менеджеры видят бронирования только в своих кафе. '
+        'Администраторы видят все бронирования.'
+    )
+    CREATE_BOOKING_SUMMARY = 'Создание нового бронирования'
+    GET_BOOKING_BY_ID_SUMMARY = 'Получение бронирования по ID'
+    UPDATE_BOOKING_SUMMARY = 'Обновление бронирования по ID'
+
+    # Query descriptions for booking
+    BOOKING_SHOW_ALL_DESCRIPTION = (
+        'Показывать все бронирования (только для админов/менеджеров)'
+    )
+    BOOKING_USER_ID_DESCRIPTION = (
+        'ID пользователя для фильтрации (только для админов/менеджеров)'
+    )
 # Cafes descriptions and messages
     GET_CAFES = 'Получить список кафе'
     CREATE_CAFE = 'Создать новое кафе'
