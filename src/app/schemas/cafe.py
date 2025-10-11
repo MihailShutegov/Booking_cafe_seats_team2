@@ -28,7 +28,6 @@ class CafeInfo(CafeBase):
     """Схема для отображения информации о кафе."""
 
     id: int
-    #managers: Optional[List[int]] = None
     managers: List['UserShortInfo']
     is_active: bool
     created_at: datetime
@@ -53,6 +52,5 @@ class CafeUpdate(BaseModel):
     phone: Optional[str] = None
     description: Optional[str] = None
     photo_id: Optional[UUID] = None
-    #managers: Optional[List[int]] = None
     managers_id: Optional[List[int]] = None
     is_active: Optional[bool] = None
