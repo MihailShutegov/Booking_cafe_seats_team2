@@ -4,12 +4,14 @@ from app.schemas.action import (
     ActionRead,
     ActionUpdate,
 )
+from app.schemas.base import BaseEntity
 from app.schemas.booking import BookingCreate, BookingInfo, BookingUpdate
 from app.schemas.cafe import CafeCreate, CafeInfo, CafeShortInfo, CafeUpdate
 from app.schemas.dish import DishCreate, DishInfo, DishUpdate
 from app.schemas.error import CustomError
 from app.schemas.media import MediaBase, MediaCreate, MediaRead, MediaResponse
 from app.schemas.table import (
+    TableBase,
     TableCreate,
     TableInfo,
     TableShortInfo,
@@ -36,6 +38,7 @@ __all__ = [
     'ActionCreate',
     'ActionRead',
     'ActionUpdate',
+    'BaseEntity',
     'BookingCreate',
     'BookingInfo',
     'BookingUpdate',
@@ -51,6 +54,7 @@ __all__ = [
     'MediaCreate',
     'MediaRead',
     'MediaResponse',
+    'TableBase',
     'TableCreate',
     'TableInfo',
     'TableShortInfo',
