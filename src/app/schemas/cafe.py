@@ -1,16 +1,4 @@
 from datetime import datetime
-<<<<<<< HEAD
-from typing import List, Optional  #, TYPE_CHECKING
-from uuid import UUID
-
-from pydantic import (
-    BaseModel,
-    ConfigDict
-)
-from app.schemas.user import UserShortInfo
-#if TYPE_CHECKING:
-#    from app.schemas import UserShortInfo
-=======
 from typing import TYPE_CHECKING, List, Optional
 from uuid import UUID
 
@@ -18,7 +6,6 @@ from pydantic import BaseModel, ConfigDict
 
 if TYPE_CHECKING:
     from app.schemas import UserShortInfo
->>>>>>> 2207eb4074bb18da1bb8bd80bcc3acd765fda0f9
 
 
 class CafeBase(BaseModel):

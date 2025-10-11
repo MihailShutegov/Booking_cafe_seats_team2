@@ -26,16 +26,16 @@ class CRUDCafes(CRUDBase):
 
         result = await session.execute(query)
         return result.scalars().all()
-        
+
     async def create(
         self,
         obj_in,
-        session: AsyncSession
+        session: AsyncSession,
     ) -> Cafe:
         """Создать кафе."""
         managers_id = obj_in.model_dump(
-            include='managers_id').get('managers_id'
-        )
+            include='managers_id'
+        ).get('managers_id')
         obj_in_data = obj_in.model_dump(exclude='managers_id')
         db_obj_managers = (
             await session.scalars(
@@ -53,13 +53,13 @@ class CRUDCafes(CRUDBase):
         self,
         db_obj,
         obj_in,
-        session: AsyncSession
+        session: AsyncSession,
     ) -> Cafe:
         """Изменить кафе."""
         obj_data = jsonable_encoder(db_obj)
         upd_managers_id = obj_in.model_dump(
-            include='managers_id').get('managers_id'
-        )
+            include='managers_id'
+        ).get('managers_id')
         update_data = obj_in.dict(exclude_unset=True, exclude='managers_id')
         for field in obj_data:
             if field in update_data:
@@ -78,7 +78,7 @@ class CRUDCafes(CRUDBase):
     async def remove(
         self,
         db_obj: Cafe,
-        session: AsyncSession
+        session: AsyncSession,
     ) -> Cafe:
         """Удалить кафе (деактивировать)."""
         db_obj.is_active = False
