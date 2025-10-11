@@ -181,7 +181,7 @@ class Descriptions:
     DELETE_ACTION_DESCRIPTION = 'Удаление акции. Только для '
     'администраторов и менеджеров.'
 
-# Cafes descriptions
+# Cafes descriptions and messages
     GET_CAFES = 'Получить список кафе'
     CREATE_CAFE = 'Создать новое кафе'
     CREATE_CAFE_DESCRIPTION = (

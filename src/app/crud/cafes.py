@@ -1,5 +1,6 @@
 from typing import List, Optional
 
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,42 +26,64 @@ class CRUDCafes(CRUDBase):
 
         result = await session.execute(query)
         return result.scalars().all()
-
+        
     async def create(
         self,
         obj_in,
         session: AsyncSession
     ) -> Cafe:
         """Создать кафе."""
-        managers_id = obj_in.model_dump(include='managers_id').get('managers_id')
+        managers_id = obj_in.model_dump(
+            include='managers_id').get('managers_id'
+        )
         obj_in_data = obj_in.model_dump(exclude='managers_id')
-        print('obj_in_data:', obj_in_data, type(obj_in_data))
         db_obj_managers = (
             await session.scalars(
-                select(User).where(User.id.in_(managers_id)),
+                select(User).where(User.id.in_(managers_id))
             )
         ).all()
-        print('db_obj_managers:', db_obj_managers, type(db_obj_managers))
+
         new_cafe = self.model(**obj_in_data)
-        print('new_cafe:', new_cafe, type(new_cafe))
         new_cafe.managers = db_obj_managers
-        print('new_cafe.managers:', new_cafe.managers, type(new_cafe.managers))
         session.add(new_cafe)
-        print('new_cafe2:', new_cafe, type(new_cafe))
         await session.commit()
-        #await session.refresh(new_cafe)
-        print('new_cafe3:', new_cafe, type(new_cafe))
         return new_cafe
-        
+
+    async def update(
+        self,
+        db_obj,
+        obj_in,
+        session: AsyncSession
+    ) -> Cafe:
+        """Изменить кафе."""
+        obj_data = jsonable_encoder(db_obj)
+        upd_managers_id = obj_in.model_dump(
+            include='managers_id').get('managers_id'
+        )
+        update_data = obj_in.dict(exclude_unset=True, exclude='managers_id')
+        for field in obj_data:
+            if field in update_data:
+                setattr(db_obj, field, update_data[field])
+        upd_db_obj_managers = (
+            await session.scalars(
+                select(User).where(User.id.in_(upd_managers_id))
+            )
+        ).all()
+        db_obj.managers = upd_db_obj_managers
+        session.add(db_obj)
+        await session.commit()
+        await session.refresh(db_obj)
+        return db_obj
 
     async def remove(
         self,
         db_obj: Cafe,
         session: AsyncSession
-    ) -> None:
+    ) -> Cafe:
         """Удалить кафе (деактивировать)."""
-        db_obj.is_active == False
+        db_obj.is_active = False
         await session.commit()
+        return db_obj
 
 
 cafes_crud = CRUDCafes()

@@ -1,6 +1,6 @@
-from typing import List, Optional
+from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.constants import Constants, Descriptions, Messages
@@ -8,6 +8,7 @@ from app.core.db import get_async_session
 from app.core.user import admin_or_manager, current_user, current_administrator
 from app.crud.cafes import cafes_crud
 from app.models.user import User, UserRole
+from app.models.cafe import Cafe
 from app.schemas.cafe import CafeBase, CafeCreate, CafeInfo, CafeUpdate
 
 router = APIRouter()
@@ -74,13 +75,13 @@ async def get_cafe_by_id(
     if not cafe:
         raise HTTPException(
             status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Messages.ACTION_NOT_FOUND_MSG,
+            detail=Descriptions.CAFE_NOT_FOUND_MSG,
         )
 
     if user.role == UserRole.USER and not cafe.is_active:
         raise HTTPException(
             status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Messages.ACTION_NOT_FOUND_MSG,
+            detail=Descriptions.CAFE_NOT_FOUND_MSG,
         )
 
     return cafe
@@ -88,7 +89,7 @@ async def get_cafe_by_id(
 
 @router.post(
     '/',
-    response_model=CafeCreate,
+    response_model=CafeBase,
     status_code=Constants.HTTP_200_OK,
     summary=Descriptions.CREATE_CAFE,
     description=Descriptions.CREATE_CAFE_DESCRIPTION,
@@ -110,66 +111,64 @@ async def create_cafe(
     new_cafe: CafeCreate,
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(current_administrator),
-) -> CafeCreate:
+) -> Cafe:
     """Создать новое кафе. Только для администраторов."""
     try:
-        await cafes_crud.create(new_cafe, session)
+        cafe = await cafes_crud.create(new_cafe, session)
 
     except Exception as e:
         raise HTTPException(
             status_code=Constants.HTTP_400_BAD_REQUEST,
             detail=str(e),
         )
-    #return cafe
-    
+    return cafe
 
-#@router.patch(
-#    '/{cafe_id}',
-#    response_model=CafeInfo,
-#    summary=Descriptions.UPDATE_CAFE_SUMMARY,
-#    description=Descriptions.UPDATE_CAFE_DESCRIPTION,
-#    responses={
-#        Constants.HTTP_200_OK: {'description': 'Успешно'},
-#        Constants.HTTP_400_BAD_REQUEST: {
-#            'description': 'Ошибка в параметрах запроса',
-#        },
-#        Constants.HTTP_401_UNAUTHORIZED: {
-#            'description': 'Неавторизированный пользователь',
-#        },
-#        Constants.HTTP_403_FORBIDDEN: {'description': 'Доступ запрещен'},
-#        Constants.HTTP_404_NOT_FOUND: {'description': 'Данные не найдены'},
-#        Constants.HTTP_422_UNPROCESSABLE_ENTITY: {
-#            'description': 'Ошибка валидации данных',
-#        },
-#    },
-#)
-#async def update_cafe(
-#    cafe_id: int,
-#    cafe_update: CafeUpdate,
-#    session: AsyncSession = Depends(get_async_session),
-#    user: User = Depends(admin_or_manager),
-#) -> CafeInfo:
-#    """Обновить кафе по ID. Только для администраторов и менеджеров."""
-#    cafe = await cafes_crud.get(cafe_id, session)
 
-#    if not cafe:
-#        raise HTTPException(
-#            status_code=Constants.HTTP_404_NOT_FOUND,
-#            detail=Messages.CAFE_NOT_FOUND_MSG,
-#        )
+@router.patch(
+   '/{cafe_id}',
+   response_model=CafeInfo,
+   summary=Descriptions.UPDATE_CAFE_SUMMARY,
+   description=Descriptions.UPDATE_CAFE_DESCRIPTION,
+   responses={
+       Constants.HTTP_200_OK: {'description': 'Успешно'},
+       Constants.HTTP_400_BAD_REQUEST: {
+           'description': 'Ошибка в параметрах запроса',
+       },
+       Constants.HTTP_401_UNAUTHORIZED: {
+           'description': 'Неавторизированный пользователь',
+       },
+       Constants.HTTP_403_FORBIDDEN: {'description': 'Доступ запрещен'},
+       Constants.HTTP_404_NOT_FOUND: {'description': 'Данные не найдены'},
+       Constants.HTTP_422_UNPROCESSABLE_ENTITY: {
+           'description': 'Ошибка валидации данных',
+       },
+   },
+)
+async def update_cafe(
+   cafe_id: int,
+   cafe_update: CafeUpdate,
+   session: AsyncSession = Depends(get_async_session),
+   user: User = Depends(admin_or_manager),
+) -> CafeInfo:
+    """Обновить кафе по ID. Только для администраторов и менеджеров."""
+    cafe = await cafes_crud.get(cafe_id, session)
 
-#    try:
-#        return await cafes_crud.update(
-#            cafe,
-#            cafe_update,
-#            session,
-#        )
-
-#    except Exception as e:
-#        raise HTTPException(
-#            status_code=Constants.HTTP_400_BAD_REQUEST,
-#            detail=str(e),
-#        )
+    if not cafe:
+        raise HTTPException(
+            status_code=Constants.HTTP_404_NOT_FOUND,
+            detail=Descriptions.CAFE_NOT_FOUND_MSG,
+        )
+    try:
+        return await cafes_crud.update(
+            cafe,
+            cafe_update,
+            session,
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=Constants.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        )
 
 
 @router.delete(
