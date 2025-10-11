@@ -9,7 +9,6 @@ from pydantic import (
 )
 
 from app.core.constants import Constants, Messages
-
 from app.schemas.cafe import CafeShortInfo
 
 

@@ -1,16 +1,20 @@
+from datetime import time
 from typing import TYPE_CHECKING, Optional
 
 from fastapi import Depends, HTTPException, Path, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.constants import Descriptions, Messages
+from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
 from app.core.user import current_user
 from app.crud.cafes import cafes_crud
 from app.models.user import User, UserRole
+from app.crud.timeslot import timeslot_crud
+
 
 if TYPE_CHECKING:
     from app.crud.user import CRUDUser
+    from app.models import TimeSlot, User
 
 
 def validate_not_self_deletion(admin_id: int, target_id: int) -> None:
@@ -222,3 +226,97 @@ async def admin_or_manager_with_cafe_access(
         )
     await get_and_validate_cafe(cafe_id, session, user)
     return user
+async def validate_cafe_exists(
+    session: AsyncSession,
+    cafe_id: int
+) -> None:
+    """Проверка существовария объекта Cafe по заданному ID"""
+    cafe = await timeslot_crud.get_cafe_by_id(
+        session=session,
+        cafe_id=cafe_id
+    )
+    if cafe is None:
+        raise HTTPException(
+            status_code=Constants.HTTP_404_NOT_FOUND,
+            detail=Messages.CAFE_NOT_EXISTS
+        )
+
+
+async def validate_timeslot(
+    cafe_id: int,
+    slot_id: int,
+    show_all: bool,
+    session: AsyncSession,
+    user: 'User'
+) -> 'TimeSlot':
+    """
+    Проверка существовария объекта TimeSlot по заданному ID.
+    Проверка привязки объекта TimeSlot к заданному кафе.
+    Возвращает объект TimeSlot для последующего использования в коде.
+    (Для предотвращения дублирования запросов к БД.)
+    """
+    timeslot = await timeslot_crud.get_slot_by_id(
+        slot_id=slot_id,
+        show_all=show_all,
+        user=user,
+        session=session
+    )
+    if timeslot is None:
+        raise HTTPException(
+            status_code=Constants.HTTP_404_NOT_FOUND,
+            detail=Messages.TIMESLOT_NOT_EXISTS
+        )
+    if timeslot.cafe_id != cafe_id:
+        raise HTTPException(
+            status_code=Constants.HTTP_400_BAD_REQUEST,
+            detail=Messages.TIMESLOT_INVALID_CAFE
+        )
+    return timeslot
+
+
+async def validate_cafe_id_for_timeslot(
+    path_cafe_id: int,
+    schema_cafe_id: int
+) -> None:
+    """
+    Проверяет, что пользователь корректно указывает cafe_id при создании
+    или изменении объекта TimeSlot.
+    """
+    if path_cafe_id != schema_cafe_id:
+        raise HTTPException(
+            status_code=Constants.HTTP_400_BAD_REQUEST,
+            detail=Messages.INVALID_CAFE_ID_IN_SCHEMA + f'{path_cafe_id}'
+        )
+
+
+async def validate_time_for_timeslot_update(
+    start_time: time,
+    end_time: time,
+    new_start_time: time = None,
+    new_end_time: time = None
+) -> None:
+    """
+    Валидатор для проверки временных интервалов при попытке изменить время
+    в объектах TimeSlot.
+    """
+    # Сценарий 1: Оба новых параметра переданы
+    if new_start_time is not None and new_end_time is not None:
+        if new_start_time >= new_end_time:
+            raise HTTPException(
+                status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=Messages.INVALID_TIME_MSG
+            )
+    # Сценарий 2: Передан только new_start_time
+    elif new_start_time is not None and new_end_time is None:
+        if new_start_time >= end_time:
+            raise HTTPException(
+                status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=Messages.INVALID_TIME_MSG
+            )
+    # Сценарий 3: Передан только new_end_time
+    elif new_start_time is None and new_end_time is not None:
+        if start_time >= new_end_time:
+            raise HTTPException(
+                status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=Messages.INVALID_TIME_MSG
+            )
