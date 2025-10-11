@@ -1,5 +1,5 @@
 from datetime import datetime, time
-from typing import TYPE_CHECKING, Optional
+from typing import Optional
 
 from pydantic import (
     BaseModel,
@@ -9,9 +9,7 @@ from pydantic import (
 )
 
 from app.core.constants import Constants, Messages
-
-if TYPE_CHECKING:
-    from app.schemas import CafeShortInfo
+from app.schemas.cafe import CafeShortInfo
 
 
 class TimeSlotBase(BaseModel):

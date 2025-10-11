@@ -16,7 +16,7 @@ class Constants:
     ACTIONS_PREFIX = '/actions'
     ACTIONS_TAGS = ('actions',)
     TIMESLOT_PREFIX = '/cafe'
-    TIMESLOT_TAGS = ('timeslots')
+    TIMESLOT_TAGS = ('timeslots',)
     JWT_TOKEN_URL = '/auth/login'
     JWT_AUTH_BACKEND_NAME = 'jwt'
     NAME_MIN_LEN = 1
@@ -120,6 +120,10 @@ class Messages:
         'Длина описания не может превышать '
         f'{Constants.DESCRIPTION_LEN} символов.'
     )
+    CAFE_NOT_EXISTS = 'Кафе с указанным ID не существует.'
+    INVALID_CAFE_ID_IN_SCHEMA = 'Укажите верный ID кафе: '
+    TIMESLOT_NOT_EXISTS = 'Слота с указанным ID не существует.'
+    TIMESLOT_INVALID_CAFE = 'Данный слот прикреплен к другому кафе.'
 
 
 class Descriptions:
@@ -240,14 +244,15 @@ class Descriptions:
     # Timeslots descriptions
     GET_SLOT_SUMMARY = 'Информация о временном слоте в кафе по его ID'
     GET_SLOT_DESCRIPTION = (
-        'Получение информации о блюде по его ID. Для администраторов и '
-        'менеджеров - все блюда, для пользователей - только активные.'
+        'Получение информации о временном слоте в кафе по его ID. '
+        'Для администраторов и менеджеров - все столы, для пользователей '
+        '- только активные.'
     )
     GET_SLOTS_SUMMARY = 'Список временных слотов в кафе'
     GET_SLOTS_DESCRIPTION = (
-        'Получение информации о временном слоте в кафе по его ID. '
-        'Для администраторов и менеджеров - все столы, для пользователей - '
-        'только активные.'
+        'Получение списка доступных для бронирования временных слотов в кафе. '
+        'Для администраторов и менеджеров - все столы (с возможностью выбора),'
+        ' для пользователей - только активные.'
     )
     CREATE_SLOT_SUMMARY = 'Новый временной слот в кафе'
     CREATE_SLOT_DESCRIPTION = (
