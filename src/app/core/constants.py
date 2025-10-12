@@ -17,6 +17,8 @@ class Constants:
     ACTIONS_TAGS = ('actions',)
     JWT_TOKEN_URL = '/auth/login'
     JWT_AUTH_BACKEND_NAME = 'jwt'
+    CAFES_PREFIX = '/cafes'
+    CAFES_TAGS = ('cafes',)
     NAME_MIN_LEN = 1
     NAME_MAX_LEN = 50
     NOTE_MIN_LENGTH = 1
@@ -226,3 +228,26 @@ class Descriptions:
     BOOKING_USER_ID_DESCRIPTION = (
         'ID пользователя для фильтрации (только для админов/менеджеров)'
     )
+# Cafes descriptions and messages
+    GET_CAFES = 'Получить список кафе'
+    CREATE_CAFE = 'Создать новое кафе'
+    CREATE_CAFE_DESCRIPTION = (
+        'Создает новое кафе. Только для администраторов.'
+    )
+    UPDATE_CAFE_SUMMARY = 'Обновить информацию о кафе'
+    UPDATE_CAFE_DESCRIPTION = (
+        'Обновление информации о кафе по его ID. '
+        'Только для администраторов и менеджеров.'
+    )
+    DELETE_CAFE_DESCRIPTION = 'Удаление кафе. Только для '
+    'администраторов.'
+    GET_CAFE_BY_ID_SUMMARY = 'Получить информацию о кафе по ID'
+    GET_CAFE_BY_ID_DESCRIPTION = (
+        'Получение информации о кафе по ID. Для администраторов и '
+        'менеджеров - все кафе, для пользователей - только активные.'
+    )
+    DELETE_CAFE_SUMMARY = 'Удалить кафе'
+    DELETE_CAFE_DESCRIPTION = 'Удаление кафе. Только для '
+    'администраторов.'
+    CAFE_NOT_FOUND_MSG = 'Кафе не найдено'
+    CAFE_DELETED_MSG = 'Кафе успешно удалено'

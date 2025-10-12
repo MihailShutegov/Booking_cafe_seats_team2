@@ -45,7 +45,7 @@ class CafeShortInfo(CafeBase):
 
 
 class CafeUpdate(BaseModel):
-    """Схема для обновления кафе."""
+    """Схема обновления кафе."""
 
     name: Optional[str] = None
     address: Optional[str] = None

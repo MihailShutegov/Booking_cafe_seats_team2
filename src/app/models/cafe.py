@@ -39,8 +39,9 @@ class Cafe(Base):
         'User',
         secondary=cafe_managers,
         back_populates='managed_cafes',
-        cascade='save-update, merge',
+        cascade='saveupdate, merge',
         overlaps='managed_cafes',
+        lazy='selectin',
     )
     photo_id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
@@ -48,27 +49,40 @@ class Cafe(Base):
         unique=True,
         nullable=False,
     )
-    photo: Mapped[Optional['Media']] = relationship('Media')
+    photo: Mapped[Optional['Media']] = relationship(
+        'Media',
+        lazy='selectin',
+    )
     tables: Mapped[List['Table']] = relationship(
-        'Table', back_populates='cafe', cascade='save-update, merge',
+        'Table',
+        back_populates='cafe',
+        cascade='save-update, merge',
+        lazy='selectin',
     )
     time_slots: Mapped[List['TimeSlot']] = relationship(
-        'TimeSlot', back_populates='cafe', cascade='save-update, merge',
+        'TimeSlot',
+        back_populates='cafe',
+        cascade='save-update, merge',
+        lazy='selectin',
     )
     bookings: Mapped[List['Booking']] = relationship(
-        'Booking', back_populates='cafe', cascade='save-update, merge',
+        'Booking', back_populates='cafe',
+        cascade='save-update, merge',
+        lazy='selectin',
     )
     dishes: Mapped[List['Dish']] = relationship(
         'Dish',
         secondary=cafe_dishes,
         back_populates='cafes',
         cascade='save-update, merge',
+        lazy='selectin',
     )
     actions: Mapped[List['Action']] = relationship(
         'Action',
         secondary=cafe_actions,
         back_populates='cafes',
         cascade='save-update, merge',
+        lazy='selectin',
     )
 
     def __str__(self):
