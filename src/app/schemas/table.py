@@ -1,49 +1,65 @@
 from datetime import datetime
-from typing import TYPE_CHECKING, List, Optional
+from typing import Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
+from app.core.constants import Messages
 
-if TYPE_CHECKING:
-    from app.schemas import CafeShortInfo
+
+class TableBaseConfig:
+    """Общая конфигурация для всех табличных схем"""
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            'example': {
+                'seats': 4,
+                'description': 'Стол у окна на 4 места',
+            },
+        },
+    )
 
 
 class TableBase(BaseModel):
-    """Базовая схема для столов."""
+    """Базовая схема для стола."""
 
-    description: str
-    seat_number: int
+    seats: Optional[int] = None
+    description: Optional[str] = None
+
+    @field_validator("seats")
+    @classmethod
+    def seats_positive(cls, v: Optional[int]) -> Optional[int]:
+        if v is not None and v <= 0:
+            raise ValueError(Messages.SEATS_POSITIVE_ERROR_MSG)
+        return v
 
 
 class TableCreate(TableBase):
-    """Схема для создания столов."""
+    """Схема для создания стола."""
 
-    cafe_id: int
+    seats: int
+
+
+class TableUpdate(TableBase):
+    """Схема для обновления стола."""
+
+    is_active: Optional[bool] = None
 
 
 class TableInfo(TableBase):
-    """Схема для отображения информации о столе."""
-
     id: int
-    cafe: List['CafeShortInfo']
+    cafe_id: int
+    seats: int
     is_active: bool
     created_at: datetime
     updated_at: datetime
 
-    model_config = ConfigDict(from_attributes=True)
-
 
 class TableShortInfo(TableBase):
-    """Схема для отображения упрощенной информации о столе."""
-
     id: int
+    cafe_id: int
+    seats: int
 
-    model_config = ConfigDict(from_attributes=True)
 
-
-class TableUpdate(BaseModel):
-    """Схема для обновления данных о столе."""
-
-    cafe_id: Optional[int] = None
-    description: Optional[str] = None
-    seat_number: Optional[int] = None
-    is_active: Optional[bool] = None
+TableCreate.model_config = TableBaseConfig.model_config
+TableUpdate.model_config = TableBaseConfig.model_config
+TableInfo.model_config = TableBaseConfig.model_config

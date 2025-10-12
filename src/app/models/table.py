@@ -1,47 +1,26 @@
-from typing import TYPE_CHECKING, List
-
-from sqlalchemy import CheckConstraint, ForeignKey, Integer, String
+from sqlalchemy import ForeignKey, Integer, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from app.core.constants import Constants
+from typing import TYPE_CHECKING, List
 from app.core.db import Base
 
 if TYPE_CHECKING:
-    from app.models import Booking, Cafe
+    from app.models import Cafe, Booking
 
 
 class Table(Base):
     __tablename__ = 'tables'
 
-    description: Mapped[str] = mapped_column(
-        String(Constants.DESCRIPTION_LEN),
-        nullable=False,
-    )
-    seat_number: Mapped[int] = mapped_column(
-        Integer,
-        nullable=False,
-    )
     cafe_id: Mapped[int] = mapped_column(
-        ForeignKey('cafes.id', ondelete='RESTRICT'),
-        nullable=False,
+        ForeignKey('cafes.id', ondelete='CASCADE'), nullable=False, index=True
     )
-    cafe: Mapped['Cafe'] = relationship(
-        'Cafe', back_populates='tables',
-    )
+    seats: Mapped[int] = mapped_column(Integer, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    # Связи
+    cafe: Mapped["Cafe"] = relationship('Cafe', back_populates='tables')
     bookings: Mapped[List['Booking']] = relationship(
         'Booking',
         secondary='booking_tables',
         back_populates='tables',
         cascade='save-update, merge',
     )
-
-    __table_args__ = (
-        CheckConstraint(
-            f'seat_number >= {Constants.MIN_SEAT_NUMBER} AND '
-            f'seat_number <= {Constants.MAX_SEAT_NUMBER}',
-            name='check_seat_number_range',
-        ),
-    )
-
-    def __str__(self):
-        return f'Table №{self.id} for {self.seat_number} seats number.'

@@ -15,6 +15,8 @@ class Constants:
     MEDIA_TAGS = ('media',)
     ACTIONS_PREFIX = '/actions'
     ACTIONS_TAGS = ('actions',)
+    TABLES_PREFIX = '/cafe'  # TODO: создать префикс CAFE_PREFIX с этим значением, для этого переделать endpoints/table.py
+    TABLES_TAGS = ('tables',)
     JWT_TOKEN_URL = '/auth/login'
     JWT_AUTH_BACKEND_NAME = 'jwt'
     CAFES_PREFIX = '/cafes'
@@ -33,6 +35,7 @@ class Constants:
 
     # HTTP Status Codes
     HTTP_200_OK = 200
+    HTTP_201_CREATED = 201
     HTTP_400_BAD_REQUEST = 400
     HTTP_401_UNAUTHORIZED = 401
     HTTP_403_FORBIDDEN = 403
@@ -88,6 +91,18 @@ class Messages:
     ACTION_DELETED_MSG = 'Акция успешно удалена'
     VALIDATION_ERROR_MSG = 'Ошибка валидации данных'
     UNAUTHORIZED_ACCESS_MSG = 'Неавторизованный доступ'
+
+    # Cafe messages
+    CAFE_ACCESS_DENIED_MSG = 'Доступ к этому кафе запрещён'
+
+    # Tables messages
+    TABLE_NOT_FOUND_MSG = 'Стол не найден'
+    TABLE_CREATED_MSG = 'Стол успешно создан'
+    TABLE_UPDATED_MSG = 'Стол успешно обновлен'
+    TABLE_DELETED_MSG = 'Стол успешно удален'
+    CAFE_NOT_FOUND_MSG = 'Кафе не найдено'
+    SEATS_POSITIVE_ERROR_MSG = 'Количество мест должно быть больше 0'
+    TABLE_DEACTIVATED_MSG = 'Стол деактивирован'
 
     # Booking messages
     BOOKING_NOT_FOUND_MSG = 'Бронирование не найдено'
@@ -208,6 +223,43 @@ class Descriptions:
     DELETE_ACTION_SUMMARY = 'Удалить акцию'
     DELETE_ACTION_DESCRIPTION = 'Удаление акции. Только для '
     'администраторов и менеджеров.'
+
+    # Tables descriptions
+    GET_TABLES_SUMMARY = 'Получить список столов кафе'
+    GET_TABLES_DESCRIPTION = (
+        'Получение списка столов кафе. '
+        'Для администраторов и менеджеров - все столы, '
+        'для пользователей - только активные.'
+    )
+    CREATE_TABLE_SUMMARY = 'Создать стол в кафе'
+    CREATE_TABLE_DESCRIPTION = (
+        'Создание нового стола в кафе. ' 'Только для администраторов и менеджеров.'
+    )
+    GET_TABLE_BY_ID_SUMMARY = 'Получить стол кафе'
+    GET_TABLE_BY_ID_DESCRIPTION = (
+        'Получение информации о столе по ID в рамках кафе. '
+        'Пользователи видят только активные столы.'
+    )
+    UPDATE_TABLE_SUMMARY = 'Обновить стол кафе'
+    UPDATE_TABLE_DESCRIPTION = (
+        'Обновление параметров стола (количество мест, описание, активность). '
+        'Только для администраторов и менеджеров.'
+    )
+    DELETE_TABLE_SUMMARY = 'Удалить стол кафе'
+    DELETE_TABLE_DESCRIPTION = (
+        'Удаление стола. '
+        'По умолчанию выполняется деактивация (is_active=false). '
+        'Только для администраторов и менеджеров.'
+    )
+    TABLE_SHOW_ALL_DESCRIPTION = (
+        'Показывать все столы (включая неактивные) — '
+        'только для администраторов и менеджеров.'
+    )
+
+    # Исправить DELETE_ACTION_DESCRIPTION (убрать разрыв строки):
+    DELETE_ACTION_DESCRIPTION = (
+        'Удаление акции. Только для администраторов и менеджеров.'
+    )
 
     # Booking descriptions
     GET_ALL_BOOKINGS_SUMMARY = 'Получение списка бронирований'
