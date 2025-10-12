@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.endpoints import (
     actions_router,
     booking_router,
+    dish_router,
     media_router,
     user_router,
 )
@@ -20,6 +21,11 @@ main_router.include_router(
     actions_router,
     prefix=Constants.ACTIONS_PREFIX,
     tags=Constants.ACTIONS_TAGS,
+)
+main_router.include_router(
+    dish_router,
+    prefix=Constants.DISHES_PREFIX,
+    tags=Constants.DISHES_TAGS,
 )
 main_router.include_router(
     booking_router,
