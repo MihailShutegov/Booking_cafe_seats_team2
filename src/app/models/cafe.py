@@ -39,7 +39,7 @@ class Cafe(Base):
         'User',
         secondary=cafe_managers,
         back_populates='managed_cafes',
-        cascade='saveupdate, merge',
+        cascade='save-update, merge',
         overlaps='managed_cafes',
         lazy='selectin',
     )
