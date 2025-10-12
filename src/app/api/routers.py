@@ -6,6 +6,7 @@ from app.api.endpoints import (
     table_router,
     media_router,
     user_router,
+    cafes_router
 )
 from app.core.constants import Constants
 
@@ -27,6 +28,12 @@ main_router.include_router(
     prefix=Constants.BOOKING_PREFIX,
     tags=Constants.BOOKING_TAGS,
 )
+main_router.include_router(
+    cafes_router,
+    prefix=Constants.CAFES_PREFIX,
+    tags=Constants.CAFES_TAGS,
+)
+
 main_router.include_router(
     table_router,
     prefix=Constants.TABLES_PREFIX,

@@ -53,7 +53,7 @@ Base = declarative_base(cls=PreBase)
 
 engine = create_async_engine(get_async_db_url())
 
-AsyncSessionLocal = sessionmaker(engine, class_=AsyncSession)
+AsyncSessionLocal = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
 class DatabaseSessionManager:
