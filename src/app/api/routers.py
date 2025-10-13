@@ -45,6 +45,7 @@ main_router.include_router(
     prefix=Constants.TIMESLOT_PREFIX,
     tags=Constants.TIMESLOT_TAGS
 )
+<<<<<<< HEAD
 main_router.include_router(
     cafes_router,
     prefix=Constants.CAFES_PREFIX,
@@ -56,3 +57,5 @@ main_router.include_router(
     prefix=Constants.TABLES_PREFIX,
     tags=Constants.TABLES_TAGS,
 )
+=======
+>>>>>>> 5afff715522f7d6b20c587bf8c938b1fd2576194
