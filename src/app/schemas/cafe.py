@@ -18,12 +18,6 @@ class CafeBase(BaseModel):
     photo_id: UUID
 
 
-class CafeCreate(CafeBase):
-    """Схема для создания кафе."""
-
-    managers_id: List[int]
-
-
 class CafeInfo(CafeBase):
     """Схема для отображения информации о кафе."""
 
@@ -34,6 +28,12 @@ class CafeInfo(CafeBase):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class CafeCreate(CafeBase):
+    """Схема для создания кафе."""
+
+    managers_id: List[int]
 
 
 class CafeShortInfo(CafeBase):

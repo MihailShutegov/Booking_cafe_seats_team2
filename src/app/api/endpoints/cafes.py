@@ -1,6 +1,6 @@
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.constants import Constants, Descriptions, Messages
@@ -9,7 +9,7 @@ from app.core.user import admin_or_manager, current_user, current_administrator
 from app.crud.cafes import cafes_crud
 from app.models.user import User, UserRole
 from app.models.cafe import Cafe
-from app.schemas.cafe import CafeBase, CafeCreate, CafeInfo, CafeUpdate
+from app.schemas.cafe import CafeBase, CafeCreate, CafeInfo, CafeUpdate, CafeShortInfo
 
 router = APIRouter()
 
@@ -30,12 +30,18 @@ router = APIRouter()
     },
 )
 async def get_cafes(
+    show_all: bool = Query(
+        False,
+        description=Descriptions.SHOW_ALL_DESCRIPTION,
+    ),
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(current_user),
 ) -> List[CafeBase]:
     """Получить список кафе. Только для авторизованных пользователей."""
     try:
-        return await cafes_crud.get_all_cafes(session)
+        if user.role in [UserRole.ADMIN, UserRole.MANAGER] and show_all:
+            await cafes_crud.get_all_cafes(session)
+        return cafes_crud.get_all_cafes(session)
 
     except Exception:
         raise HTTPException(
@@ -126,7 +132,7 @@ async def create_cafe(
 
 @router.patch(
    '/{cafe_id}',
-   response_model=CafeInfo,
+   response_model=CafeShortInfo,
    summary=Descriptions.UPDATE_CAFE_SUMMARY,
    description=Descriptions.UPDATE_CAFE_DESCRIPTION,
    responses={

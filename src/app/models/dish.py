@@ -40,6 +40,7 @@ class Dish(Base):
         secondary='cafe_dishes',
         back_populates='dishes',
         cascade='save-update, merge',
+        lazy='selectin',
     )
 
     __table_args__ = (

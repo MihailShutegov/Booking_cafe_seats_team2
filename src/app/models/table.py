@@ -17,10 +17,11 @@ class Table(Base):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Связи
-    cafe: Mapped["Cafe"] = relationship('Cafe', back_populates='tables')
+    cafe: Mapped["Cafe"] = relationship('Cafe', back_populates='tables', lazy='selectin',)
     bookings: Mapped[List['Booking']] = relationship(
         'Booking',
         secondary='booking_tables',
         back_populates='tables',
         cascade='save-update, merge',
+        lazy='selectin',
     )

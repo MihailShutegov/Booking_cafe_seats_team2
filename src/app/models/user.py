@@ -50,9 +50,10 @@ class User(SQLAlchemyBaseUserTable[int], Base):
         back_populates='managers',
         cascade='save-update, merge',
         overlaps='managers',
+        lazy='selectin',
     )
     bookings: Mapped[List['Booking']] = relationship(
-        'Booking', back_populates='user', cascade='save-update, merge',
+        'Booking', back_populates='user', cascade='save-update, merge', lazy='selectin',
     )
 
     def __str__(self):

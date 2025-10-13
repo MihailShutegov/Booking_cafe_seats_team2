@@ -3,7 +3,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.constants import Descriptions, Messages, CommonResponses
+from app.core.constants import Descriptions, Messages  #, CommonResponses
 from app.core.db import get_async_session
 from app.core.user import current_user
 from app.crud.cafe import cafe_crud
@@ -49,7 +49,7 @@ async def admin_or_manager_with_cafe_access(
     if user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=Messages.ACCESS_DENIED_MSG,
+            #detail=Messages.ACCESS_DENIED_MSG,
         )
     await _get_and_validate_cafe(cafe_id, session, user)
     return user
@@ -58,9 +58,9 @@ async def admin_or_manager_with_cafe_access(
 @router.get(
     "/{cafe_id}/tables",
     response_model=List[TableInfo],
-    summary=Descriptions.LIST_TABLES_SUMMARY,
-    description=Descriptions.LIST_TABLES_DESCRIPTION,
-    responses=CommonResponses.LIST_TABLES,
+    #summary=Descriptions.LIST_TABLES_SUMMARY,
+    #description=Descriptions.LIST_TABLES_DESCRIPTION,
+    #responses=CommonResponses.LIST_TABLES,
 )
 async def list_cafe_tables(
     cafe_id: int = Path(..., description=Descriptions.CAFE_ID_DESCRIPTION),
@@ -89,7 +89,7 @@ async def list_cafe_tables(
     status_code=status.HTTP_201_CREATED,
     summary=Descriptions.CREATE_TABLE_SUMMARY,
     description=Descriptions.CREATE_TABLE_DESCRIPTION,
-    responses=CommonResponses.CREATE_TABLE,
+    #responses=CommonResponses.CREATE_TABLE,
 )
 async def create_cafe_table(
     table_create: TableCreate,
@@ -104,9 +104,9 @@ async def create_cafe_table(
 @router.get(
     "/{cafe_id}/tables/{table_id}",
     response_model=TableInfo,
-    summary=Descriptions.GET_TABLE_SUMMARY,
-    description=Descriptions.GET_TABLE_DESCRIPTION,
-    responses=CommonResponses.GET_TABLE,
+    #summary=Descriptions.GET_TABLE_SUMMARY,
+    #description=Descriptions.GET_TABLE_DESCRIPTION,
+    #responses=CommonResponses.GET_TABLE,
 )
 async def get_cafe_table(
     cafe_id: int = Path(..., description=Descriptions.CAFE_ID_DESCRIPTION),
@@ -137,7 +137,7 @@ async def get_cafe_table(
     response_model=TableInfo,
     summary=Descriptions.UPDATE_TABLE_SUMMARY,
     description=Descriptions.UPDATE_TABLE_DESCRIPTION,
-    responses=CommonResponses.UPDATE_TABLE,
+    #responses=CommonResponses.UPDATE_TABLE,
 )
 async def update_cafe_table(
     table_update: TableUpdate,
@@ -162,7 +162,7 @@ async def update_cafe_table(
     response_model=TableInfo,
     summary=Descriptions.DELETE_TABLE_SUMMARY,
     description=Descriptions.DELETE_TABLE_DESCRIPTION,
-    responses=CommonResponses.DELETE_TABLE,
+    #responses=CommonResponses.DELETE_TABLE,
 )
 async def delete_cafe_table(
     cafe_id: int = Path(..., description=Descriptions.CAFE_ID_DESCRIPTION),
