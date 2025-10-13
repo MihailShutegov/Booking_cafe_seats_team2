@@ -15,6 +15,8 @@ class Constants:
     MEDIA_TAGS = ('media',)
     ACTIONS_PREFIX = '/actions'
     ACTIONS_TAGS = ('actions',)
+    TABLES_PREFIX = '/cafe'
+    TABLES_TAGS = ('tables',)
     TIMESLOT_PREFIX = '/cafe'
     TIMESLOT_TAGS = ('timeslots',)
     JWT_TOKEN_URL = '/auth/login'
