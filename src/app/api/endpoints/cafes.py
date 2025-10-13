@@ -43,7 +43,7 @@ async def get_cafes(
         if user.role in [UserRole.ADMIN, UserRole.MANAGER]:
             return await cafes_crud.get_all_cafes(show_all, session)
         return await cafes_crud.get_active_cafes(show_all, session)
-    
+
     except Exception:
         raise HTTPException(
             status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,

@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List
 
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select
@@ -18,7 +18,7 @@ class CRUDCafes(CRUDBase):
 
     async def get_all_cafes(
         self,
-        show_all,
+        show_all: bool,
         session: AsyncSession,
     ) -> List[Cafe] | Cafe:
         """Получить все кафе."""
@@ -39,12 +39,6 @@ class CRUDCafes(CRUDBase):
         if show_all:
             return result.scalars().all()
         return result.scalars().first()
-
-
-    #async def get(self, cafe_id: int, db: AsyncSession, ) -> Optional[Cafe]:
-    #    """Получить кафе по ID."""
-    #    result = await db.execute(select(Cafe).where(Cafe.id == cafe_id))
-    #    return result.scalar_one_or_none()
 
     async def check_manager_access(
         self, db: AsyncSession, user: User, cafe_id: int

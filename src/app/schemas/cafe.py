@@ -42,8 +42,8 @@ class CafeInfo(CafeBase):
                      'email': 'manager1@user.com',
                      'phone': '+70000000000',
                      'tg_id': '1',
-                     'id': 1
-                     }
+                     'id': 1,
+                     },
                 ],
                 'created_at': '2024-10-01T12:00:00',
                 'updated_at': '2024-10-01T12:00:00',
