@@ -1,9 +1,13 @@
 from typing import TYPE_CHECKING, Optional
 
-from fastapi import HTTPException, status
+from fastapi import Depends, HTTPException, Path, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.constants import Messages
+from app.core.constants import Descriptions, Messages
+from app.core.db import get_async_session
+from app.core.user import current_user
+from app.crud.cafes import cafes_crud
+from app.models.user import User, UserRole
 
 if TYPE_CHECKING:
     from app.crud.user import CRUDUser
@@ -138,3 +142,83 @@ async def validate_user_uniqueness(
     await validate_phone_uniqueness(
         phone, session, user_crud, exclude_user_id,
     )
+
+
+async def check_manager_access_to_cafe(
+    user: User, cafe_id: int, session: AsyncSession,
+) -> None:
+    """Проверяет, имеет ли менеджер доступ к указанному кафе.
+
+    Args:
+        user: Текущий пользователь
+        cafe_id: ID кафе
+        session: Сессия БД
+
+    Raises:
+        HTTPException: Если менеджер не имеет доступа к кафе
+
+    """
+    if user.role == UserRole.MANAGER:
+        # Используем CRUD для проверки доступа
+        has_access = await cafes_crud.check_manager_access(
+            session, user, cafe_id,
+        )
+
+        if not has_access:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=Messages.CAFE_ACCESS_DENIED_MSG,
+            )
+
+
+async def get_and_validate_cafe(
+    cafe_id: int,
+    session: AsyncSession,
+    user: User,
+) -> None:
+    """Проверяет существование кафе и доступ к нему.
+
+    Args:
+        cafe_id: ID кафе
+        session: Сессия БД
+        user: Текущий пользователь
+
+    Raises:
+        HTTPException: Если кафе не найдено или доступ запрещен
+
+    """
+    cafe = await cafes_crud.get(session, cafe_id)
+    if not cafe:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=Messages.CAFE_NOT_FOUND_MSG,
+        )
+    await check_manager_access_to_cafe(user, cafe_id, session)
+
+
+async def admin_or_manager_with_cafe_access(
+    cafe_id: int = Path(..., description=Descriptions.CAFE_ID_DESCRIPTION),
+    session: AsyncSession = Depends(get_async_session),
+    user: User = Depends(current_user),
+) -> User:
+    """Зависимость: разрешает доступ только ADMIN/MANAGER с правами на кафе.
+
+    Args:
+        cafe_id: ID кафе
+        session: Сессия БД
+        user: Текущий пользователь
+
+    Returns:
+        User: Текущий пользователь
+
+    Raises:
+        HTTPException: Если доступ запрещен
+
+    """
+    if user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=Messages.ACCESS_DENIED_MSG,
+        )
+    await get_and_validate_cafe(cafe_id, session, user)
+    return user
