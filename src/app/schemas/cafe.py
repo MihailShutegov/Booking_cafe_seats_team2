@@ -1,11 +1,10 @@
 from datetime import datetime
-from typing import TYPE_CHECKING, List, Optional
+from typing import List, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
-if TYPE_CHECKING:
-    from app.schemas import UserShortInfo
+from app.schemas.user import UserShortInfo
 
 
 class CafeBase(BaseModel):
@@ -28,7 +27,7 @@ class CafeInfo(CafeBase):
     """Схема для отображения информации о кафе."""
 
     id: int
-    managers: List['UserShortInfo']
+    managers: List[UserShortInfo]
     is_active: bool
     created_at: datetime
     updated_at: datetime
@@ -45,7 +44,7 @@ class CafeShortInfo(CafeBase):
 
 
 class CafeUpdate(BaseModel):
-    """Схема для обновления кафе."""
+    """Схема обновления кафе."""
 
     name: Optional[str] = None
     address: Optional[str] = None

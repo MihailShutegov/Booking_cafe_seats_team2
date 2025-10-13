@@ -17,8 +17,14 @@ class Constants:
     ACTIONS_TAGS = ('actions',)
     DISHES_PREFIX = '/dishes'
     DISHES_TAGS = ('dishes',)
+    TABLES_PREFIX = '/cafe'
+    TABLES_TAGS = ('tables',)
+    TIMESLOT_PREFIX = '/cafe'
+    TIMESLOT_TAGS = ('timeslots',)
     JWT_TOKEN_URL = '/auth/login'
     JWT_AUTH_BACKEND_NAME = 'jwt'
+    CAFES_PREFIX = '/cafes'
+    CAFES_TAGS = ('cafes',)
     NAME_MIN_LEN = 1
     NAME_MAX_LEN = 50
     NOTE_MIN_LENGTH = 1
@@ -33,6 +39,7 @@ class Constants:
 
     # HTTP Status Codes
     HTTP_200_OK = 200
+    HTTP_201_CREATED = 201
     HTTP_400_BAD_REQUEST = 400
     HTTP_401_UNAUTHORIZED = 401
     HTTP_403_FORBIDDEN = 403
@@ -93,6 +100,18 @@ class Messages:
     DISH_NOT_FOUND_MSG = 'Блюдо не найдено'
     DISH_NOT_AVAILABLE_MSG = 'Блюдо недоступно'
     DISH_DELETED_MSG = 'Блюдо успешно удалено'
+    # Cafe messages
+    CAFE_ACCESS_DENIED_MSG = 'Доступ к этому кафе запрещён'
+
+    # Tables messages
+    TABLE_NOT_FOUND_MSG = 'Стол не найден'
+    TABLE_CREATED_MSG = 'Стол успешно создан'
+    TABLE_UPDATED_MSG = 'Стол успешно обновлен'
+    TABLE_DELETED_MSG = 'Стол успешно удален'
+    CAFE_NOT_FOUND_MSG = 'Кафе не найдено'
+    SEATS_POSITIVE_ERROR_MSG = 'Количество мест должно быть больше 0'
+    TABLE_DEACTIVATED_MSG = 'Стол деактивирован'
+    ACCESS_DENIED_MSG = 'Доступ запрещен'
 
     # Booking messages
     BOOKING_NOT_FOUND_MSG = 'Бронирование не найдено'
@@ -117,6 +136,18 @@ class Messages:
         'Один или несколько выбранных слотов не найдены или '
         'принадлежат другому кафе.'
     )
+
+    # Timeslot messages
+    INVALID_CAFE_ID_MSG = 'ID кафе должен быть >= 0'
+    INVALID_TIME_MSG = 'end_time должно быть больше start_time'
+    INVALID_DESCRIPTION_LEN_MSG = (
+        'Длина описания не может превышать '
+        f'{Constants.DESCRIPTION_LEN} символов.'
+    )
+    CAFE_NOT_EXISTS = 'Кафе с указанным ID не существует.'
+    INVALID_CAFE_ID_IN_SCHEMA = 'Укажите верный ID кафе: '
+    TIMESLOT_NOT_EXISTS = 'Слота с указанным ID не существует.'
+    TIMESLOT_INVALID_CAFE = 'Данный слот прикреплен к другому кафе.'
 
 
 class Descriptions:
@@ -234,6 +265,43 @@ class Descriptions:
         'Обновление информации о блюде по его ID. '
         'Только для администраторов и менеджеров.'
     )
+    # Tables descriptions
+    GET_TABLES_SUMMARY = 'Получить список столов кафе'
+    GET_TABLES_DESCRIPTION = (
+        'Получение списка столов кафе. '
+        'Для администраторов и менеджеров - все столы, '
+        'для пользователей - только активные.'
+    )
+    CREATE_TABLE_SUMMARY = 'Создать стол в кафе'
+    CREATE_TABLE_DESCRIPTION = (
+        'Создание нового стола в кафе. '
+        'Только для администраторов и менеджеров.'
+    )
+    GET_TABLE_BY_ID_SUMMARY = 'Получить стол кафе'
+    GET_TABLE_BY_ID_DESCRIPTION = (
+        'Получение информации о столе по ID в рамках кафе. '
+        'Пользователи видят только активные столы.'
+    )
+    UPDATE_TABLE_SUMMARY = 'Обновить стол кафе'
+    UPDATE_TABLE_DESCRIPTION = (
+        'Обновление параметров стола (количество мест, описание, активность). '
+        'Только для администраторов и менеджеров.'
+    )
+    DELETE_TABLE_SUMMARY = 'Удалить стол кафе'
+    DELETE_TABLE_DESCRIPTION = (
+        'Удаление стола. '
+        'По умолчанию выполняется деактивация (is_active=false). '
+        'Только для администраторов и менеджеров.'
+    )
+    TABLE_SHOW_ALL_DESCRIPTION = (
+        'Показывать все столы (включая неактивные) — '
+        'только для администраторов и менеджеров.'
+    )
+
+    # Исправить DELETE_ACTION_DESCRIPTION (убрать разрыв строки):
+    DELETE_ACTION_DESCRIPTION = (
+        'Удаление акции. Только для администраторов и менеджеров.'
+    )
 
     # Booking descriptions
     GET_ALL_BOOKINGS_SUMMARY = 'Получение списка бронирований'
@@ -253,4 +321,53 @@ class Descriptions:
     )
     BOOKING_USER_ID_DESCRIPTION = (
         'ID пользователя для фильтрации (только для админов/менеджеров)'
+    )
+# Cafes descriptions and messages
+    GET_CAFES = 'Получить список кафе'
+    CREATE_CAFE = 'Создать новое кафе'
+    CREATE_CAFE_DESCRIPTION = (
+        'Создает новое кафе. Только для администраторов.'
+    )
+    UPDATE_CAFE_SUMMARY = 'Обновить информацию о кафе'
+    UPDATE_CAFE_DESCRIPTION = (
+        'Обновление информации о кафе по его ID. '
+        'Только для администраторов и менеджеров.'
+    )
+    DELETE_CAFE_DESCRIPTION = 'Удаление кафе. Только для '
+    'администраторов.'
+    GET_CAFE_BY_ID_SUMMARY = 'Получить информацию о кафе по ID'
+    GET_CAFE_BY_ID_DESCRIPTION = (
+        'Получение информации о кафе по ID. Для администраторов и '
+        'менеджеров - все кафе, для пользователей - только активные.'
+    )
+    DELETE_CAFE_SUMMARY = 'Удалить кафе'
+    DELETE_CAFE_DESCRIPTION = 'Удаление кафе. Только для '
+    'администраторов.'
+    CAFE_NOT_FOUND_MSG = 'Кафе не найдено'
+    CAFE_DELETED_MSG = 'Кафе успешно удалено'
+
+    # Timeslots descriptions
+    GET_SLOT_SUMMARY = 'Информация о временном слоте в кафе по его ID'
+    GET_SLOT_DESCRIPTION = (
+        'Получение информации о временном слоте в кафе по его ID. '
+        'Для администраторов и менеджеров - все столы, для пользователей '
+        '- только активные.'
+    )
+    GET_SLOTS_SUMMARY = 'Список временных слотов в кафе'
+    GET_SLOTS_DESCRIPTION = (
+        'Получение списка доступных для бронирования временных слотов в кафе. '
+        'Для администраторов и менеджеров - все столы (с возможностью выбора),'
+        ' для пользователей - только активные.'
+    )
+    CREATE_SLOT_SUMMARY = 'Новый временной слот в кафе'
+    CREATE_SLOT_DESCRIPTION = (
+        'Создание нового временного слота в кафе. '
+        'Только для администраторов и менеджеров.'
+    )
+    UPDATE_SLOT_SUMMARY = (
+        'Обновление информации о временом слоте в кафе по его ID'
+    )
+    UPDATE_SLOT_DESCRIPTION = (
+        'Обновление информации о временом слоте в кафе по его ID. Только для '
+        'администраторов и менеджеров.'
     )
