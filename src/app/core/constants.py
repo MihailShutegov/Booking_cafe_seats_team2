@@ -105,6 +105,7 @@ class Messages:
     CAFE_NOT_FOUND_MSG = 'Кафе не найдено'
     SEATS_POSITIVE_ERROR_MSG = 'Количество мест должно быть больше 0'
     TABLE_DEACTIVATED_MSG = 'Стол деактивирован'
+    ACCESS_DENIED_MSG = 'Доступ запрещен'
 
     # Booking messages
     BOOKING_NOT_FOUND_MSG = 'Бронирование не найдено'
@@ -247,7 +248,8 @@ class Descriptions:
     )
     CREATE_TABLE_SUMMARY = 'Создать стол в кафе'
     CREATE_TABLE_DESCRIPTION = (
-        'Создание нового стола в кафе. ' 'Только для администраторов и менеджеров.'
+        'Создание нового стола в кафе. '
+        'Только для администраторов и менеджеров.'
     )
     GET_TABLE_BY_ID_SUMMARY = 'Получить стол кафе'
     GET_TABLE_BY_ID_DESCRIPTION = (

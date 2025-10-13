@@ -14,7 +14,7 @@ from app.crud.timeslot import timeslot_crud
 
 if TYPE_CHECKING:
     from app.crud.user import CRUDUser
-    from app.models import TimeSlot, User
+    from app.models import TimeSlot
 
 
 def validate_not_self_deletion(admin_id: int, target_id: int) -> None:
@@ -226,6 +226,8 @@ async def admin_or_manager_with_cafe_access(
         )
     await get_and_validate_cafe(cafe_id, session, user)
     return user
+
+
 async def validate_cafe_exists(
     session: AsyncSession,
     cafe_id: int
@@ -247,7 +249,7 @@ async def validate_timeslot(
     slot_id: int,
     show_all: bool,
     session: AsyncSession,
-    user: 'User'
+    user: 'User',
 ) -> 'TimeSlot':
     """
     Проверка существовария объекта TimeSlot по заданному ID.
