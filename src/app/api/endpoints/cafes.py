@@ -36,12 +36,10 @@ async def get_cafes(
     ),
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(current_user),
-) -> List[CafeBase]:
+) -> List[Cafe]:
     """Получить список кафе. Только для авторизованных пользователей."""
     try:
-        if user.role in [UserRole.ADMIN, UserRole.MANAGER] and show_all:
-            await cafes_crud.get_all_cafes(session)
-        return cafes_crud.get_all_cafes(session)
+        return await cafes_crud.get_all_cafes(show_all, session)
 
     except Exception:
         raise HTTPException(

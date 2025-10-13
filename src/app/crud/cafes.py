@@ -20,12 +20,14 @@ class CRUDCafes(CRUDBase):
         self,
         session: AsyncSession,
         cafe_id: Optional[int] = None,
+        get_all: Optional[bool] = False
     ) -> List[Cafe]:
         """Получить все кафе."""
         query = select(self.model).where(self.model.is_active.is_(True))
-
         result = await session.execute(query)
-        return result.scalars().all()
+        if get_all:
+            return result.scalars().all()
+        return result.scalars().first()
 
     async def get(self, db: AsyncSession, cafe_id: int) -> Optional[Cafe]:
         """Получить кафе по ID."""
