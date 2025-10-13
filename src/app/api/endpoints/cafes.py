@@ -16,7 +16,7 @@ router = APIRouter()
 
 @router.get(
     '/',
-    response_model=List[CafeBase],
+    response_model=List[CafeInfo] | CafeInfo,
     summary=Descriptions.GET_CAFES,
     description=Descriptions.GET_CAFES,
     responses={
@@ -31,16 +31,18 @@ router = APIRouter()
 )
 async def get_cafes(
     show_all: bool = Query(
-        False,
-        description=Descriptions.SHOW_ALL_DESCRIPTION,
+        True,
+        description=Descriptions.CAFE_SHOW_ALL_DESCRIPTION,
     ),
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(current_user),
-) -> List[Cafe]:
+) -> List[Cafe] | Cafe:
     """Получить список кафе. Только для авторизованных пользователей."""
     try:
-        return await cafes_crud.get_all_cafes(show_all, session)
-
+        if user.role in [UserRole.ADMIN, UserRole.MANAGER]:
+            return await cafes_crud.get_all_cafes(show_all, session)
+        return await cafes_crud.get_active_cafes(show_all, session)
+    
     except Exception:
         raise HTTPException(
             status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -50,7 +52,7 @@ async def get_cafes(
 
 @router.get(
     '/{cafe_id}',
-    response_model=CafeBase,
+    response_model=CafeInfo,
     summary=Descriptions.GET_CAFE_BY_ID_SUMMARY,
     description=Descriptions.GET_CAFE_BY_ID_DESCRIPTION,
     responses={
@@ -93,7 +95,7 @@ async def get_cafe_by_id(
 
 @router.post(
     '/',
-    response_model=CafeBase,
+    response_model=CafeInfo,
     status_code=Constants.HTTP_200_OK,
     summary=Descriptions.CREATE_CAFE,
     description=Descriptions.CREATE_CAFE_DESCRIPTION,
@@ -130,7 +132,7 @@ async def create_cafe(
 
 @router.patch(
    '/{cafe_id}',
-   response_model=CafeShortInfo,
+   response_model=CafeInfo,
    summary=Descriptions.UPDATE_CAFE_SUMMARY,
    description=Descriptions.UPDATE_CAFE_DESCRIPTION,
    responses={
@@ -162,6 +164,13 @@ async def update_cafe(
             status_code=Constants.HTTP_404_NOT_FOUND,
             detail=Descriptions.CAFE_NOT_FOUND_MSG,
         )
+    if user.role == 1:
+        if (cafes_crud.check_manager_access(session, user, cafe_id)
+           or cafe.is_active != cafe_update.is_active):
+            raise HTTPException(
+                status_code=Constants.HTTP_403_FORBIDDEN,
+                detail=Messages.CAFE_ACCESS_DENIED_MSG,
+            )
     try:
         return await cafes_crud.update(
             cafe,

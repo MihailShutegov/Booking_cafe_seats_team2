@@ -18,32 +18,42 @@ class CRUDCafes(CRUDBase):
 
     async def get_all_cafes(
         self,
+        show_all,
         session: AsyncSession,
-        cafe_id: Optional[int] = None,
-        get_all: Optional[bool] = False
-    ) -> List[Cafe]:
+    ) -> List[Cafe] | Cafe:
         """Получить все кафе."""
-        query = select(self.model).where(self.model.is_active.is_(True))
+        query = select(self.model)
         result = await session.execute(query)
-        if get_all:
+        if show_all:
             return result.scalars().all()
         return result.scalars().first()
 
-    async def get(self, db: AsyncSession, cafe_id: int) -> Optional[Cafe]:
-        """Получить кафе по ID."""
-        result = await db.execute(select(Cafe).where(Cafe.id == cafe_id))
-        return result.scalar_one_or_none()
+    async def get_active_cafes(
+        self,
+        show_all,
+        session: AsyncSession,
+    ) -> List[Cafe] | Cafe:
+        """Получить активные кафе."""
+        query = select(self.model).where(self.model.is_active.is_(True))
+        result = await session.execute(query)
+        if show_all:
+            return result.scalars().all()
+        return result.scalars().first()
+
+
+    #async def get(self, cafe_id: int, db: AsyncSession, ) -> Optional[Cafe]:
+    #    """Получить кафе по ID."""
+    #    result = await db.execute(select(Cafe).where(Cafe.id == cafe_id))
+    #    return result.scalar_one_or_none()
 
     async def check_manager_access(
         self, db: AsyncSession, user: User, cafe_id: int
     ) -> bool:
         """Проверить, имеет ли менеджер доступ к указанному кафе."""
-        result = await db.execute(
-            select(Cafe).where(
-                Cafe.id == cafe_id,
-                Cafe.managers.any(User.id == user.id)
-            )
+        query = select(Cafe).where(Cafe.id == cafe_id,
+            Cafe.managers.any(User.id == user.id)
         )
+        result = await db.execute(query)
         return result.scalar_one_or_none() is not None
 
     async def create(

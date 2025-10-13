@@ -26,14 +26,12 @@ class TimeSlot(Base):
     )
     cafe: Mapped['Cafe'] = relationship(
         'Cafe', back_populates='time_slots',
-        lazy='selectin',
     )
     bookings: Mapped[List['Booking']] = relationship(
         'Booking',
         secondary='booking_time_slots',
         back_populates='time_slots',
         cascade='save-update, merge',
-        lazy='selectin',
     )
 
     __table_args__ = (

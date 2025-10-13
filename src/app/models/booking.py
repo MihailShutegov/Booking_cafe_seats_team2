@@ -38,28 +38,25 @@ class Booking(Base):
     )
     cafe: Mapped['Cafe'] = relationship(
         'Cafe', back_populates='bookings',
-        lazy='selectin',
     )
     user_id: Mapped[int] = mapped_column(
         ForeignKey('users.id', ondelete='RESTRICT'),
         nullable=False,
     )
     user: Mapped['User'] = relationship(
-        'User', back_populates='bookings', lazy='selectin',
+        'User', back_populates='bookings',
     )
     tables: Mapped[List['Table']] = relationship(
         'Table',
         secondary='booking_tables',
         back_populates='bookings',
         cascade='save-update, merge',
-        lazy='selectin',
     )
     time_slots: Mapped[List['TimeSlot']] = relationship(
         'TimeSlot',
         secondary='booking_time_slots',
         back_populates='bookings',
         cascade='save-update, merge',
-        lazy='selectin',
     )
 
     __table_args__ = (
