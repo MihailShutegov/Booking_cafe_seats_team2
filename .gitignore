@@ -173,8 +173,27 @@ commands.txt
 # Logs
 logs/
 
-/media/
-!/media/.gitkeep
+# Media files (игнорируем изображения и видео)
+media/**/*.jpg
+media/**/*.jpeg
+media/**/*.png
+media/**/*.gif
+media/**/*.webp
+media/**/*.svg
+media/**/*.mp4
+media/**/*.avi
+media/**/*.mov
+media/**/*.pdf
+src/media/**/*.jpg
+src/media/**/*.jpeg
+src/media/**/*.png
+src/media/**/*.gif
+src/media/**/*.webp
+src/media/**/*.svg
+src/media/**/*.mp4
+src/media/**/*.avi
+src/media/**/*.mov
+src/media/**/*.pdf
 
 # PostgreSQL data (если есть локальные дампы)
 *.sql

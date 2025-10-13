@@ -172,7 +172,6 @@ class UserCreateByAdmin(UserCreate):
     )
 
 
-
 class UserRead(schemas.BaseUser[int], UserBase):
     """Схема для чтения данных пользователя (GET)."""
 

@@ -5,11 +5,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
-from app.core.user import admin_or_manager, current_user, current_administrator
+from app.core.user import admin_or_manager, current_administrator, current_user
 from app.crud.cafes import cafes_crud
-from app.models.user import User, UserRole
+from app.crud.media import media_crud
 from app.models.cafe import Cafe
-from app.schemas.cafe import CafeBase, CafeCreate, CafeInfo, CafeUpdate, CafeShortInfo
+from app.models.user import User, UserRole
+from app.schemas.cafe import CafeBase, CafeCreate, CafeInfo, CafeUpdate
 
 router = APIRouter()
 
@@ -76,7 +77,7 @@ async def get_cafe_by_id(
     user: User = Depends(current_user),
 ) -> CafeBase:
     """Получить кафе по ID. Только для авторизованных пользователей."""
-    cafe = await cafes_crud.get(cafe_id, session)
+    cafe = await cafes_crud.get(session, cafe_id)
 
     if not cafe:
         raise HTTPException(
@@ -119,6 +120,16 @@ async def create_cafe(
     user: User = Depends(current_administrator),
 ) -> Cafe:
     """Создать новое кафе. Только для администраторов."""
+    # Проверить существование media
+    media = await media_crud.get_by_id(new_cafe.photo_id, session)
+    if not media:
+        raise HTTPException(
+            status_code=Constants.HTTP_404_NOT_FOUND,
+            detail=Messages.MEDIA_WITH_ID_NOT_FOUND_MSG.format(
+                media_id=new_cafe.photo_id,
+            ),
+        )
+
     try:
         cafe = await cafes_crud.create(new_cafe, session)
 
@@ -157,7 +168,7 @@ async def update_cafe(
    user: User = Depends(admin_or_manager),
 ) -> CafeInfo:
     """Обновить кафе по ID. Только для администраторов и менеджеров."""
-    cafe = await cafes_crud.get(cafe_id, session)
+    cafe = await cafes_crud.get(session, cafe_id)
 
     if not cafe:
         raise HTTPException(
@@ -171,6 +182,18 @@ async def update_cafe(
                 status_code=Constants.HTTP_403_FORBIDDEN,
                 detail=Messages.CAFE_ACCESS_DENIED_MSG,
             )
+
+    # Проверить существование media, если обновляется photo_id
+    if cafe_update.photo_id is not None:
+        media = await media_crud.get_by_id(cafe_update.photo_id, session)
+        if not media:
+            raise HTTPException(
+                status_code=Constants.HTTP_404_NOT_FOUND,
+                detail=Messages.MEDIA_WITH_ID_NOT_FOUND_MSG.format(
+                    media_id=cafe_update.photo_id,
+                ),
+            )
+
     try:
         return await cafes_crud.update(
             cafe,
@@ -207,7 +230,7 @@ async def delete_cafe(
     user: User = Depends(current_administrator),
 ) -> dict:
     """Удалить кафе. Только для администраторов."""
-    cafe = await cafes_crud.get(cafe_id, session)
+    cafe = await cafes_crud.get(session, cafe_id)
 
     if not cafe:
         raise HTTPException(
