@@ -3,17 +3,17 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select, insert, delete
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
 from app.core.user import admin_or_manager, current_user
 from app.crud.dish import dish_crud
-from app.models.cafe import Cafe
 from app.models.associations import cafe_dishes
+from app.models.cafe import Cafe
 from app.models.dish import Dish
 from app.models.user import User, UserRole
 from app.schemas.dish import DishCreate, DishInfo, DishUpdate
+
 
 router = APIRouter()
 
@@ -88,13 +88,14 @@ async def create_dish(
         # Извлекаем cafes_id из схемы
         cafes_id = dish_create.cafes_id
         dish_data = dish_create.model_dump(exclude={'cafes_id'})
-        
+
         # Создаём блюдо напрямую
         dish = Dish(**dish_data)
         session.add(dish)
         await session.flush()  # Получаем ID блюда
-        
-        # Загружаем кафе (для ответа) и связываем через таблицу связей без доступа к relationship
+
+        # Загружаем кафе (для ответа) и связываем через таблицу
+        # связей без доступа к relationship
         cafes_objs = []
         if cafes_id:
             result = await session.execute(
@@ -168,7 +169,10 @@ async def get_dish_by_id(
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(current_user),
 ) -> DishInfo:
-    """Получить блюдо по ID. Для админов/менеджеров - все блюда, для пользователей - только активные."""
+    """
+    Получить блюдо по ID. Для админов/менеджеров - все блюда,
+    для пользователей - только активные.
+    """
     dish = await dish_crud.get(dish_id, session)
 
     if dish is None:
@@ -178,7 +182,9 @@ async def get_dish_by_id(
         )
 
     # Обычные пользователи видят только активные блюда
-    if user.role not in [UserRole.ADMIN, UserRole.MANAGER] and not dish.is_active:
+    if user.role not in [
+        UserRole.ADMIN, UserRole.MANAGER
+    ] and not dish.is_active:
         raise HTTPException(
             status_code=Constants.HTTP_404_NOT_FOUND,
             detail=Messages.DISH_NOT_AVAILABLE_MSG,
@@ -239,7 +245,10 @@ async def update_dish(
             if cafes_id:
                 await session.execute(
                     insert(cafe_dishes).values([
-                        {'cafe_id': cid, 'dish_id': dish.id} for cid in cafes_id
+                        {
+                            'cafe_id': cid,
+                            'dish_id': dish.id
+                            } for cid in cafes_id
                     ])
                 )
             # Явно выбираем объекты кафе для ответа
@@ -251,9 +260,13 @@ async def update_dish(
             else:
                 cafes_objs = []
         else:
-            # Если cafes_id не прислали — загрузим связанные кафе для ответа явным запросом
+            # Если cafes_id не прислали — загрузим связанные
+            # кафе для ответа явным запросом
             result = await session.execute(
-                select(Cafe).join(cafe_dishes, cafe_dishes.c.cafe_id == Cafe.id)
+                select(Cafe).join(
+                    cafe_dishes,
+                    cafe_dishes.c.cafe_id == Cafe.id
+                    )
                 .where(cafe_dishes.c.dish_id == dish.id)
             )
             cafes_objs = result.scalars().all()
