@@ -15,6 +15,8 @@ class Constants:
     MEDIA_TAGS = ('media',)
     ACTIONS_PREFIX = '/actions'
     ACTIONS_TAGS = ('actions',)
+    DISHES_PREFIX = '/dishes'
+    DISHES_TAGS = ('dishes',)
     TABLES_PREFIX = '/cafe'
     TABLES_TAGS = ('tables',)
     TIMESLOT_PREFIX = '/cafe'
@@ -94,6 +96,10 @@ class Messages:
     VALIDATION_ERROR_MSG = 'Ошибка валидации данных'
     UNAUTHORIZED_ACCESS_MSG = 'Неавторизованный доступ'
 
+    # Dishes messages
+    DISH_NOT_FOUND_MSG = 'Блюдо не найдено'
+    DISH_NOT_AVAILABLE_MSG = 'Блюдо недоступно'
+    DISH_DELETED_MSG = 'Блюдо успешно удалено'
     # Cafe messages
     CAFE_ACCESS_DENIED_MSG = 'Доступ к этому кафе запрещён'
 
@@ -239,6 +245,26 @@ class Descriptions:
     DELETE_ACTION_DESCRIPTION = 'Удаление акции. Только для '
     'администраторов и менеджеров.'
 
+    # Dishes descriptions
+    GET_DISHES_SUMMARY = 'Получить список блюд'
+    GET_DISHES_DESCRIPTION = (
+        'Получение списка блюд. Для администраторов и менеджеров - все блюда,'
+        ' для пользователей - только активные.'
+    )
+    CREATE_DISH_SUMMARY = 'Создать новое блюдо'
+    CREATE_DISH_DESCRIPTION = (
+        'Создает новое блюдо. Только для администраторов и менеджеров.'
+    )
+    GET_DISH_BY_ID_SUMMARY = 'Получить информацию о блюде по ID'
+    GET_DISH_BY_ID_DESCRIPTION = (
+        'Получение информации о блюде по его ID. Для администраторов и '
+        'менеджеров - все блюда, для пользователей - только активные.'
+    )
+    UPDATE_DISH_SUMMARY = 'Обновить информацию о блюде'
+    UPDATE_DISH_DESCRIPTION = (
+        'Обновление информации о блюде по его ID. '
+        'Только для администраторов и менеджеров.'
+    )
     # Tables descriptions
     GET_TABLES_SUMMARY = 'Получить список столов кафе'
     GET_TABLES_DESCRIPTION = (

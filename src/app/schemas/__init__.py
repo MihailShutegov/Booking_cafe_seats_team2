@@ -33,6 +33,11 @@ from app.schemas.user import (
     UserUpdateRole,
 )
 
+# Rebuild models after all imports to resolve forward references
+DishInfo.model_rebuild()
+CafeInfo.model_rebuild()
+BookingInfo.model_rebuild()
+
 __all__ = [
     'ActionBase',
     'ActionCreate',
