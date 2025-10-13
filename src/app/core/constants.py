@@ -17,6 +17,8 @@ class Constants:
     ACTIONS_TAGS = ('actions',)
     TABLES_PREFIX = '/cafe'
     TABLES_TAGS = ('tables',)
+    TIMESLOT_PREFIX = '/cafe'
+    TIMESLOT_TAGS = ('timeslots',)
     JWT_TOKEN_URL = '/auth/login'
     JWT_AUTH_BACKEND_NAME = 'jwt'
     CAFES_PREFIX = '/cafes'
@@ -127,6 +129,18 @@ class Messages:
         'Один или несколько выбранных слотов не найдены или '
         'принадлежат другому кафе.'
     )
+
+    # Timeslot messages
+    INVALID_CAFE_ID_MSG = 'ID кафе должен быть >= 0'
+    INVALID_TIME_MSG = 'end_time должно быть больше start_time'
+    INVALID_DESCRIPTION_LEN_MSG = (
+        'Длина описания не может превышать '
+        f'{Constants.DESCRIPTION_LEN} символов.'
+    )
+    CAFE_NOT_EXISTS = 'Кафе с указанным ID не существует.'
+    INVALID_CAFE_ID_IN_SCHEMA = 'Укажите верный ID кафе: '
+    TIMESLOT_NOT_EXISTS = 'Слота с указанным ID не существует.'
+    TIMESLOT_INVALID_CAFE = 'Данный слот прикреплен к другому кафе.'
 
 
 class Descriptions:
@@ -303,3 +317,29 @@ class Descriptions:
     'администраторов.'
     CAFE_NOT_FOUND_MSG = 'Кафе не найдено'
     CAFE_DELETED_MSG = 'Кафе успешно удалено'
+
+    # Timeslots descriptions
+    GET_SLOT_SUMMARY = 'Информация о временном слоте в кафе по его ID'
+    GET_SLOT_DESCRIPTION = (
+        'Получение информации о временном слоте в кафе по его ID. '
+        'Для администраторов и менеджеров - все столы, для пользователей '
+        '- только активные.'
+    )
+    GET_SLOTS_SUMMARY = 'Список временных слотов в кафе'
+    GET_SLOTS_DESCRIPTION = (
+        'Получение списка доступных для бронирования временных слотов в кафе. '
+        'Для администраторов и менеджеров - все столы (с возможностью выбора),'
+        ' для пользователей - только активные.'
+    )
+    CREATE_SLOT_SUMMARY = 'Новый временной слот в кафе'
+    CREATE_SLOT_DESCRIPTION = (
+        'Создание нового временного слота в кафе. '
+        'Только для администраторов и менеджеров.'
+    )
+    UPDATE_SLOT_SUMMARY = (
+        'Обновление информации о временом слоте в кафе по его ID'
+    )
+    UPDATE_SLOT_DESCRIPTION = (
+        'Обновление информации о временом слоте в кафе по его ID. Только для '
+        'администраторов и менеджеров.'
+    )
