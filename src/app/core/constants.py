@@ -83,6 +83,7 @@ class Messages:
 
     # Media messages
     MEDIA_NOT_FOUND_MSG = 'Медиафайл не найден'
+    MEDIA_WITH_ID_NOT_FOUND_MSG = 'Медиафайл с id {media_id} не найден'
     MEDIA_FILE_NOT_FOUND_MSG = 'Файл медиа не найден на сервере'
     INVALID_FILE_TYPE_MSG = 'Недопустимый тип файла. Разрешены JPG и PNG'
     FILE_TOO_LARGE_MSG = 'Файл слишком большой. Максимальный размер - 5MB'

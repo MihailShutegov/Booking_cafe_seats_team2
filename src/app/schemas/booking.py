@@ -88,6 +88,6 @@ class BookingInfo(BookingBase):
     user: UserShortInfo
     cafe: CafeShortInfo
     tables: List[TableShortInfo]
-    slots: List[TimeSlotShortInfo]
+    time_slots: List[TimeSlotShortInfo]
 
     model_config = ConfigDict(from_attributes=True)
