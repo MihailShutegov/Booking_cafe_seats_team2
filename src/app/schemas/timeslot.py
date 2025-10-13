@@ -8,8 +8,8 @@ from pydantic import (
     model_validator
 )
 
-from app.core.constants import Constants, Messages
 from app.schemas.cafe import CafeShortInfo
+from app.core.constants import Constants, Messages
 
 
 class TimeSlotBase(BaseModel):
