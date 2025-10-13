@@ -15,7 +15,7 @@ class Constants:
     MEDIA_TAGS = ('media',)
     ACTIONS_PREFIX = '/actions'
     ACTIONS_TAGS = ('actions',)
-    TABLES_PREFIX = '/cafe'  # TODO: создать префикс CAFE_PREFIX с этим значением, для этого переделать endpoints/table.py
+    TABLES_PREFIX = '/cafe'
     TABLES_TAGS = ('tables',)
     JWT_TOKEN_URL = '/auth/login'
     JWT_AUTH_BACKEND_NAME = 'jwt'
