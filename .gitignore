@@ -193,8 +193,8 @@ logs/
 *.docx
 
 # Test files (если есть)
-test_*.py
-/tests/__pycache__/
+# test_*.py
+# /tests/__pycache__/
 
 # Coverage reports
 .coverage

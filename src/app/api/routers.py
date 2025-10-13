@@ -6,9 +6,11 @@ from app.api.endpoints import (
     table_router,
     media_router,
     user_router,
-    cafes_router
+    cafes_router,
+    timeslot_router,
 )
 from app.core.constants import Constants
+
 
 main_router = APIRouter()
 
@@ -38,4 +40,9 @@ main_router.include_router(
     table_router,
     prefix=Constants.TABLES_PREFIX,
     tags=Constants.TABLES_TAGS,
+)
+main_router.include_router(
+    timeslot_router,
+    prefix=Constants.TIMESLOT_PREFIX,
+    tags=Constants.TIMESLOT_TAGS
 )

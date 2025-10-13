@@ -4,6 +4,7 @@ from app.api.endpoints.media import router as media_router
 from app.api.endpoints.actions import router as actions_router
 from app.api.endpoints.cafes import router as cafes_router
 from app.api.endpoints.table import router as table_router
+from app.api.endpoints.timeslot import router as timeslot_router
 
 __all__ = [
     'user_router',
@@ -12,4 +13,5 @@ __all__ = [
     'booking_router',
     'cafes_router',
     'table_router',
+    'timeslot_router'
 ]
