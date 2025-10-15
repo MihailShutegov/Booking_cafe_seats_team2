@@ -3,6 +3,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.validators import validate_action_photo_uniqueness
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
 from app.core.user import admin_or_manager, current_user
@@ -80,8 +81,16 @@ async def create_action(
 ) -> ActionRead:
     """Создать новую акцию. Только для администраторов и менеджеров."""
     try:
+        # Валидация уникальности фото
+        await validate_action_photo_uniqueness(
+            action_create.photo_id,
+            session,
+        )
+
         return await action_crud.create(action_create, session)
 
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=Constants.HTTP_400_BAD_REQUEST,
@@ -168,12 +177,21 @@ async def update_action(
         )
 
     try:
+        # Валидация уникальности фото при обновлении
+        await validate_action_photo_uniqueness(
+            action_update.photo_id,
+            session,
+            exclude_action_id=action_id,
+        )
+
         return await action_crud.update(
             action,
             action_update,
             session,
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=Constants.HTTP_400_BAD_REQUEST,
