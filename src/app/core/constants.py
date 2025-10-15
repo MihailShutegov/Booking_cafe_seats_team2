@@ -346,6 +346,7 @@ class Descriptions:
     'администраторов.'
     CAFE_NOT_FOUND_MSG = 'Кафе не найдено'
     CAFE_DELETED_MSG = 'Кафе успешно удалено'
+    CAFE_SHOW_ALL_DESCRIPTION = 'Показывать все кафе'
 
     # Timeslots descriptions
     GET_SLOT_SUMMARY = 'Информация о временном слоте в кафе по его ID'
