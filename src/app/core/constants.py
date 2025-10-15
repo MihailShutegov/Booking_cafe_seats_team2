@@ -94,6 +94,7 @@ class Messages:
     ACTION_NOT_FOUND_MSG = 'Акция не найдена'
     ACTION_NOT_AVAILABLE_MSG = 'Акция недоступна'
     ACTION_DELETED_MSG = 'Акция успешно удалена'
+    ACTION_PHOTO_ALREADY_USED_MSG = 'Это фото уже используется в другой акции'
     VALIDATION_ERROR_MSG = 'Ошибка валидации данных'
     UNAUTHORIZED_ACCESS_MSG = 'Неавторизованный доступ'
 

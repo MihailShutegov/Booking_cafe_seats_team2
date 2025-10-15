@@ -1,5 +1,6 @@
 from datetime import time
 from typing import TYPE_CHECKING, Optional
+from uuid import UUID
 
 from fastapi import Depends, HTTPException, Path, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -7,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
 from app.core.user import current_user
+from app.crud.action import action_crud
 from app.crud.cafes import cafes_crud
 from app.models.user import User, UserRole
 from app.crud.timeslot import timeslot_crud
@@ -146,6 +148,37 @@ async def validate_user_uniqueness(
     await validate_phone_uniqueness(
         phone, session, user_crud, exclude_user_id,
     )
+
+
+async def validate_action_photo_uniqueness(
+    photo_id: Optional[UUID],
+    session: AsyncSession,
+    exclude_action_id: Optional[int] = None,
+) -> None:
+    """Валидация уникальности фото для акции.
+
+    Args:
+        photo_id: UUID фото для проверки
+        session: Сессия БД
+        exclude_action_id: ID акции для исключения из проверки (при обновлении)
+
+    Raises:
+        HTTPException: Если фото уже используется в другой акции
+
+    """
+    if not photo_id:
+        return
+
+    existing_action = await action_crud.get_action_by_photo_id(
+        session,
+        photo_id,
+    )
+
+    if existing_action and existing_action.id != exclude_action_id:
+        raise HTTPException(
+            status_code=Constants.HTTP_400_BAD_REQUEST,
+            detail=Messages.ACTION_PHOTO_ALREADY_USED_MSG,
+        )
 
 
 async def check_manager_access_to_cafe(
