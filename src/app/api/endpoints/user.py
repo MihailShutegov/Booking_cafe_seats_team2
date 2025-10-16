@@ -1,6 +1,8 @@
+import asyncio
+import random
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -64,26 +66,25 @@ async def login_by_email_or_phone(
     user_manager: UserManager = Depends(get_user_manager),
 ) -> Dict[str, Any]:
     """Логин пользователя по email или phone."""
-    logger.info(f'Попытка входа для пользователя: {form_data.username}')
+    logger.info(f'Попытка входа с IP: {request.client.host}')
 
     user = await user_manager.get_by_email_or_phone(form_data.username)
-    if not user:
-        logger.warning(
-            f'Ошибка входа: пользователь не найден: {form_data.username}',
-        )
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=Messages.INVALID_USERNAME_OR_PASSWORD_MSG,
-        )
 
-    if not user_manager.password_helper.verify_and_update(
-        form_data.password,
-        user.hashed_password,
-    )[0]:
+    # Проверяем пароль для существующего активного пользователя
+    # или фиктивно для несуществующего
+    password_valid = False
+    if user and user.is_active:
+        password_valid = user_manager.password_helper.verify_and_update(
+            form_data.password,
+            user.hashed_password,
+        )[0]
+
+    if not user or not user.is_active or not password_valid:
         logger.warning(
-            f'Ошибка входа: неверный пароль для пользователя: '
-            f'{form_data.username}',
+            f'Ошибка входа с IP: {request.client.host}',
         )
+        # Добавляем искусственную задержку для замедления brute-force
+        await asyncio.sleep(random.uniform(0.5, 1.5))
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=Messages.INVALID_USERNAME_OR_PASSWORD_MSG,
@@ -172,8 +173,8 @@ async def update_current_user(
 async def get_all_users(
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(admin_or_manager),
-    skip: int = 0,
-    limit: int = 100,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=1000),
 ) -> List[UserRead]:
     """Получить список всех активных пользователей.
 
@@ -291,6 +292,14 @@ async def update_user_by_id(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=Messages.USER_NOT_FOUND_MSG,
+        )
+
+    # Детальное логирование изменения роли
+    if user_update.role is not None and target_user.role != user_update.role:
+        logger.warning(
+            f'ROLE CHANGE: User {current.id} ({current.username}) '
+            f'changed role of user {id} ({target_user.username}) '
+            f'from {target_user.role} to {user_update.role}'
         )
 
     updated_user = await update_user(
