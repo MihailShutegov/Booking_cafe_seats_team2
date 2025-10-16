@@ -1,18 +1,19 @@
 """Конфигурация и фикстуры для тестов."""
+
 import asyncio
 import os
-from typing import AsyncGenerator, Generator
+
+# Загружаем переменные окружения из infra/.env если есть
+from pathlib import Path
+from typing import Any, AsyncGenerator, Generator
 
 import pytest
 import pytest_asyncio
+from dotenv import load_dotenv
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import NullPool
-
-# Загружаем переменные окружения из infra/.env если есть
-from pathlib import Path
-from dotenv import load_dotenv
 
 env_path = Path(__file__).parent.parent / 'infra' / '.env'
 if env_path.exists():
@@ -31,9 +32,11 @@ from app.core.config import settings  # noqa: E402
 from app.core.db import Base, get_async_session  # noqa: E402
 from app.core.user import get_user_manager  # noqa: E402
 from app.main import app  # noqa: E402
+from app.models.action import Action  # noqa: E402
+from app.models.cafe import Cafe  # noqa: E402
+from app.models.media import Media  # noqa: E402
 from app.models.user import User, UserRole  # noqa: E402
 from app.schemas.user import UserCreateByAdmin  # noqa: E402
-
 
 # Тестовая база данных
 # Проверяем, не заканчивается ли имя БД уже на _test
@@ -87,7 +90,10 @@ async def client(
     db_session: AsyncSession,
 ) -> AsyncGenerator[AsyncClient, None]:
     """Создает тестовый HTTP клиент."""
-    async def override_get_async_session():
+
+    async def override_get_async_session() -> AsyncGenerator[
+        AsyncSession, None,
+    ]:
         yield db_session
 
     app.dependency_overrides[get_async_session] = override_get_async_session
@@ -104,9 +110,10 @@ async def client(
 @pytest_asyncio.fixture
 async def override_get_async_session_dependency(
     db_session: AsyncSession,
-):
+) -> AsyncGenerator[None, None]:
     """Переопределяет зависимость для тестовой БД."""
-    async def _override():
+
+    async def _override() -> AsyncGenerator[AsyncSession, None]:
         yield db_session
 
     app.dependency_overrides[get_async_session] = _override
@@ -115,7 +122,7 @@ async def override_get_async_session_dependency(
 
 
 @pytest_asyncio.fixture
-async def user_manager(db_session: AsyncSession):
+async def user_manager(db_session: AsyncSession) -> AsyncGenerator[Any, None]:
     """Создает user_manager для тестов."""
     from app.core.user import get_user_db  # noqa: E402
 
@@ -127,7 +134,7 @@ async def user_manager(db_session: AsyncSession):
 @pytest_asyncio.fixture
 async def regular_user(
     db_session: AsyncSession,
-    user_manager,
+    user_manager: Any,
 ) -> User:
     """Создает обычного пользователя для тестов."""
     user_data = UserCreateByAdmin(
@@ -158,7 +165,7 @@ async def regular_user(
 @pytest_asyncio.fixture
 async def manager_user(
     db_session: AsyncSession,
-    user_manager,
+    user_manager: Any,
 ) -> User:
     """Создает пользователя-менеджера для тестов."""
     user_data = UserCreateByAdmin(
@@ -189,7 +196,7 @@ async def manager_user(
 @pytest_asyncio.fixture
 async def admin_user(
     db_session: AsyncSession,
-    user_manager,
+    user_manager: Any,
 ) -> User:
     """Создает пользователя-администратора для тестов."""
     user_data = UserCreateByAdmin(
@@ -221,7 +228,7 @@ async def admin_user(
 async def auth_headers_regular(
     client: AsyncClient,
     regular_user: User,
-) -> dict:
+) -> dict[str, str]:
     """Получает токен авторизации для обычного пользователя."""
     response = await client.post(
         '/auth/login',
@@ -238,7 +245,7 @@ async def auth_headers_regular(
 async def auth_headers_manager(
     client: AsyncClient,
     manager_user: User,
-) -> dict:
+) -> dict[str, str]:
     """Получает токен авторизации для менеджера."""
     response = await client.post(
         '/auth/login',
@@ -255,7 +262,7 @@ async def auth_headers_manager(
 async def auth_headers_admin(
     client: AsyncClient,
     admin_user: User,
-) -> dict:
+) -> dict[str, str]:
     """Получает токен авторизации для администратора."""
     response = await client.post(
         '/auth/login',
@@ -266,3 +273,102 @@ async def auth_headers_admin(
     )
     token = response.json()['access_token']
     return {'Authorization': f'Bearer {token}'}
+
+
+# Фикстуры для тестовых данных акций и медиа
+@pytest_asyncio.fixture
+async def test_action(db_session: AsyncSession) -> Action:
+    """Создает тестовую акцию."""
+    action = Action(
+        description='Тестовая акция скидка 20% на все блюда',
+        cafes=[],
+    )
+
+    db_session.add(action)
+    await db_session.commit()
+    await db_session.refresh(action)
+    return action
+
+
+@pytest_asyncio.fixture
+async def test_media(db_session: AsyncSession) -> Media:
+    """Создает тестовый медиафайл."""
+    media = Media(
+        image_path='/media/test_image.jpg',
+    )
+
+    db_session.add(media)
+    await db_session.commit()
+    await db_session.refresh(media)
+    return media
+
+
+@pytest_asyncio.fixture
+async def test_action_with_media(
+    db_session: AsyncSession,
+    test_media: Media,
+) -> Action:
+    """Создает тестовую акцию с привязанным медиафайлом."""
+    action = Action(
+        description='Акция с изображением',
+        cafes=[],
+        photo_id=test_media.id,
+    )
+
+    db_session.add(action)
+    await db_session.commit()
+    await db_session.refresh(action)
+    return action
+
+
+@pytest_asyncio.fixture
+async def test_cafe(db_session: AsyncSession, test_media: Media) -> Cafe:
+    """Создает тестовое кафе."""
+    cafe = Cafe(
+        name='Тестовое кафе',
+        address='Тестовый адрес',
+        phone='+79999999999',
+        description='Тестовое описание',
+        photo_id=test_media.id,
+        is_active=True,
+    )
+
+    db_session.add(cafe)
+    await db_session.commit()
+    await db_session.refresh(cafe)
+    return cafe
+
+
+@pytest_asyncio.fixture
+async def multiple_test_cafes(
+    db_session: AsyncSession, test_media: Media,
+) -> list[Cafe]:
+    """Создает несколько тестовых кафе."""
+    cafes = [
+        Cafe(
+            name='Тестовое кафе 1',
+            address='Адрес 1',
+            phone='+79999999991',
+            description='Описание 1',
+            photo_id=test_media.id,
+            is_active=True,
+        ),
+        Cafe(
+            name='Тестовое кафе 2',
+            address='Адрес 2',
+            phone='+79999999992',
+            description='Описание 2',
+            photo_id=test_media.id,
+            is_active=True,
+        ),
+    ]
+
+    for cafe in cafes:
+        db_session.add(cafe)
+
+    await db_session.commit()
+
+    for cafe in cafes:
+        await db_session.refresh(cafe)
+
+    return cafes

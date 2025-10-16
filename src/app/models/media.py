@@ -9,7 +9,7 @@ from app.core.constants import Constants
 
 
 class Media(Base):
-    __tablename__ = "media"
+    __tablename__ = 'media'
 
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
