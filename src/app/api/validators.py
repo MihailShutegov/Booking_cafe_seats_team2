@@ -355,3 +355,28 @@ async def validate_time_for_timeslot_update(
                 status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=Messages.INVALID_TIME_MSG
             )
+
+
+async def validate_no_time_overlap(
+    session: AsyncSession,
+    cafe_id: int,
+    start_time: time,
+    end_time: time,
+    exclude_slot_id: Optional[int] = None
+) -> None:
+    """
+    Проверяет при создании или изменении слота, что слот не имеет пересечений
+    с уже существующими слотами.
+    """
+    overlaping_slots = await timeslot_crud.get_overlaped_slots(
+        session=session,
+        cafe_id=cafe_id,
+        start_time=start_time,
+        end_time=end_time,
+        exclude_slot_id=exclude_slot_id
+    )
+    if overlaping_slots:
+        raise HTTPException(
+                status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=Messages.INVALID_TIME_MSG
+            )

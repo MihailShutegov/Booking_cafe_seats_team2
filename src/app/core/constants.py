@@ -141,7 +141,10 @@ class Messages:
 
     # Timeslot messages
     INVALID_CAFE_ID_MSG = 'ID кафе должен быть >= 0'
-    INVALID_TIME_MSG = 'end_time должно быть больше start_time'
+    INVALID_TIME_MSG = (
+        'end_time должно быть больше start_time. Так же не должно быть'
+        ' пересечений с другим временными слотами.'
+    )
     INVALID_DESCRIPTION_LEN_MSG = (
         'Длина описания не может превышать '
         f'{Constants.DESCRIPTION_LEN} символов.'

@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.validators import (
     validate_cafe_exists,
     validate_cafe_id_for_timeslot,
+    validate_no_time_overlap,
     validate_time_for_timeslot_update,
     validate_timeslot,
 )
@@ -37,6 +38,13 @@ async def create_timeslot_for_cafe(
     Только для администраторов и менеджеров.
     """
     await validate_cafe_id_for_timeslot(cafe_id, timeslot.cafe_id)
+    await validate_cafe_exists(session=session, cafe_id=cafe_id)
+    await validate_no_time_overlap(
+        session=session,
+        cafe_id=cafe_id,
+        start_time=timeslot.start_time,
+        end_time=timeslot.end_time
+    )
     new_db_obj = await timeslot_crud.create_timeslot(
         obj_in=timeslot, session=session
     )
@@ -124,6 +132,21 @@ async def partially_update_timeslot(
         end_time=timeslot_from_db.end_time,
         new_start_time=timeslot.start_time,
         new_end_time=timeslot.end_time,
+    )
+    await validate_no_time_overlap(
+        session=session,
+        cafe_id=cafe_id,
+        start_time=(
+            timeslot.start_time
+            if timeslot.start_time is not None
+            else timeslot_from_db.start_time
+        ),
+        end_time=(
+            timeslot.end_time
+            if timeslot.end_time is not None
+            else timeslot_from_db.end_time
+        ),
+        exclude_slot_id=slot_id
     )
     return await timeslot_crud.update_timeslot(
         db_obj=timeslot_from_db, obj_in=timeslot, session=session
