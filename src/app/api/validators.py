@@ -224,7 +224,7 @@ async def get_and_validate_cafe(
         HTTPException: Если кафе не найдено или доступ запрещен
 
     """
-    cafe = await cafes_crud.get(session, cafe_id)
+    cafe = await cafes_crud.get(cafe_id, session)
     if not cafe:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
