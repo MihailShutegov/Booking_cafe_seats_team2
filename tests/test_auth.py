@@ -274,9 +274,8 @@ class TestLogin:
             },
         )
 
-        # FastAPI Users по умолчанию разрешает вход неактивным пользователям
-        # (проверка активности выполняется на уровне эндпоинтов)
-        assert response.status_code == 200
+        # Неактивные пользователи не могут войти в систему
+        assert response.status_code == 401
 
 
 class TestLogout:
