@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     postgres_db: str
     postgres_host: str
 
+    # Настройки Celery и RabbitMQ
+    rabbitmq_user: str = 'admin'
+    rabbitmq_password: str = 'admin123'
+    rabbitmq_host: str = 'localhost'
+    rabbitmq_port: int = 5672
+    celery_broker_url: str = 'amqp://admin:admin123@localhost:5672//'
+    celery_result_backend: str = 'rpc://'
+
     class Config:
         env_file = '../infra/.env'
 

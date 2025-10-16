@@ -77,7 +77,7 @@ async def get_cafe_by_id(
     user: User = Depends(current_user),
 ) -> CafeBase:
     """Получить кафе по ID. Только для авторизованных пользователей."""
-    cafe = await cafes_crud.get(session, cafe_id)
+    cafe = await cafes_crud.get(cafe_id, session)
 
     if not cafe:
         raise HTTPException(

@@ -232,4 +232,4 @@ ehthumbs.db
 Thumbs.db
 # Claude
 
-/.claude
+/.claudeinfra/rabbitmq_data/

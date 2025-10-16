@@ -8,9 +8,14 @@ from app.core.constants import Descriptions, Messages
 from app.core.db import get_async_session
 from app.core.user import current_user
 from app.crud.booking import booking_crud
+from app.logging import get_logger
 from app.models.booking import BookingStatus
 from app.models.user import User, UserRole
 from app.schemas.booking import BookingCreate, BookingInfo, BookingUpdate
+from app.services.notification_service import notification_service
+
+
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -107,6 +112,20 @@ async def create_booking(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=Messages.CREATE_BOOKING_ERROR_MSG,
         )
+
+    # Отправляем уведомления о создании бронирования
+    try:
+        await notification_service.send_booking_created_notifications(
+            booking=created_booking,
+            session=session
+        )
+    except Exception as e:
+        # Логируем ошибку, но не прерываем создание бронирования
+        logger.error(
+            f'Не удалось отправить уведомления '
+            f'о создании бронирования: {str(e)}'
+        )
+
     return created_booking
 
 
@@ -209,6 +228,12 @@ async def update_booking_by_id(
                 detail=Messages.BOOKING_OVERLAP_MSG,
             )
 
+    # Сохраняем старые значения для определения изменений
+    old_booking_date = booking.booking_date
+    old_slot_ids = [
+        slot.id for slot in await booking.awaitable_attrs.time_slots
+    ]
+
     updated_booking = await booking_crud.update(
         db_obj=booking,
         obj_in=booking_in,
@@ -225,4 +250,111 @@ async def update_booking_by_id(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=Messages.UPDATE_BOOKING_ERROR_MSG,
         )
+
+    # Определяем изменения для уведомлений
+    changes = {}
+    if old_booking_date != refreshed_booking.booking_date:
+        changes['booking_date'] = {
+            'old': old_booking_date.isoformat(),
+            'new': refreshed_booking.booking_date.isoformat()
+        }
+
+    new_slot_ids = [slot.id for slot in refreshed_booking.time_slots]
+    if set(old_slot_ids) != set(new_slot_ids):
+        changes['time_slots'] = {
+            'old': old_slot_ids,
+            'new': new_slot_ids
+        }
+
+    # Отправляем уведомления об обновлении бронирования
+    if changes:
+        try:
+            await notification_service.send_booking_updated_notifications(
+                booking=refreshed_booking,
+                session=session,
+                changes=changes
+            )
+        except Exception as e:
+            logger.error(
+                f'Не удалось отправить уведомления '
+                f'об обновлении бронирования: {str(e)}'
+            )
+
     return refreshed_booking
+
+
+@router.patch(
+    '/{booking_id}/cancel',
+    response_model=BookingInfo,
+    summary='Отмена бронирования',
+    description='Отмена бронирования с отправкой уведомлений'
+)
+async def cancel_booking(
+    booking_id: int,
+    session: AsyncSession = Depends(get_async_session),
+    user: User = Depends(current_user),
+) -> BookingInfo:
+    """Отмена бронирования с проверкой прав и отправкой уведомлений."""
+    booking = await booking_crud.get(booking_id, session)
+    if not booking:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=Messages.BOOKING_NOT_FOUND_MSG,
+        )
+
+    # Проверка прав доступа
+    if user.role == UserRole.USER and booking.user_id != user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=Messages.BOOKING_ACCESS_DENIED_MSG,
+        )
+    if user.role == UserRole.MANAGER:
+        managed_cafe_ids = [cafe.id for cafe in user.managed_cafes]
+        if booking.cafe_id not in managed_cafe_ids:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=Messages.BOOKING_ACCESS_DENIED_MSG,
+            )
+
+    # Проверка возможности отмены
+    if booking.status == BookingStatus.CANCELED:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail='Бронирование уже отменено',
+        )
+    if booking.status == BookingStatus.ACTIVE:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail='Нельзя отменить активное бронирование',
+        )
+
+    # Обновляем статус бронирования
+    booking.status = BookingStatus.CANCELED
+    await session.commit()
+    await session.refresh(booking)
+
+    # Загружаем полные детали для ответа
+    cancelled_booking = await booking_crud.get_booking_with_details(
+        booking.id,
+        session,
+    )
+    if not cancelled_booking:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail='Ошибка при загрузке отмененного бронирования',
+        )
+
+    # Отправляем уведомления об отмене
+    try:
+        await notification_service.send_booking_cancelled_notifications(
+            booking=cancelled_booking,
+            session=session,
+            cancelled_by=user
+        )
+    except Exception as e:
+        logger.error(
+            f'Не удалось отправить уведомления '
+            f'об отмене бронирования: {str(e)}'
+        )
+
+    return cancelled_booking
