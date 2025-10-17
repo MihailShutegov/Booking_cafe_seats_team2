@@ -1,4 +1,5 @@
-from typing import List
+from datetime import time
+from typing import List, Optional
 
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import true, select
@@ -90,6 +91,26 @@ class CRUDTimeslot(CRUDBase):
         result = await session.execute(query)
         cafe = result.scalars().first()
         return cafe
+
+    async def get_overlaped_slots(
+            self,
+            session: AsyncSession,
+            cafe_id: int,
+            start_time: time,
+            end_time: time,
+            exclude_slot_id: Optional[int] = None
+    ) -> List[TimeSlot]:
+        """Получение списка слотов с пересечениями с вводными данными."""
+        query = select(TimeSlot).where(
+            TimeSlot.cafe_id == cafe_id,
+            TimeSlot.is_active == true(),
+            TimeSlot.start_time < end_time,
+            TimeSlot.end_time > start_time
+        )
+        if exclude_slot_id is not None:
+            query = query.where(TimeSlot.id != exclude_slot_id)
+        result = await session.execute(query)
+        return result.scalars().all()
 
 
 timeslot_crud = CRUDTimeslot(TimeSlot)

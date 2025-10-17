@@ -168,7 +168,7 @@ async def update_cafe(
    user: User = Depends(admin_or_manager),
 ) -> CafeInfo:
     """Обновить кафе по ID. Только для администраторов и менеджеров."""
-    cafe = await cafes_crud.get(session, cafe_id)
+    cafe = await cafes_crud.get(cafe_id, session)
 
     if not cafe:
         raise HTTPException(
