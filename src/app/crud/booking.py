@@ -2,6 +2,7 @@ from datetime import date
 from typing import List, Optional, Tuple
 
 from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -43,6 +44,8 @@ class CRUDBooking(CRUDBase):
         self,
         session: AsyncSession,
         *,
+        skip: int = 0,
+        limit: int = 100,
         user_id: Optional[int] = None,
         cafe_id: Optional[int] = None,
         managed_cafe_ids: Optional[List[int]] = None,
@@ -76,6 +79,8 @@ class CRUDBooking(CRUDBase):
                 self.model.booking_date >= date.today(),
                 self.model.status == BookingStatus.BOOKING,
             )
+
+        query = query.offset(skip).limit(limit)
 
         result = await session.execute(query)
         return result.scalars().all()
@@ -125,7 +130,9 @@ class CRUDBooking(CRUDBase):
 
         session.add(db_obj)
         await session.commit()
-        await session.refresh(db_obj)
+        await session.refresh(
+            db_obj, ['user', 'cafe', 'tables', 'time_slots'],
+        )
         return db_obj, None
 
     async def check_user_booking_overlap(
@@ -136,22 +143,33 @@ class CRUDBooking(CRUDBase):
         session: AsyncSession,
         exclude_booking_id: Optional[int] = None,
     ) -> bool:
-        """Проверяет, есть ли у пользователя пересекающиеся бронирования."""
-        query = (
-            select(Booking.id)
-            .join(booking_time_slots)
-            .where(
-                Booking.user_id == user_id,
-                Booking.booking_date == booking_date,
-                Booking.status != BookingStatus.CANCELED,
-                booking_time_slots.c.time_slot_id.in_(slot_ids),
-            )
-        )
-        if exclude_booking_id:
-            query = query.where(Booking.id != exclude_booking_id)
+        """Проверяет, есть ли у пользователя пересекающиеся бронирования.
 
-        existing_booking = await session.execute(query.limit(1))
-        return existing_booking.scalar_one_or_none() is not None
+        Использует SELECT FOR UPDATE для предотвращения race conditions.
+        """
+        try:
+            query = (
+                select(Booking.id)
+                .join(booking_time_slots)
+                .where(
+                    Booking.user_id == user_id,
+                    Booking.booking_date == booking_date,
+                    Booking.status.in_(
+                        [BookingStatus.BOOKING, BookingStatus.ACTIVE],
+                    ),
+                    booking_time_slots.c.time_slot_id.in_(slot_ids),
+                )
+                .with_for_update(nowait=True)  # Блокировка строк от обновления
+            )
+            if exclude_booking_id:
+                query = query.where(Booking.id != exclude_booking_id)
+
+            existing_booking = await session.execute(query.limit(1))
+            return existing_booking.scalar_one_or_none() is not None
+        except OperationalError:
+            # Исключение возникает, если nowait=True и строки заблокированы
+            # другим процессом. Это указывает на гонку запросов.
+            return True
 
     async def update(
         self,
