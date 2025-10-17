@@ -1,5 +1,5 @@
-from datetime import time
-from typing import TYPE_CHECKING, Optional
+from datetime import date, time
+from typing import TYPE_CHECKING, Optional, List
 from uuid import UUID
 
 from fastapi import Depends, HTTPException, Path, status
@@ -10,6 +10,8 @@ from app.core.db import get_async_session
 from app.core.user import current_user
 from app.crud.action import action_crud
 from app.crud.cafes import cafes_crud
+from app.crud.table import table_crud
+from app.models.booking import Booking, BookingStatus
 from app.models.user import User, UserRole
 from app.crud.timeslot import timeslot_crud
 
@@ -380,3 +382,95 @@ async def validate_no_time_overlap(
                 status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=Messages.INVALID_TIME_MSG
             )
+
+
+async def check_booking_access(booking: Booking, user: User) -> None:
+    """
+    Проверяет права доступа пользователя к конкретному бронированию.
+
+    Args:
+        booking: Объект бронирования.
+        user: Текущий пользователь.
+
+    Raises:
+        HTTPException: Если доступ запрещен.
+    """
+    is_admin = user.role == UserRole.ADMIN
+    is_owner = booking.user_id == user.id
+
+    if is_admin:
+        return
+
+    if user.role == UserRole.USER and not is_owner:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=Messages.BOOKING_ACCESS_DENIED_MSG,
+        )
+
+    if user.role == UserRole.MANAGER:
+        # Убеждаемся, что у пользователя загружены управляемые кафе
+        # current_user зависимость должна это обеспечивать
+        managed_cafe_ids = [cafe.id for cafe in user.managed_cafes]
+        if booking.cafe_id not in managed_cafe_ids:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=Messages.BOOKING_ACCESS_DENIED_MSG,
+            )
+
+
+async def validate_booking_modification_policy(booking: Booking) -> None:
+    """
+    Проверяет, можно ли изменять или отменять бронирование
+    согласно бизнес-правилам.
+
+    Args:
+        booking: Объект бронирования.
+
+    Raises:
+        HTTPException: Если изменение/отмена запрещены.
+    """
+    if (
+        booking.booking_date < date.today()
+        or booking.status in [
+            BookingStatus.CANCELED,
+            BookingStatus.ACTIVE,
+        ]
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=Messages.CANNOT_MODIFY_PAST_BOOKING_MSG,
+        )
+
+
+async def validate_guest_capacity(
+    guest_number: int,
+    table_ids: List[int],
+    session: AsyncSession,
+) -> None:
+    """
+    Проверяет, что все столы существуют и что количество гостей
+    не превышает их вместимость.
+    """
+    if not table_ids:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Необходимо выбрать хотя бы один стол.",
+        )
+    unique_table_ids = list(set(table_ids))
+    tables = await table_crud.get_multi_by_ids(unique_table_ids, session)
+
+    if len(tables) != len(unique_table_ids):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Один или несколько выбранных столов не найдены.",
+        )
+
+    total_seats = sum(table.seats for table in tables)
+    if guest_number > total_seats:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                f"Количество гостей ({guest_number}) превышает общую "
+                f"вместимость выбранных столов ({total_seats})."
+            ),
+        )
