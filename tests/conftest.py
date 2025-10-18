@@ -4,6 +4,7 @@ import asyncio
 import os
 
 # Загружаем переменные окружения из infra/.env если есть
+from datetime import time
 from pathlib import Path
 from typing import Any, AsyncGenerator, Generator
 
@@ -35,6 +36,7 @@ from app.main import app  # noqa: E402
 from app.models.action import Action  # noqa: E402
 from app.models.cafe import Cafe  # noqa: E402
 from app.models.media import Media  # noqa: E402
+from app.models.time_slot import TimeSlot  # noqa: E402
 from app.models.user import User, UserRole  # noqa: E402
 from app.schemas.user import UserCreateByAdmin  # noqa: E402
 
@@ -372,3 +374,40 @@ async def multiple_test_cafes(
         await db_session.refresh(cafe)
 
     return cafes
+
+
+# Фикстуры для тестовых данных временных слотов
+@pytest_asyncio.fixture
+async def test_timeslot(
+    db_session: AsyncSession,
+    test_cafe: Cafe
+) -> TimeSlot:
+    """Создаёт тестовый временной слот"""
+    timeslot = TimeSlot(
+        start_time=time(12, 0),
+        end_time=time(13, 0),
+        description='test timeslot description',
+        cafe_id=test_cafe.id
+    )
+    db_session.add(timeslot)
+    await db_session.commit()
+    await db_session.refresh(timeslot)
+    return timeslot
+
+
+@pytest_asyncio.fixture
+async def test_timeslot_for_overloop_check(
+    db_session: AsyncSession,
+    test_cafe: Cafe
+) -> TimeSlot:
+    """Создаёт тестовый временной слот для проверки пересечений"""
+    timeslot = TimeSlot(
+        start_time=time(14, 0),
+        end_time=time(15, 0),
+        description='timeslot for overloop update check',
+        cafe_id=test_cafe.id
+    )
+    db_session.add(timeslot)
+    await db_session.commit()
+    await db_session.refresh(timeslot)
+    return timeslot
