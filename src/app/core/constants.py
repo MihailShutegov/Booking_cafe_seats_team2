@@ -37,6 +37,13 @@ class Constants:
     MAX_GUEST_NUMBER = 1000
     NOTE_MAX_LENGTH = 500
 
+    # Pagination constants
+    PAGINATION_DEFAULT_SKIP = 0
+    PAGINATION_DEFAULT_LIMIT = 100
+    PAGINATION_MIN_SKIP = 0
+    PAGINATION_MIN_LIMIT = 1
+    PAGINATION_MAX_LIMIT = 1000
+
     # HTTP Status Codes
     HTTP_200_OK = 200
     HTTP_201_CREATED = 201
@@ -137,6 +144,18 @@ class Messages:
     SLOTS_NOT_FOUND_OR_WRONG_CAFE_MSG = (
         'Один или несколько выбранных слотов не найдены или '
         'принадлежат другому кафе.'
+    )
+    BOOKING_NO_TABLES_SELECTED_MSG = 'Необходимо выбрать хотя бы один стол.'
+    BOOKING_TABLES_NOT_FOUND_MSG = (
+        'Один или несколько'
+        'выбранных столов не найдены.'
+    )
+    BOOKING_GUESTS_EXCEED_CAPACITY_MSG = (
+        'Количество гостей ({guest_number}) превышает '
+        'общую вместимость выбранных столов ({total_seats}).'
+    )
+    TABLES_MUST_BELONG_TO_CAFE_MSG = (
+        'Выбранные столы должны принадлежать указанному кафе.'
     )
 
     # Timeslot messages
