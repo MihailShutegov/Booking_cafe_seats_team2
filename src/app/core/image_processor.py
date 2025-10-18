@@ -1,4 +1,5 @@
 import io
+from pathlib import Path
 
 from PIL import Image
 from fastapi import HTTPException
@@ -7,11 +8,7 @@ from app.core.constants import Constants, Messages
 
 
 class ImageProcessor:
-    """Класс для обработки и валидации изображений.
-
-    Предоставляет статические методы для конвертации изображений в JPG формат,
-    проверки размера файла и валидации MIME-типов.
-    """
+    """Класс для обработки и валидации изображений."""
 
     @staticmethod
     async def convert_to_jpg(
@@ -56,3 +53,9 @@ class ImageProcessor:
     def validate_content_type(content_type: str) -> bool:
         """Проверяет допустимый тип файла."""
         return content_type in Constants.ALLOWED_CONTENT_TYPES
+
+    @staticmethod
+    def validate_extension(filename: str) -> bool:
+        """Проверяет допустимое расширение файла."""
+        file_extension = Path(filename).suffix.lower()
+        return file_extension in Constants.ALLOWED_EXTENSIONS

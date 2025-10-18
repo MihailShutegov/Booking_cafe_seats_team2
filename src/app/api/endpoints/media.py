@@ -1,3 +1,5 @@
+import io
+import os
 import uuid
 from pathlib import Path
 
@@ -11,13 +13,52 @@ from app.core.db import get_async_session
 from app.core.image_processor import ImageProcessor
 from app.core.user import admin_or_manager
 from app.crud.media import media_crud
+from app.logging.logger import get_logger
 from app.models.user import User
 from app.schemas.media import MediaCreate, MediaResponse
 
 router = APIRouter()
+logger = get_logger(__name__)
 
-MEDIA_DIR = Path(Constants.MEDIA_DIR) / "images"
+MEDIA_DIR = Path(Constants.MEDIA_DIR) / 'images'
 MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+
+# Антивирусная проверка (опционально)
+try:
+    import clamd
+
+    ANTIVIRUS_AVAILABLE = True
+except ImportError:
+    ANTIVIRUS_AVAILABLE = False
+
+
+async def scan_file_for_viruses(file_content: bytes) -> bool:
+    """Проверка файла на вирусы с помощью ClamAV."""
+    if not ANTIVIRUS_AVAILABLE:
+        return True
+
+    try:
+        cd = clamd.ClamdNetworkSocket(
+            Constants.CLAMAV_HOST,
+            Constants.CLAMAV_PORT,
+        )
+        scan_result = cd.instream(io.BytesIO(file_content))
+
+        if scan_result['stream'][0] == 'FOUND':
+            logger.warning(
+                f'Virus detected in uploaded file: {scan_result["stream"][1]}',
+            )
+            return False
+        return True
+    except Exception as e:
+        logger.error(f'Antivirus check failed: {e}')
+        return True
+
+
+def validate_file_extension(filename: str) -> bool:
+    """Проверка расширения файла."""
+    file_extension = os.path.splitext(filename)[1].lower()
+    return file_extension in Constants.ALLOWED_EXTENSIONS
 
 
 @router.get(
@@ -85,13 +126,52 @@ async def upload_media(
     user: User = Depends(admin_or_manager),
 ) -> MediaResponse:
     """Загрузить медиафайл. Только для администраторов и менеджеров."""
+    # 1. Проверка типа содержимого
+    if file.content_type not in Constants.ALLOWED_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=Constants.HTTP_400_BAD_REQUEST,
+            detail=(
+                'Неподдерживаемый тип файла. Разрешены: '
+                f'{", ".join(Constants.ALLOWED_CONTENT_TYPES)}'
+            ),
+        )
+
+    # 2. Проверка расширения файла
+    if not validate_file_extension(file.filename):
+        raise HTTPException(
+            status_code=Constants.HTTP_400_BAD_REQUEST,
+            detail=(
+                'Неподдерживаемое расширение файла. Разрешены: '
+                f'{", ".join(Constants.ALLOWED_EXTENSIONS)}'
+            ),
+        )
+
+    # Чтение содержимого файла
+    contents = await file.read()
+
+    # 3. Проверка размера файла
+    if len(contents) > Constants.MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=Constants.HTTP_400_BAD_REQUEST,
+            detail=(
+                'Размер файла превышает максимально допустимый '
+                f'({Constants.MAX_FILE_SIZE} байт)'
+            ),
+        )
+
+    # 4. Антивирусная проверка
+    if not await scan_file_for_viruses(contents):
+        raise HTTPException(
+            status_code=Constants.HTTP_400_BAD_REQUEST,
+            detail=Messages.VIRUS_DETECTED_MSG,
+        )
+
+    # 5. Дополнительная проверка через ImageProcessor
     if not ImageProcessor.validate_content_type(file.content_type):
         raise HTTPException(
             status_code=Constants.HTTP_400_BAD_REQUEST,
             detail=Messages.INVALID_FILE_TYPE_MSG,
         )
-
-    contents = await file.read()
 
     if not ImageProcessor.validate_image_size(
         len(contents),
@@ -125,7 +205,8 @@ async def upload_media(
 
         return MediaResponse(media_id=media.id)
 
-    except Exception:
+    except Exception as e:
+        logger.error(f'Error saving media file: {e}')
         if file_path.exists():
             file_path.unlink()
         raise HTTPException(

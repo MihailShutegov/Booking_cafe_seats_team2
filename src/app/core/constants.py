@@ -56,9 +56,19 @@ class Constants:
 
     # Media constants
     MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
-    ALLOWED_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/jpg']
+    ALLOWED_CONTENT_TYPES = [
+        'image/jpeg',
+        'image/png',
+        'image/gif',
+        'image/webp',
+    ]
+    ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp']
     MEDIA_DIR = 'media'
     FILE_PATH_LEN = 500
+
+    # ClamAV settings
+    CLAMAV_HOST = 'localhost'
+    CLAMAV_PORT = 3310
 
 
 class Messages:
@@ -173,6 +183,11 @@ class Messages:
     INVALID_CAFE_ID_IN_SCHEMA = 'Укажите верный ID кафе: '
     TIMESLOT_NOT_EXISTS = 'Слота с указанным ID не существует.'
     TIMESLOT_INVALID_CAFE = 'Данный слот прикреплен к другому кафе.'
+
+    # Media security messages
+    VIRUS_DETECTED_MSG = "Обнаружен вирус в загружаемом файле"
+    INVALID_FILE_EXTENSION_MSG = "Неподдерживаемое расширение файла"
+    ANTIVIRUS_UNAVAILABLE_MSG = "Сервис проверки файлов временно недоступен"
 
 
 class Descriptions:
@@ -347,12 +362,10 @@ class Descriptions:
     BOOKING_USER_ID_DESCRIPTION = (
         'ID пользователя для фильтрации (только для админов/менеджеров)'
     )
-# Cafes descriptions and messages
+    # Cafes descriptions and messages
     GET_CAFES = 'Получить список кафе'
     CREATE_CAFE = 'Создать новое кафе'
-    CREATE_CAFE_DESCRIPTION = (
-        'Создает новое кафе. Только для администраторов.'
-    )
+    CREATE_CAFE_DESCRIPTION = 'Создает новое кафе. Только для администраторов.'
     UPDATE_CAFE_SUMMARY = 'Обновить информацию о кафе'
     UPDATE_CAFE_DESCRIPTION = (
         'Обновление информации о кафе по его ID. '
