@@ -40,12 +40,27 @@ class CRUDCafes(CRUDBase):
             return result.scalars().all()
         return result.scalars().first()
 
+    async def get_multi_by_ids(
+        self,
+        managers: List[int],
+        session: AsyncSession,
+    ):
+        db_users = (
+                await session.scalars(
+                    select(User).where(User.id.in_(managers)),
+                )
+            ).all()
+        return db_users
+
     async def check_manager_access(
-        self, db: AsyncSession, user: User, cafe_id: int
+        self,
+        db: AsyncSession,
+        user: User,
+        cafe_id: int,
     ) -> bool:
         """Проверить, имеет ли менеджер доступ к указанному кафе."""
         query = select(Cafe).where(Cafe.id == cafe_id,
-            Cafe.managers.any(User.id == user.id)
+            Cafe.managers.any(User.id == user.id),
         )
         result = await db.execute(query)
         return result.scalar_one_or_none() is not None
@@ -57,12 +72,12 @@ class CRUDCafes(CRUDBase):
     ) -> Cafe:
         """Создать кафе."""
         managers_id = obj_in.model_dump(
-            include='managers_id'
+            include='managers_id',
         ).get('managers_id')
         obj_in_data = obj_in.model_dump(exclude='managers_id')
         db_obj_managers = (
             await session.scalars(
-                select(User).where(User.id.in_(managers_id))
+                select(User).where(User.id.in_(managers_id)),
             )
         ).all()
 
@@ -80,19 +95,20 @@ class CRUDCafes(CRUDBase):
     ) -> Cafe:
         """Изменить кафе."""
         obj_data = jsonable_encoder(db_obj)
-        upd_managers_id = obj_in.model_dump(
-            include='managers_id'
-        ).get('managers_id')
         update_data = obj_in.dict(exclude_unset=True, exclude='managers_id')
         for field in obj_data:
             if field in update_data:
                 setattr(db_obj, field, update_data[field])
-        upd_db_obj_managers = (
-            await session.scalars(
-                select(User).where(User.id.in_(upd_managers_id))
-            )
-        ).all()
-        db_obj.managers = upd_db_obj_managers
+        if obj_in.managers_id:
+            upd_managers_id = obj_in.model_dump(
+                include='managers_id',
+            ).get('managers_id')
+            upd_db_obj_managers = (
+                await session.scalars(
+                    select(User).where(User.id.in_(upd_managers_id)),
+                )
+            ).all()
+            db_obj.managers = upd_db_obj_managers
         session.add(db_obj)
         await session.commit()
         await session.refresh(db_obj)

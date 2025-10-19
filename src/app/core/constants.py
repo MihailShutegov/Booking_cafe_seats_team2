@@ -52,6 +52,7 @@ class Constants:
     HTTP_403_FORBIDDEN = 403
     HTTP_404_NOT_FOUND = 404
     HTTP_422_UNPROCESSABLE_ENTITY = 422
+    HTTP_500_INTERNAL_SERVER_ERROR = 500
 
     # Media constants
     MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
@@ -370,6 +371,7 @@ class Descriptions:
     CAFE_NOT_FOUND_MSG = 'Кафе не найдено'
     CAFE_DELETED_MSG = 'Кафе успешно удалено'
     CAFE_SHOW_ALL_DESCRIPTION = 'Показывать все кафе'
+    DELETE_CAFE_ERROR = 'Возникла ошибка при удалении кафе'
 
     # Timeslots descriptions
     GET_SLOT_SUMMARY = 'Информация о временном слоте в кафе по его ID'

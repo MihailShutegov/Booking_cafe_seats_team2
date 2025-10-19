@@ -507,3 +507,20 @@ async def validate_tables_belong_to_cafe(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=Messages.TABLES_MUST_BELONG_TO_CAFE_MSG,
             )
+
+
+async def managers_all_exist(
+    managers: list[int],
+    session: AsyncSession
+) -> None:
+    id_list = await cafes_crud.get_multi_by_ids(managers, session)
+    if len(managers) == 0:
+        raise HTTPException(
+            status_code=Constants.HTTP_404_NOT_FOUND,
+            detail='Должен быть указан хотя бы один менеджер',
+        )
+    if len(managers) != len(id_list):
+        raise HTTPException(
+            status_code=Constants.HTTP_404_NOT_FOUND,
+            detail='Один или несколько менеджеров не найдены',
+        )

@@ -3,16 +3,23 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.validators import (
+    admin_or_manager_with_cafe_access,
+    get_and_validate_cafe,
+    managers_all_exist,
+)
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
 from app.core.user import admin_or_manager, current_administrator, current_user
 from app.crud.cafes import cafes_crud
 from app.crud.media import media_crud
+from app.logging import get_logger
 from app.models.cafe import Cafe
 from app.models.user import User, UserRole
 from app.schemas.cafe import CafeBase, CafeCreate, CafeInfo, CafeUpdate
 
 router = APIRouter()
+logger = get_logger('cafe_endpoints')
 
 
 @router.get(
@@ -35,6 +42,8 @@ async def get_cafes(
         True,
         description=Descriptions.CAFE_SHOW_ALL_DESCRIPTION,
     ),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=1000),
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(current_user),
 ) -> List[Cafe] | Cafe:
@@ -44,7 +53,8 @@ async def get_cafes(
             return await cafes_crud.get_all_cafes(show_all, session)
         return await cafes_crud.get_active_cafes(show_all, session)
 
-    except Exception:
+    except Exception as e:
+        logger.error(f'Unexpected error reaching cafes: {e}')
         raise HTTPException(
             status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=Messages.VALIDATION_ERROR_MSG,
@@ -78,30 +88,27 @@ async def get_cafe_by_id(
 ) -> CafeBase:
     """Получить кафе по ID. Только для авторизованных пользователей."""
     cafe = await cafes_crud.get(cafe_id, session)
-
     if not cafe:
         raise HTTPException(
             status_code=Constants.HTTP_404_NOT_FOUND,
             detail=Descriptions.CAFE_NOT_FOUND_MSG,
         )
-
     if user.role == UserRole.USER and not cafe.is_active:
         raise HTTPException(
             status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Descriptions.CAFE_NOT_FOUND_MSG,
+            detail=Messages.ACCESS_DENIED_MSG,
         )
-
     return cafe
 
 
 @router.post(
     '/',
     response_model=CafeInfo,
-    status_code=Constants.HTTP_200_OK,
+    status_code=Constants.HTTP_201_CREATED,
     summary=Descriptions.CREATE_CAFE,
     description=Descriptions.CREATE_CAFE_DESCRIPTION,
     responses={
-        Constants.HTTP_200_OK: {'description': 'Успешно'},
+        Constants.HTTP_201_CREATED: {'description': 'Успешно'},
         Constants.HTTP_400_BAD_REQUEST: {
             'description': 'Ошибка в параметрах запроса',
         },
@@ -129,15 +136,15 @@ async def create_cafe(
                 media_id=new_cafe.photo_id,
             ),
         )
-
     try:
         cafe = await cafes_crud.create(new_cafe, session)
-
     except Exception as e:
+        logger.error(f'Unexpected error creating cafe: {e}')
         raise HTTPException(
             status_code=Constants.HTTP_400_BAD_REQUEST,
-            detail=str(e),
+            detail='Ошибка создания кафе: проверьте запрос',
         )
+    logger.info(f'User {user.id} created cafe: {cafe.id}')
     return cafe
 
 
@@ -147,7 +154,7 @@ async def create_cafe(
    summary=Descriptions.UPDATE_CAFE_SUMMARY,
    description=Descriptions.UPDATE_CAFE_DESCRIPTION,
    responses={
-       Constants.HTTP_200_OK: {'description': 'Успешно'},
+       Constants.HTTP_201_CREATED: {'description': 'Успешно'},
        Constants.HTTP_400_BAD_REQUEST: {
            'description': 'Ошибка в параметрах запроса',
        },
@@ -169,20 +176,9 @@ async def update_cafe(
 ) -> CafeInfo:
     """Обновить кафе по ID. Только для администраторов и менеджеров."""
     cafe = await cafes_crud.get(cafe_id, session)
-
-    if not cafe:
-        raise HTTPException(
-            status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Descriptions.CAFE_NOT_FOUND_MSG,
-        )
-    if user.role == 1:
-        if (cafes_crud.check_manager_access(session, user, cafe_id)
-           or cafe.is_active != cafe_update.is_active):
-            raise HTTPException(
-                status_code=Constants.HTTP_403_FORBIDDEN,
-                detail=Messages.CAFE_ACCESS_DENIED_MSG,
-            )
-
+    await get_and_validate_cafe(cafe_id, session, user)
+    await admin_or_manager_with_cafe_access(cafe_id, session, user)
+    await managers_all_exist(cafe_update.managers_id, session)
     # Проверить существование media, если обновляется photo_id
     if cafe_update.photo_id is not None:
         media = await media_crud.get_by_id(cafe_update.photo_id, session)
@@ -193,7 +189,7 @@ async def update_cafe(
                     media_id=cafe_update.photo_id,
                 ),
             )
-
+    logger.info(f'User {user.id} updated cafe: {cafe.id}')
     try:
         return await cafes_crud.update(
             cafe,
@@ -201,9 +197,10 @@ async def update_cafe(
             session,
         )
     except Exception as e:
+        logger.error(f'Unexpected error updating cafe: {e}')
         raise HTTPException(
             status_code=Constants.HTTP_400_BAD_REQUEST,
-            detail=str(e),
+            detail='Ошибка обновления кафе: проверьте запрос',
         )
 
 
@@ -230,20 +227,16 @@ async def delete_cafe(
     user: User = Depends(current_administrator),
 ) -> dict:
     """Удалить кафе. Только для администраторов."""
-    cafe = await cafes_crud.get(session, cafe_id)
-
-    if not cafe:
-        raise HTTPException(
-            status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Descriptions.CAFE_NOT_FOUND_MSG,
-        )
-
+    cafe = await cafes_crud.get(cafe_id, session)
+    await get_and_validate_cafe(cafe_id, session, user)
+    logger.info(f'User {user.id} deleted cafe: {cafe.id}')
     try:
         await cafes_crud.remove(cafe, session)
         return {'message': Descriptions.CAFE_DELETED_MSG}
 
     except Exception as e:
+        logger.error(f'Unexpected error deleting cafe: {e}')
         raise HTTPException(
             status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=str(e),
+            detail=Descriptions.DELETE_CAFE_ERROR,
         )

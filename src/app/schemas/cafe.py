@@ -55,7 +55,7 @@ class CafeInfo(CafeBase):
 class CafeCreate(CafeBase):
     """Схема для создания кафе."""
 
-    managers_id: List[int]
+    managers_id: List[int] | int
 
 
 class CafeShortInfo(CafeBase):
@@ -69,10 +69,11 @@ class CafeShortInfo(CafeBase):
 class CafeUpdate(BaseModel):
     """Схема обновления кафе."""
 
+    id: Optional[int] = None
     name: Optional[str] = Field(None, example='Bulochka')
     address: Optional[str] = Field(None, example='Red Square, 1')
     phone: Optional[str] = Field(None, example='+79997777777')
     description: Optional[str] = Field(None, example='family lounge')
     photo_id: Optional[UUID] = None
-    managers_id: Optional[List[int]] = None
+    managers_id: Optional[List[int]] | int = None
     is_active: Optional[bool] = None
