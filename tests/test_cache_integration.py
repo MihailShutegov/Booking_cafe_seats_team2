@@ -11,6 +11,7 @@ from app.core.simple_cache import cache_get_response
 from app.models.action import Action
 from app.models.cafe import Cafe
 from app.models.media import Media
+from app.models.user import User
 
 
 class TestCacheIntegration:
@@ -115,19 +116,14 @@ class TestCacheIntegration:
                 f'{create_response.status_code} - {create_response.text}',
             )
 
-        # Для этого теста можем просто проверить, что кеш инвалидируется
-        # путем проверки что запрос не падает
-        assert create_response.status_code in [
-            200,
-            422,
-        ]  # 422 - нормально если данные неполные
+        assert create_response.status_code == 201
 
     async def test_cache_invalidation_on_update(
         self,
         client: AsyncClient,
         auth_headers_admin: Dict[str, str],
         test_cafe: Cafe,
-        test_media: Media,
+        manager_user: User,
     ) -> None:
         """Тест инвалидации кеша при обновлении записи."""
         cafe_id = test_cafe.id
@@ -143,6 +139,7 @@ class TestCacheIntegration:
         # сложных валидаций
         update_data = {
             'name': 'Обновленное название',
+            'managers_id': [manager_user.id],
         }
 
         update_response = await client.patch(
