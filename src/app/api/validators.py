@@ -10,6 +10,7 @@ from app.core.db import get_async_session
 from app.core.user import current_user
 from app.crud.action import action_crud
 from app.crud.cafes import cafes_crud
+from app.crud.user import user_crud
 from app.models.user import User, UserRole
 from app.crud.timeslot import timeslot_crud
 
@@ -355,3 +356,26 @@ async def validate_time_for_timeslot_update(
                 status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=Messages.INVALID_TIME_MSG
             )
+
+
+async def managers_all_exist(
+    managers_list: list[int],
+    session: AsyncSession
+) -> None:
+    
+    managers = await user_crud.get_multi(session)
+    print(len(managers))
+    print(len(managers_list))
+    # if len(managers) != len(managers_list):
+    #     raise HTTPException(
+    #         status_code=Constants.HTTP_404_NOT_FOUND,
+    #         detail="Один или несколько менеджеров не найдены",
+    # )
+# # Проверить, что все пользователи имеют роль MANAGER
+#     if not all(m.role == UserRole.MANAGER for m in managers):
+#         raise HTTPException(
+#             status_code=Constants.HTTP_400_BAD_REQUEST,
+#             detail="Указаны пользователи с неправильной ролью",
+#         )
+
+    

@@ -69,10 +69,11 @@ class CafeShortInfo(CafeBase):
 class CafeUpdate(BaseModel):
     """Схема обновления кафе."""
 
-    name: Optional[str] = Field(None, example='Bulochka')
-    address: Optional[str] = Field(None, example='Red Square, 1')
-    phone: Optional[str] = Field(None, example='+79997777777')
-    description: Optional[str] = Field(None, example='family lounge')
+    id: Optional[int] = None
+    name: Optional[str] = None  # Field(None, example='Bulochka')
+    address: Optional[str] = None  # Field(None, example='Red Square, 1')
+    phone: Optional[str] = None  # Field(None, example='+79997777777')
+    description: Optional[str] = None  # Field(None, example='family lounge')
     photo_id: Optional[UUID] = None
-    managers_id: Optional[List[int]] = None
+    managers_id: Optional[List[UserShortInfo]] = None
     is_active: Optional[bool] = None
