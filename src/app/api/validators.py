@@ -510,23 +510,17 @@ async def validate_tables_belong_to_cafe(
 
 
 async def managers_all_exist(
-    managers_list: list[int],
+    managers: list[int],
     session: AsyncSession
 ) -> None:
-    
-    managers = await user_crud.get_multi(session)
-    print(len(managers))
-    print(len(managers_list))
-    # if len(managers) != len(managers_list):
-    #     raise HTTPException(
-    #         status_code=Constants.HTTP_404_NOT_FOUND,
-    #         detail="Один или несколько менеджеров не найдены",
-    # )
-# # Проверить, что все пользователи имеют роль MANAGER
-#     if not all(m.role == UserRole.MANAGER for m in managers):
-#         raise HTTPException(
-#             status_code=Constants.HTTP_400_BAD_REQUEST,
-#             detail="Указаны пользователи с неправильной ролью",
-#         )
-
-    
+    id_list = await cafes_crud.get_multi_by_ids(managers, session)
+    if len(managers) == 0:
+        raise HTTPException(
+            status_code=Constants.HTTP_404_NOT_FOUND,
+            detail='Должен быть указан хотя бы один менеджер',
+        )
+    if len(managers) != len(id_list):
+        raise HTTPException(
+            status_code=Constants.HTTP_404_NOT_FOUND,
+            detail='Один или несколько менеджеров не найдены',
+        )

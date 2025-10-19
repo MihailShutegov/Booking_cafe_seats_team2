@@ -1,8 +1,8 @@
 1
 /var/lib/postgresql/data/pgdata
-1760612765
+1760874745
 5432
 /var/run/postgresql
 *
-  1198559         0
+    21760         5
 ready   
