@@ -277,7 +277,11 @@ class NotificationService:
                         'cancelled_by': {
                             'id': cancelled_by.id,
                             'username': cancelled_by.username,
-                            'role': cancelled_by.role.name
+                            'role': (
+                                cancelled_by.role.name
+                                if hasattr(cancelled_by.role, 'name')
+                                else str(cancelled_by.role)
+                            )
                         }
                     },
                     notification_type='cancelled'
@@ -297,7 +301,11 @@ class NotificationService:
                     'cancelled_by': {
                         'id': cancelled_by.id,
                         'username': cancelled_by.username,
-                        'role': cancelled_by.role.name
+                        'role': (
+                            cancelled_by.role.name
+                            if hasattr(cancelled_by.role, 'name')
+                            else str(cancelled_by.role)
+                        )
                     }
                 }
             )

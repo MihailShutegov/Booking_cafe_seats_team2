@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import List, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.cafe import CafeShortInfo
 
@@ -13,7 +13,7 @@ class DishBase(BaseModel):
     name: str
     description: str
     photo_id: UUID
-    price: float
+    price: float = Field(gt=0, description='Цена должна быть больше 0')
 
 
 class DishCreate(DishBase):
@@ -40,6 +40,8 @@ class DishUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
     photo_id: Optional[UUID] = None
-    price: Optional[float] = None
+    price: Optional[float] = Field(
+        None, gt=0, description='Цена должна быть больше 0'
+    )
     cafes_id: Optional[List[int]] = None
     is_active: Optional[bool] = None
