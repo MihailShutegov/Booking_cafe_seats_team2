@@ -13,7 +13,7 @@ class Table(Base):
     cafe_id: Mapped[int] = mapped_column(
         ForeignKey('cafes.id', ondelete='CASCADE'), nullable=False, index=True
     )
-    seats: Mapped[int] = mapped_column(Integer, nullable=False)
+    seat_number: Mapped[int] = mapped_column(Integer, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Связи
