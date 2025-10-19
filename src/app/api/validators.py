@@ -476,7 +476,7 @@ async def validate_guest_capacity(
             detail=Messages.BOOKING_TABLES_NOT_FOUND_MSG,
         )
 
-    total_seats = sum(table.seats for table in tables)
+    total_seats = sum(table.seat_number for table in tables)
     if guest_number > total_seats:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

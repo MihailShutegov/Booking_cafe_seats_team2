@@ -1,6 +1,7 @@
 from typing import List, Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.crud.base import CRUDBase
 from app.models.table import Table
@@ -16,7 +17,11 @@ class CRUDTable(CRUDBase):
         cafe_id: int,
         active_only: bool = True,
     ) -> List[Table]:
-        query = select(self.model).where(self.model.cafe_id == cafe_id)
+        query = (
+            select(self.model)
+            .options(selectinload(self.model.cafe))
+            .where(self.model.cafe_id == cafe_id)
+        )
         if active_only:
             query = query.where(self.model.is_active.is_(True))
         result = await session.execute(query)
@@ -44,7 +49,7 @@ class CRUDTable(CRUDBase):
         table_id: int,
     ) -> Optional[Table]:
         result = await session.execute(
-            select(self.model).where(
+            select(self.model).options(selectinload(self.model.cafe)).where(
                 self.model.id == table_id,
                 self.model.cafe_id == cafe_id,
             ),
@@ -63,6 +68,8 @@ class CRUDTable(CRUDBase):
         session.add(db_obj)
         await session.commit()
         await session.refresh(db_obj)
+        # Загружаем связанные данные кафе
+        await session.refresh(db_obj, ['cafe'])
         return db_obj
 
 
