@@ -48,6 +48,22 @@ class Settings(BaseSettings):
     celery_broker_url: str = 'amqp://admin:admin123@localhost:5672//'
     celery_result_backend: str = 'rpc://'
 
+    # Redis настройки
+    redis_host: str = 'localhost'
+    redis_port: int = 6379
+    redis_db: int = 0
+    redis_password: Optional[str] = None
+    redis_cache_ttl: int = 1800  # 30 минут в секундах
+
+    @property
+    def redis_url(self) -> str:
+        if self.redis_password:
+            return (
+                f'redis://:{self.redis_password}@{self.redis_host}:'
+                f'{self.redis_port}/{self.redis_db}'
+            )
+        return f'redis://{self.redis_host}:{self.redis_port}/{self.redis_db}'
+
     class Config:
         env_file = '../infra/.env'
 

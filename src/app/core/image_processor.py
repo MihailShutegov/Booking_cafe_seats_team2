@@ -15,9 +15,12 @@ class ImageProcessor:
         file_content: bytes,
         original_filename: str,
     ) -> bytes:
-        """Конвертирует изображение в JPG формат."""
+        """Конвертирует изображение в JPG формат с удалением EXIF данных."""
         try:
             image = Image.open(io.BytesIO(file_content))
+
+            # Удаляем EXIF данные
+            image = ImageProcessor._remove_exif_data(image)
 
             if image.mode in ('RGBA', 'LA', 'P'):
                 background = Image.new('RGB', image.size, (255, 255, 255))
@@ -40,6 +43,19 @@ class ImageProcessor:
                 status_code=Constants.HTTP_400_BAD_REQUEST,
                 detail=Messages.IMAGE_PROCESSING_ERROR_MSG,
             )
+
+    @staticmethod
+    def _remove_exif_data(image: Image.Image) -> Image.Image:
+        """Удаляет EXIF данные из изображения."""
+        try:
+            # Создаем новое изображение без EXIF данных
+            data = list(image.getdata())
+            clean_image = Image.new(image.mode, image.size)
+            clean_image.putdata(data)
+            return clean_image
+        except Exception:
+            # Если не удалось удалить EXIF, возвращаем оригинальное изображение
+            return image
 
     @staticmethod
     def validate_image_size(

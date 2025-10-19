@@ -1,11 +1,14 @@
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select, insert, delete
+from sqlalchemy import delete, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
+
+# Импорты кеширования
+from app.core.simple_cache import cache_get_response, invalidate_dishes_cache
 from app.core.user import admin_or_manager, current_user
 from app.crud.dish import dish_crud
 from app.models.associations import cafe_dishes
@@ -13,7 +16,6 @@ from app.models.cafe import Cafe
 from app.models.dish import Dish
 from app.models.user import User, UserRole
 from app.schemas.dish import DishCreate, DishInfo, DishUpdate
-
 
 router = APIRouter()
 
@@ -46,16 +48,21 @@ async def get_dishes(
     user: User = Depends(current_user),
 ) -> List[DishInfo]:
     """Получить список блюд. Только для авторизованных пользователей."""
-    try:
-        if user.role in [UserRole.ADMIN, UserRole.MANAGER] and show_all:
-            return await dish_crud.get_all_dishes(session, cafe_id)
-        return await dish_crud.get_active_dishes(session, cafe_id)
 
-    except Exception:
-        raise HTTPException(
-            status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=Messages.VALIDATION_ERROR_MSG,
-        )
+    async def fetch_dishes() -> List[Dish]:
+        try:
+            if user.role in [UserRole.ADMIN, UserRole.MANAGER] and show_all:
+                return await dish_crud.get_all_dishes(session, cafe_id)
+            return await dish_crud.get_active_dishes(session, cafe_id)
+        except Exception:
+            raise HTTPException(
+                status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=Messages.VALIDATION_ERROR_MSG,
+            )
+
+    # Кеширование
+    cache_key = f'dishes:user_{user.id}:show_all_{show_all}:cafe_{cafe_id}'
+    return await cache_get_response(cache_key, fetch_dishes)
 
 
 @router.post(
@@ -99,7 +106,7 @@ async def create_dish(
         cafes_objs = []
         if cafes_id:
             result = await session.execute(
-                select(Cafe).where(Cafe.id.in_(cafes_id))
+                select(Cafe).where(Cafe.id.in_(cafes_id)),
             )
             cafes_objs = result.scalars().all()
 
@@ -134,6 +141,9 @@ async def create_dish(
         }
 
         await session.commit()
+
+        # Инвалидация кеша
+        await invalidate_dishes_cache()
 
         return response
 
@@ -172,28 +182,34 @@ async def get_dish_by_id(
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(current_user),
 ) -> DishInfo:
+    """Получить блюдо по ID.
+
+    Для админов/менеджеров - все блюда, для пользователей - только активные.
     """
-    Получить блюдо по ID. Для админов/менеджеров - все блюда,
-    для пользователей - только активные.
-    """
-    dish = await dish_crud.get(dish_id, session)
 
-    if dish is None:
-        raise HTTPException(
-            status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Messages.DISH_NOT_FOUND_MSG,
-        )
+    async def fetch_dish() -> Dish:
+        dish = await dish_crud.get(dish_id, session)
 
-    # Обычные пользователи видят только активные блюда
-    if user.role not in [
-        UserRole.ADMIN, UserRole.MANAGER
-    ] and not dish.is_active:
-        raise HTTPException(
-            status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Messages.DISH_NOT_AVAILABLE_MSG,
-        )
+        if dish is None:
+            raise HTTPException(
+                status_code=Constants.HTTP_404_NOT_FOUND,
+                detail=Messages.DISH_NOT_FOUND_MSG,
+            )
 
-    return dish
+        # Обычные пользователи видят только активные блюда
+        if user.role not in [
+            UserRole.ADMIN, UserRole.MANAGER,
+        ] and not dish.is_active:
+            raise HTTPException(
+                status_code=Constants.HTTP_404_NOT_FOUND,
+                detail=Messages.DISH_NOT_AVAILABLE_MSG,
+            )
+
+        return dish
+
+    # Кеширование
+    cache_key = f'dish:{dish_id}:user_{user.id}'
+    return await cache_get_response(cache_key, fetch_dish)
 
 
 @router.patch(
@@ -243,21 +259,21 @@ async def update_dish(
             cafes_id = dish_update.cafes_id
             # Пересобираем связи через таблицу many-to-many
             await session.execute(
-                delete(cafe_dishes).where(cafe_dishes.c.dish_id == dish.id)
+                delete(cafe_dishes).where(cafe_dishes.c.dish_id == dish.id),
             )
             if cafes_id:
                 await session.execute(
                     insert(cafe_dishes).values([
                         {
                             'cafe_id': cid,
-                            'dish_id': dish.id
+                            'dish_id': dish.id,
                             } for cid in cafes_id
-                    ])
+                    ]),
                 )
             # Явно выбираем объекты кафе для ответа
             if cafes_id:
                 result = await session.execute(
-                    select(Cafe).where(Cafe.id.in_(cafes_id))
+                    select(Cafe).where(Cafe.id.in_(cafes_id)),
                 )
                 cafes_objs = result.scalars().all()
             else:
@@ -268,9 +284,9 @@ async def update_dish(
             result = await session.execute(
                 select(Cafe).join(
                     cafe_dishes,
-                    cafe_dishes.c.cafe_id == Cafe.id
+                    cafe_dishes.c.cafe_id == Cafe.id,
                     )
-                .where(cafe_dishes.c.dish_id == dish.id)
+                .where(cafe_dishes.c.dish_id == dish.id),
             )
             cafes_objs = result.scalars().all()
 
@@ -299,6 +315,9 @@ async def update_dish(
         }
 
         await session.commit()
+
+        # Инвалидация кеша
+        await invalidate_dishes_cache()
 
         return response
 

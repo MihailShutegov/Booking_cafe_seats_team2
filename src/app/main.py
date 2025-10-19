@@ -10,6 +10,7 @@ from app.api.routers import main_router
 from app.core.config import settings
 from app.core.constants import Constants
 from app.core.init_db import create_first_superuser
+from app.core.redis import redis_service
 from app.logging import app_logger_instance as logger
 from app.logging.error_handler import error_handler
 from app.logging.middleware import LoggingMiddleware
@@ -20,9 +21,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Менеджер жизненного цикла приложения."""
     os.makedirs(Constants.MEDIA_DIR, exist_ok=True)
     logger.info('Запуск приложения')
+
+    # Инициализация Redis
+    await redis_service.init_redis()
+
     await create_first_superuser()
     logger.info('Приложение успешно запущено')
     yield
+
+    # Завершение работы Redis
+    await redis_service.close_redis()
     logger.info('Завершение работы приложения')
 
 
