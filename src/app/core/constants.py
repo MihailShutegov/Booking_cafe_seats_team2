@@ -37,6 +37,13 @@ class Constants:
     MAX_GUEST_NUMBER = 1000
     NOTE_MAX_LENGTH = 500
 
+    # Pagination constants
+    PAGINATION_DEFAULT_SKIP = 0
+    PAGINATION_DEFAULT_LIMIT = 100
+    PAGINATION_MIN_SKIP = 0
+    PAGINATION_MIN_LIMIT = 1
+    PAGINATION_MAX_LIMIT = 1000
+
     # HTTP Status Codes
     HTTP_200_OK = 200
     HTTP_201_CREATED = 201
@@ -139,10 +146,25 @@ class Messages:
         'Один или несколько выбранных слотов не найдены или '
         'принадлежат другому кафе.'
     )
+    BOOKING_NO_TABLES_SELECTED_MSG = 'Необходимо выбрать хотя бы один стол.'
+    BOOKING_TABLES_NOT_FOUND_MSG = (
+        'Один или несколько'
+        'выбранных столов не найдены.'
+    )
+    BOOKING_GUESTS_EXCEED_CAPACITY_MSG = (
+        'Количество гостей ({guest_number}) превышает '
+        'общую вместимость выбранных столов ({total_seats}).'
+    )
+    TABLES_MUST_BELONG_TO_CAFE_MSG = (
+        'Выбранные столы должны принадлежать указанному кафе.'
+    )
 
     # Timeslot messages
     INVALID_CAFE_ID_MSG = 'ID кафе должен быть >= 0'
-    INVALID_TIME_MSG = 'end_time должно быть больше start_time'
+    INVALID_TIME_MSG = (
+        'end_time должно быть больше start_time. Так же не должно быть'
+        ' пересечений с другим временными слотами.'
+    )
     INVALID_DESCRIPTION_LEN_MSG = (
         'Длина описания не может превышать '
         f'{Constants.DESCRIPTION_LEN} символов.'

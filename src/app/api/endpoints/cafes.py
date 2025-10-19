@@ -177,11 +177,11 @@ async def update_cafe(
     """Обновить кафе по ID. Только для администраторов и менеджеров."""
     cafe = await cafes_crud.get(cafe_id, session)
     await get_and_validate_cafe(cafe_id, session, user)
-    if not cafe:
-        raise HTTPException(
-            status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Descriptions.CAFE_NOT_FOUND_MSG,
-        )
+    # if not cafe:
+    #     raise HTTPException(
+    #         status_code=Constants.HTTP_404_NOT_FOUND,
+    #         detail=Descriptions.CAFE_NOT_FOUND_MSG,
+    #     )
 
     await admin_or_manager_with_cafe_access(cafe_id, session, user)
     #await managers_all_exist(cafe_update.managers_id, session)

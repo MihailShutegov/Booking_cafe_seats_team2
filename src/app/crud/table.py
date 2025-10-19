@@ -22,6 +22,21 @@ class CRUDTable(CRUDBase):
         result = await session.execute(query)
         return result.scalars().all()
 
+    async def get_multi_by_ids(
+        self,
+        db_obj_ids: List[int],
+        session: AsyncSession,
+    ) -> List[Table]:
+        """Получить несколько столов по списку их ID."""
+        if not db_obj_ids:
+            return []
+        # Используем set для удаления дубликатов ID перед запросом
+        unique_ids = list(set(db_obj_ids))
+        result = await session.execute(
+            select(self.model).where(self.model.id.in_(unique_ids))
+        )
+        return result.scalars().all()
+
     async def get_in_cafe(
         self,
         session: AsyncSession,
