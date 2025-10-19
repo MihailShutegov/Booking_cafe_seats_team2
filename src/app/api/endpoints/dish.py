@@ -138,9 +138,12 @@ async def create_dish(
         return response
 
     except Exception as e:
+        error_detail = str(e)
+        if "check_price_positive" in error_detail:
+            error_detail = "Цена блюда должна быть больше 0"
         raise HTTPException(
             status_code=Constants.HTTP_400_BAD_REQUEST,
-            detail=str(e),
+            detail=error_detail,
         )
 
 
