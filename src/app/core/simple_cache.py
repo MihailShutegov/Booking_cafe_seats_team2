@@ -1,12 +1,11 @@
 """Простое кеширование для эндпоинтов."""
 
 import inspect
-import logging
 from typing import Any, Callable
 
-from app.core.redis import redis_service
+from loguru import logger
 
-logger = logging.getLogger(__name__)
+from app.core.redis import redis_service
 
 
 async def cache_get_response(

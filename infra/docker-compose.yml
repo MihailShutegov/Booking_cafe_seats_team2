@@ -3,7 +3,7 @@ name: cafe_reservation
 services:
   db:
     image: postgres:17-alpine
-    profiles: ["database"]  # Добавляем профиль для БД
+    profiles: ["database"]
     env_file:
       - ./.env
     environment:
@@ -22,6 +22,20 @@ services:
                -c default_statistics_target=100
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  redis:  # Добавляем Redis сервис
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - "./redis_data:/data"
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 30s
       timeout: 10s
       retries: 5

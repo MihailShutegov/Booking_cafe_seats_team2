@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     redis_db: int = 0
     redis_password: Optional[str] = None
     redis_cache_ttl: int = 1800  # 30 минут в секундах
+    redis_max_connections: int = 10  # Настройка максимальных подключений
 
     @property
     def redis_url(self) -> str:

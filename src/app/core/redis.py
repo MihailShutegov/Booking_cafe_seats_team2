@@ -1,13 +1,11 @@
 import json
-import logging
 from typing import Any, Optional
 from uuid import UUID
 
+from loguru import logger
 from redis.asyncio import ConnectionPool, Redis
 
 from app.core.config import settings
-
-logger = logging.getLogger(__name__)
 
 
 class RedisService:
@@ -25,7 +23,7 @@ class RedisService:
                 settings.redis_url,
                 encoding='utf-8',
                 decode_responses=True,
-                max_connections=10,
+                max_connections=settings.redis_max_connections,
             )
             self.redis = Redis(connection_pool=self.pool)
 
@@ -87,7 +85,10 @@ class RedisService:
             return None
 
     async def set(
-        self, key: str, value: Any, ttl: Optional[int] = None,
+        self,
+        key: str,
+        value: Any,
+        ttl: Optional[int] = None,
     ) -> bool:
         """Установить значение по ключу."""
         if not self.redis:
