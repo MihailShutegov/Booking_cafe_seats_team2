@@ -168,7 +168,6 @@ cython_debug/
 
 
 # Dev files
-commands.txt
 
 # Logs
 logs/
