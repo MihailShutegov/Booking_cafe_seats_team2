@@ -4,12 +4,23 @@
 Используется для обработки задач уведомлений и напоминаний.
 """
 
+import signal
 import subprocess
 import sys
 
-if __name__ == '__main__':
+
+def signal_handler(signum, frame):
+    """Обработчик сигналов для корректного завершения."""
+    print(f"\nПолучен сигнал {signum}, завершаем worker...")
+    sys.exit(0)
+
+
+def main():
+    """Основная функция запуска worker."""
+    # Регистрируем обработчики сигналов
+    signal.signal(signal.SIGINT, signal_handler)
+    signal.signal(signal.SIGTERM, signal_handler)
     # Запускаем Celery worker через стандартную команду
-    # Без костылей с sys.path - используем относительный путь к модулю
     cmd = [
         sys.executable, '-m', 'celery',
         '-A', 'app.core.celery_app',
@@ -20,5 +31,16 @@ if __name__ == '__main__':
         '--hostname=worker@%h'
     ]
 
-    # Запускаем команду в директории src
-    subprocess.run(cmd, cwd='.')
+    try:
+        # Запускаем команду в директории src
+        subprocess.run(cmd, cwd='.')
+    except KeyboardInterrupt:
+        print("\nПолучен KeyboardInterrupt, завершаем worker...")
+        sys.exit(0)
+    except Exception as e:
+        print(f"Ошибка при запуске worker: {e}")
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()

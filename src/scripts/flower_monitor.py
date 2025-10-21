@@ -3,12 +3,23 @@
 Скрипт для запуска Flower - веб-интерфейса для мониторинга Celery.
 """
 
+import signal
 import subprocess
 import sys
 
-if __name__ == '__main__':
+
+def signal_handler(signum, frame):
+    """Обработчик сигналов для корректного завершения."""
+    print(f"\nПолучен сигнал {signum}, завершаем Flower...")
+    sys.exit(0)
+
+
+def main():
+    """Основная функция запуска Flower."""
+    # Регистрируем обработчики сигналов
+    signal.signal(signal.SIGINT, signal_handler)
+    signal.signal(signal.SIGTERM, signal_handler)
     # Запускаем Flower через стандартную команду Celery
-    # Без костылей с sys.path - используем относительный путь к модулю
     cmd = [
         sys.executable, '-m', 'celery',
         '-A', 'app.core.celery_app',
@@ -17,5 +28,16 @@ if __name__ == '__main__':
         '--address=0.0.0.0'
     ]
 
-    # Запускаем команду в директории src
-    subprocess.run(cmd, cwd='.')
+    try:
+        # Запускаем команду в директории src
+        subprocess.run(cmd, cwd='.')
+    except KeyboardInterrupt:
+        print("\nПолучен KeyboardInterrupt, завершаем Flower...")
+        sys.exit(0)
+    except Exception as e:
+        print(f"Ошибка при запуске Flower: {e}")
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()
