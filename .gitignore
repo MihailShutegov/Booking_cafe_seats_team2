@@ -238,4 +238,4 @@ rabbitmq_data/
 *.erlang.cookie
 # Claude AI files
 .claude/
-src/scripts/Dockerfile.flower
+src/Dockerfile.flower
