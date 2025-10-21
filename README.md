@@ -2,7 +2,7 @@
 
 ## Описание проекта
 
-FastAPI приложение для управления бронированием мест в кафе с системой аутентификации пользователей и детальным логированием всех операций.
+FastAPI приложение для управления бронированием мест в кафе с системой аутентификации пользователей, уведомлениями и детальным логированием всех операций.
 
 ### Основная функциональность
 
@@ -14,24 +14,9 @@ FastAPI приложение для управления бронировани�
 - **Медиафайлы** - загрузка и обработка изображений для кафе и блюд
 - **Пользователи и роли** - регистрация, аутентификация, управление правами доступа
 - **Действия и акции** - создание специальных предложений для кафе
+- **Система уведомлений** - автоматические уведомления и напоминания через Celery
+- **Кеширование** - Redis кеширование для повышения производительности
 - **Логирование** - детальное логирование всех операций в системе
-
-## Структура импортов
-
-Все импорты в проекте используют префикс `app.`:
-
-```python
-# Примеры импортов
-from app.core.config import settings
-from app.models.user import User
-from app.schemas.user import UserCreate
-from app.crud.user import user_crud
-from app.logging import get_logger
-```
-
-### Переменные окружения
-
-Файл `.env` находится в папке `infra/.env`. Приложение автоматически находит его при запуске.
 
 ## Технологический стек
 
@@ -39,37 +24,35 @@ from app.logging import get_logger
 - **FastAPI** - веб-фреймворк
 - **SQLAlchemy** - ORM для работы с базой данных
 - **PostgreSQL** - основная база данных
+- **Redis** - кеширование
+- **Celery** - асинхронные задачи и уведомления
+- **RabbitMQ** - брокер сообщений
 - **Alembic** - миграции базы данных
 - **FastAPI Users** - система аутентификации
 - **Loguru** - система логирования
 - **Pydantic** - валидация данных
 - **Ruff** - линтер и форматтер кода
 
-## Установка и настройка
+## Быстрый старт
 
-### 1. Клонирование репозитория
+### 1. Клонирование и настройка
 
 ```bash
+# Клонирование репозитория
 git clone <repository-url>
 cd 53_54_booking_cafe_seats_team2
-```
 
-### 2. Создание виртуального окружения
-
-```bash
+# Создание виртуального окружения
 python -m venv venv
 source venv/bin/activate  # Linux/Mac
 # или
 venv\Scripts\activate  # Windows
-```
 
-### 3. Установка зависимостей
-
-```bash
+# Установка зависимостей
 pip install -r src/requirements.txt
 ```
 
-### 4. Настройка переменных окружения
+### 2. Настройка переменных окружения
 
 Создайте файл `infra/.env` со следующими переменными:
 
@@ -88,9 +71,20 @@ FIRST_SUPERUSER_PASSWORD=admin123
 FIRST_SUPERUSER_USERNAME=admin
 FIRST_SUPERUSER_PHONE=+70000000000
 FIRST_SUPERUSER_TG_ID=1
+
+# Redis settings
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_DB=0
+REDIS_PASSWORD=
+REDIS_CACHE_TTL=1800
+
+# Celery settings
+CELERY_BROKER_URL=amqp://admin:admin123@localhost:5672//
+CELERY_RESULT_BACKEND=redis://localhost:6379/1
 ```
 
-### 5. Настройка базы данных
+### 3. Настройка базы данных
 
 #### Установка PostgreSQL
 
@@ -133,9 +127,6 @@ alembic upgrade head
 
 # Проверка текущего состояния
 alembic current
-
-# Просмотр истории миграций
-alembic history
 ```
 
 **⚠️ ВАЖНО: Создание новых миграций**
@@ -143,28 +134,56 @@ alembic history
 - **Миграции делает только тимлид** - он пушит миграции в develop
 - **НЕ пушите файлы миграций** в репозиторий (они в .gitignore)
 - **При получении новых миграций** от тимлида выполните `alembic upgrade head`
-- **Подробнее см. [MIGRATIONS.md](docs/MIGRATIONS.md)**
 
-### 6. Запуск приложения
+### 4. Запуск приложения
+
+#### Базовый запуск (без Celery):
 
 ```bash
 # Запуск в режиме разработки
-python -m uvicorn src.app.main:app --reload --host 0.0.0.0 --port 8000
-
-# Запуск в продакшене
-python -m uvicorn src.app.main:app --host 0.0.0.0 --port 8000
+cd src
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Приложение будет доступно по адресу: http://localhost:8000
+#### Полный запуск (с системой уведомлений):
 
-## Тестирование API
+**Терминал 1: Запуск инфраструктуры**
+```bash
+cd infra
+docker-compose up -d
+```
 
-### 1. Документация API
+**Терминал 2: Запуск Celery Worker**
+```bash
+cd /Users/alexeyfilichkin/Dev_new/53_54_booking_cafe_seats_team2
+source venv/bin/activate
+cd src
+python scripts/celery_worker.py
+```
 
+**Терминал 3: Запуск FastAPI**
+```bash
+cd /Users/alexeyfilichkin/Dev_new/53_54_booking_cafe_seats_team2/src
+uvicorn app.main:app --reload
+```
+
+### 5. Проверка работоспособности
+
+#### Веб-интерфейсы:
+- **FastAPI**: http://localhost:8000
 - **Swagger UI**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
+- **Flower (мониторинг Celery)**: http://localhost:5555
+- **RabbitMQ Management**: http://localhost:15672 (admin/admin123)
 
-### 2. Основные эндпоинты
+#### Проверка логов Celery Worker:
+В терминале с worker'ом должны быть сообщения:
+```
+[INFO/MainProcess] Connected to amqp://admin:**@127.0.0.1:5672//
+[INFO/MainProcess] celery@worker ready.
+```
+
+## API Endpoints
 
 Приложение предоставляет следующие группы API:
 
@@ -178,7 +197,7 @@ python -m uvicorn src.app.main:app --host 0.0.0.0 --port 8000
 - **`/media`** - загрузка и управление медиафайлами
 - **`/actions`** - управление акциями и действиями
 
-#### Аутентификация
+### Аутентификация
 
 **Новая логика аутентификации:**
 - ✅ **Регистрация**: username + password + (email ИЛИ phone)
@@ -200,113 +219,47 @@ curl -X GET "http://localhost:8000/users/me" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
-#### Управление пользователями
+## Система уведомлений и напоминаний
 
-```bash
-# Получение списка пользователей
-curl -X GET "http://localhost:8000/users" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+### Компоненты системы
 
-# Создание пользователя с email
-curl -X POST "http://localhost:8000/users" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "newuser",
-    "password": "password123",
-    "email": "user@example.com"
-  }'
+1. **Уведомления (notifications)**
+   - Уведомления менеджерам кафе о новых/измененных/отмененных бронированиях
+   - Уведомления администраторам системы
+   - Высокий приоритет (queue: notifications, priority: 9)
 
-# Создание пользователя с номером телефона
-curl -X POST "http://localhost:8000/users" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "phoneuser",
-    "password": "password123",
-    "phone": "+79123456789"
-  }'
+2. **Напоминания (reminders)**
+   - Напоминания пользователям о предстоящих бронированиях
+   - Планирование напоминаний за день, час и 15 минут до бронирования
+   - Отмена напоминаний при отмене бронирования
+   - Средний приоритет (queue: reminders, priority: 5)
 
-# Создание пользователя с email и телефоном
-curl -X POST "http://localhost:8000/users" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "fulluser",
-    "password": "password123",
-    "email": "user@example.com",
-    "phone": "+79123456789",
-    "tg_id": "123456789"
-  }'
+### Мониторинг
 
-# Обновление пользователя
-curl -X PATCH "http://localhost:8000/users/1" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "updated_username"
-  }'
-
-# Деактивация пользователя
-curl -X DELETE "http://localhost:8000/users/1" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
-```
-
-### 3. Тестовые скрипты
-
-Создайте файл `test_api.py` для автоматического тестирования:
-
-```python
-#!/usr/bin/env python3
-import requests
-import json
-
-BASE_URL = "http://localhost:8000"
-
-def test_login():
-    """Тест логина и получения токена"""
-    # Логин по email
-    login_data = {
-        "username": "admin@example.com",
-        "password": "admin123"
-    }
-    
-    # Или логин по номеру телефона
-    # login_data = {
-    #     "username": "+79123456789",
-    #     "password": "admin123"
-    # }
-    
-    response = requests.post(
-        f"{BASE_URL}/auth/login",
-        data=login_data,
-        headers={"Content-Type": "application/x-www-form-urlencoded"}
-    )
-    
-    if response.status_code == 200:
-        token = response.json().get("access_token")
-        print(f"Токен получен: {token[:50]}...")
-        return token
-    else:
-        print(f"Ошибка логина: {response.text}")
-        return None
-
-def test_users_with_token(token):
-    """Тест получения списка пользователей"""
-    headers = {"Authorization": f"Bearer {token}"}
-    response = requests.get(f"{BASE_URL}/users", headers=headers)
-    print(f"Статус: {response.status_code}")
-    print(f"Ответ: {response.json()}")
-
-if __name__ == "__main__":
-    token = test_login()
-    if token:
-        test_users_with_token(token)
-```
+- **Flower**: http://localhost:5555 - мониторинг Celery задач
+- **RabbitMQ Management**: http://localhost:15672 - управление очередями
 
 ## Автоматизированное тестирование
 
 Проект включает комплексный набор автоматизированных тестов с использованием **pytest**.
+
+### Быстрый старт тестирования
+
+```bash
+# Установка зависимостей для тестирования
+pip install pytest-asyncio httpx
+
+# Создание тестовой БД
+psql -U postgres
+CREATE DATABASE cafe_eservation_system_test;
+GRANT ALL PRIVILEGES ON DATABASE cafe_eservation_system_test TO your_user;
+
+# Запуск тестов
+pytest tests/ -v
+
+# Запуск с покрытием кода
+pytest tests/ --cov=src/app --cov-report=html
+```
 
 ### Структура тестов
 
@@ -320,101 +273,26 @@ tests/
 └── test_api_validators.py   # Тесты валидаторов API уровня
 ```
 
-### Быстрый старт
+## Система кеширования
 
-#### 1. Установка зависимостей для тестирования
+### Redis кеширование
 
-```bash
-pip install pytest-asyncio httpx
-```
+Система кеширования реализована с использованием Redis для повышения производительности API:
 
-#### 2. Создание тестовой базы данных
+- **Кеширование GET запросов** - автоматическое кеширование ответов
+- **Инвалидация кеша** - автоматическая очистка при изменениях данных
+- **Изоляция по пользователям** - разные кеши для разных ролей
+- **Настраиваемое TTL** - время жизни кеша
 
-```bash
-# Подключение к PostgreSQL
-psql -U postgres
-
-# Создание тестовой БД (добавляется суффикс _test к основной БД)
-CREATE DATABASE cafe_eservation_system_test;
-GRANT ALL PRIVILEGES ON DATABASE cafe_eservation_system_test TO your_user;
-```
-
-**Важно**: Тесты автоматически добавляют суффикс `_test` к имени БД из `.env`.
-
-#### 3. Запуск тестов
+### Запуск Redis
 
 ```bash
-# Запуск всех тестов
-pytest tests/ -v
+# Через Docker Compose
+cd infra
+docker-compose up -d redis
 
-# Запуск конкретного файла
-pytest tests/test_auth.py -v
-
-# Запуск с покрытием кода
-pytest tests/ --cov=src/app --cov-report=html
-
-# Запуск тестов по маркерам
-pytest tests/ -m unit          # Только unit-тесты
-pytest tests/ -m integration   # Только integration-тесты
-pytest tests/ -m auth          # Только тесты авторизации
-```
-
-### Особенности тестов
-
-- ✅ **134 теста** покрывают все основные функции модуля User
-- ✅ Изолированная тестовая БД (автоматически создается и очищается)
-- ✅ Тестирование валидаторов, CRUD, эндпоинтов, авторизации
-- ✅ Асинхронные тесты с использованием `pytest-asyncio`
-- ✅ Фикстуры для автоматической аутентификации
-- ✅ Маркеры для категоризации тестов
-
-### Настройки pytest
-
-Конфигурация в файле `pytest.ini`:
-
-```ini
-[pytest]
-testpaths = tests
-pythonpath = src
-asyncio_mode = auto
-```
-
-**Важно**: В проекте используется `pythonpath = src`, поэтому импорты в тестах используют вид `from app.*` (без префикса `src.`).
-
-### Подробная документация
-
-Полное руководство по тестированию доступно в **[docs/TESTS_README.md](docs/TESTS_README.md)**
-
-## Система логирования
-
-### Настройка логирования
-
-Логирование настроено с использованием библиотеки `loguru` и включает:
-
-- **Консольный вывод** с цветовой подсветкой
-- **Файловое логирование** в `logs/app.log`
-- **Логирование ошибок** в `logs/errors.log`
-- **Ротация логов** по размеру и времени
-- **Сжатие старых логов**
-
-### Типы логов
-
-1. **HTTP запросы** - все входящие запросы с информацией о пользователе
-2. **Действия пользователей** - создание, обновление, удаление записей
-3. **Операции с БД** - все CRUD операции с деталями
-4. **Ошибки** - полная трассировка ошибок с контекстом
-
-### Просмотр логов
-
-```bash
-# Просмотр всех логов
-tail -f logs/app.log
-
-# Просмотр только ошибок
-tail -f logs/errors.log
-
-# Поиск по логам
-grep "ERROR" logs/app.log
+# Проверка статуса
+docker-compose exec redis redis-cli ping
 ```
 
 ## Процесс разработки
@@ -427,18 +305,13 @@ grep "ERROR" logs/app.log
 
 2. **Ветка main** предназначена для "вылизанного" рабочего кода, который демонстрируется/передается заказчику.
 
-3. **Ветка develop** является основной для работы. Все свои ветки делаем исключительно от ветки develop. Перед созданием новой ветки или перед формированием пулл реквеста обязательно проверяем, что бы в вашей ветке был актуальный код ветки develop (за исключением тех файлов которые вы правили).
+3. **Ветка develop** является основной для работы. Все свои ветки делаем исключительно от ветки develop.
 
 4. **В репозиторий должны пушится только те файлы, которые вы правили.** Другие вспомогательные файлы (БД, картинки, видео и т.п.) в коммиты не включаем.
 
 5. **Именование веток:**
    - `feature/<краткое описание функционала>` - ветка для нового функционала
-   - `fix/<краткое описание исправления>` - ветка для корректировки/правки уже сделанного (принятого) функционала
-   - Рекомендуется в название ветки добавлять номер задачи, над которой работаете
-
-6. **Когда вы сделали пулл реквест, тим-лид команды сделал по нему замечания, вы их исправили и запушили ветку делать новый пулл реквест не требуется. Старый подхватит изменения.**
-
-7. **Перед формированием пулл реквеста на слияние В ОБЯЗАТЕЛЬНОМ порядке проверяем РАБОТОСПОСОБНОСТЬ своего кода.**
+   - `fix/<краткое описание исправления>` - ветка для корректировки/правки уже сделанного функционала
 
 ### Пошаговый процесс разработки
 
@@ -466,7 +339,7 @@ ruff check
 ruff check --fix
 
 # Тестирование
-python -m uvicorn src.app.main:app --reload
+python -m uvicorn app.main:app --reload
 # Выполнение тестовых запросов
 
 # Коммит изменений
@@ -474,23 +347,7 @@ git add .
 git commit -m "feat: add user authentication system"
 ```
 
-#### 3. Синхронизация с develop
-
-```bash
-# Переключение на develop и обновление
-git checkout develop
-git pull origin develop
-
-# Возврат на свою ветку
-git checkout feature/user-authentication
-
-# Слияние изменений из develop
-git merge develop
-# или
-git rebase develop
-```
-
-#### 4. Создание пулл-реквеста
+#### 3. Создание пулл-реквеста
 
 ```bash
 # Пуш ветки в удаленный репозиторий
@@ -503,21 +360,34 @@ git push origin feature/user-authentication
 - **Title**: Краткое описание изменений
 - **Description**: Детальное описание того, что было сделано
 
-#### 5. Процесс ревью
+## Типичные проблемы и решения
 
-1. Тимлид проверяет код
-2. При необходимости оставляет комментарии
-3. Разработчик исправляет замечания
-4. Повторный пуш в ту же ветку автоматически обновляет пулл-реквест
-5. После одобрения пулл-реквест мержится в develop
-
-#### 6. Завершение
-
+### **Ошибка: "No module named celery"**
 ```bash
-# Удаление локальной ветки после мержа
-git checkout develop
-git pull origin develop
-git branch -d feature/user-authentication
+# Решение: активировать виртуальное окружение
+source venv/bin/activate
+```
+
+### **Ошибка: "Cannot connect to Docker daemon"**
+```bash
+# Решение: запустить Docker Desktop
+open -a Docker
+```
+
+### **Ошибка: "ModuleNotFoundError: No module named 'app'"**
+```bash
+# Решение: запускать uvicorn из папки src
+cd src
+uvicorn app.main:app --reload
+```
+
+### **Задачи не обрабатываются**
+```bash
+# Проверить статус RabbitMQ
+docker exec -it cafe_reservation-rabbitmq-1 rabbitmqctl list_queues
+
+# Проверить статус worker'а
+ps aux | grep celery
 ```
 
 ## Стилистика кода
@@ -543,19 +413,6 @@ pre-commit install
 
 # Ручной запуск проверок
 pre-commit run --all-files
-```
-
-## Документация
-
-### Генерация документации
-
-```bash
-# Swagger UI
-npx redoc-cli serve docs/openapi.yml
-# Открыть в браузере: http://localhost:8080
-
-# Swagger Editor
-# Перетащи docs/openapi.yml в окно редактора: https://editor.swagger.io
 ```
 
 ## Структура проекта
@@ -584,6 +441,9 @@ npx redoc-cli serve docs/openapi.yml
 │   │   │   ├── config.py         # Конфигурация
 │   │   │   ├── constants.py      # Константы
 │   │   │   ├── db.py             # Настройки БД
+│   │   │   ├── redis.py          # Redis кеширование
+│   │   │   ├── simple_cache.py   # Простое кеширование
+│   │   │   ├── celery_app.py     # Конфигурация Celery
 │   │   │   ├── image_processor.py # Обработка изображений
 │   │   │   ├── init_db.py        # Инициализация БД
 │   │   │   ├── user.py           # Настройки пользователей
@@ -629,6 +489,17 @@ npx redoc-cli serve docs/openapi.yml
 │   │   │   ├── user.py           # Схемы пользователя
 │   │   │   ├── validators.py     # Валидаторы
 │   │   │   └── __init__.py
+│   │   ├── services/             # Бизнес-логика
+│   │   │   ├── notification_service.py # Сервис уведомлений
+│   │   │   └── __init__.py
+│   │   ├── tasks/                # Celery задачи
+│   │   │   ├── notifications.py # Задачи уведомлений
+│   │   │   ├── reminders.py     # Задачи напоминаний
+│   │   │   └── __init__.py
+│   │   ├── scripts/              # Утилиты и скрипты
+│   │   │   ├── celery_worker.py  # Запуск Celery worker
+│   │   │   ├── flower_monitor.py # Запуск Flower мониторинга
+│   │   │   └── test_celery_tasks.py # Тестирование задач
 │   │   ├── main.py               # Точка входа
 │   │   └── __init__.py
 │   ├── alembic/                  # Миграции БД
@@ -648,21 +519,34 @@ npx redoc-cli serve docs/openapi.yml
 │   ├── test_user_endpoints.py    # Тесты эндпоинтов
 │   └── test_api_validators.py    # Тесты API валидаторов
 ├── docs/                         # Документация
-│   ├── commands.txt              # Полезные команды
-│   ├── DEVELOPER_CHECKLIST.md    # Чек-лист для разработчиков
+│   ├── DEVELOPER_CHECKLIST.md   # Чек-лист для разработчиков
 │   ├── ENV_SETUP.md              # Настройка переменных окружения
 │   ├── GIT_WORKFLOW.md           # Процесс разработки с Git
-│   ├── MIGRATION_RULES.md        # Правила миграций
 │   ├── MIGRATIONS.md             # Руководство по миграциям
 │   ├── TESTS_README.md           # Руководство по тестам
+│   ├── CELERY_SETUP.md           # Настройка Celery
+│   ├── CELERY_IMPLEMENTATION_SUMMARY.md # Обзор реализации Celery
+│   ├── DOCKER_COMPOSE_USAGE.md   # Использование Docker Compose
+│   ├── REDIS_CACHE_SETUP.md      # Настройка Redis кеширования
 │   ├── openapi.json              # OpenAPI спецификация (JSON)
-│   └── openapi.yml               # OpenAPI спецификация (YAML)
+│   ├── openapi.yml               # OpenAPI спецификация (YAML)
+│   ├── PRESENTATION.md           # Презентация проекта
+│   ├── presentation.html         # HTML презентация
+│   └── review/                   # Ревью эндпоинтов
+│       ├── actions.md            # Ревью эндпоинтов действий
+│       ├── booking.md            # Ревью эндпоинтов бронирования
+│       ├── cafes.md              # Ревью эндпоинтов кафе
+│       ├── dish.md               # Ревью эндпоинтов блюд
+│       ├── media.md              # Ревью эндпоинтов медиа
+│       ├── table.md              # Ревью эндпоинтов столов
+│       ├── timeslot.md           # Ревью эндпоинтов временных слотов
+│       └── user.md               # Ревью эндпоинтов пользователей
 ├── infra/                        # Инфраструктурные файлы
 │   ├── .env                      # Переменные окружения
 │   └── docker-compose.yml        # Docker конфигурация
 ├── logs/                         # Логи приложения
 ├── media/                        # Медиафайлы (корневая папка)
-├── pytest.ini                    # Конфигурация pytest
+├── pytest.ini                   # Конфигурация pytest
 ├── requirements_style.txt        # Зависимости для стилистики
 ├── ruff.toml                     # Конфигурация Ruff
 └── README.md                     # Документация
@@ -675,14 +559,21 @@ npx redoc-cli serve docs/openapi.yml
 - **[Автоматизированные тесты (Pytest)](docs/TESTS_README.md)** - полное руководство по pytest тестам
 - **[Процесс разработки с Git](docs/GIT_WORKFLOW.md)** - правила работы с ветками и пулл-реквестами
 - **[Работа с миграциями](docs/MIGRATIONS.md)** - полное руководство по миграциям базы данных
-- **[Правила миграций - Краткая памятка](docs/MIGRATION_RULES.md)** - быстрая справка по работе с миграциями
-- **[Полезные команды](docs/commands.txt)** - список часто используемых команд
+- **[Настройка Celery](docs/CELERY_SETUP.md)** - настройка системы уведомлений
+- **[Использование Docker Compose](docs/DOCKER_COMPOSE_USAGE.md)** - работа с Docker
+- **[Настройка Redis кеширования](docs/REDIS_CACHE_SETUP.md)** - настройка кеширования
+- **[Презентация проекта](docs/PRESENTATION.md)** - обзор проекта и архитектуры
 
 ## Поддержка
 
 При возникновении проблем:
 
-1. Проверьте логи в папке `logs/`
-2. Убедитесь, что все переменные окружения настроены
-3. Проверьте подключение к базе данных
-4. Обратитесь к тимлиду команды
+1. **Проверьте логи**: `tail -f logs/app.log`
+2. **Проверьте подключение к БД**: `alembic current`
+3. **Проверьте переменные окружения**: `.env` файл
+4. **Проверьте статус сервисов**: Docker, Redis, RabbitMQ
+5. **Обратитесь к тимлиду команды**
+
+## Лицензия
+
+Проект разработан в рамках учебного курса по FastAPI и современным веб-технологиям.
