@@ -9,11 +9,14 @@ from app.api.validators import (
 )
 from app.core.constants import Descriptions, Messages
 from app.core.db import get_async_session
+
+# Импорты кеширования
+from app.core.simple_cache import cache_get_response, invalidate_tables_cache
 from app.core.user import current_user
 from app.crud.table import table_crud
+from app.models.table import Table
 from app.models.user import User, UserRole
 from app.schemas.table import TableCreate, TableInfo, TableUpdate
-
 
 router = APIRouter()
 
@@ -45,16 +48,22 @@ async def list_cafe_tables(
     user: User = Depends(current_user),
 ) -> List[TableInfo]:
     """Получить список столов кафе."""
-    await get_and_validate_cafe(cafe_id, session, user)
 
-    active_only = True
-    if show_all and user.role in [UserRole.ADMIN, UserRole.MANAGER]:
-        active_only = False
+    async def fetch_tables() -> List[Table]:
+        await get_and_validate_cafe(cafe_id, session, user)
 
-    # Используем CRUD для получения столов
-    return await table_crud.get_tables_by_cafe_id(
-        session, cafe_id, active_only=active_only,
-    )
+        active_only = True
+        if show_all and user.role in [UserRole.ADMIN, UserRole.MANAGER]:
+            active_only = False
+
+        # Используем CRUD для получения столов
+        return await table_crud.get_tables_by_cafe_id(
+            session, cafe_id, active_only=active_only,
+        )
+
+    # Кеширование
+    cache_key = f'tables:cafe_{cafe_id}:user_{user.id}:show_all_{show_all}'
+    return await cache_get_response(cache_key, fetch_tables)
 
 
 @router.post(
@@ -96,7 +105,12 @@ async def create_cafe_table(
     """
     # Используем CRUD для создания стола
     table_data = table_create.model_dump()
-    return await table_crud.create_in_cafe(session, cafe_id, table_data)
+    result = await table_crud.create_in_cafe(session, cafe_id, table_data)
+
+    # Инвалидация кеша
+    await invalidate_tables_cache()
+
+    return result
 
 
 @router.get(
@@ -129,24 +143,30 @@ async def get_cafe_table(
     user: User = Depends(current_user),
 ) -> TableInfo:
     """Получить информацию о столе кафе."""
-    await get_and_validate_cafe(cafe_id, session, user)
 
-    # Используем CRUD для получения стола
-    db_obj = await table_crud.get_in_cafe(session, cafe_id, table_id)
+    async def fetch_table() -> Table:
+        await get_and_validate_cafe(cafe_id, session, user)
 
-    if db_obj is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=Messages.TABLE_NOT_FOUND_MSG,
-        )
+        # Используем CRUD для получения стола
+        db_obj = await table_crud.get_in_cafe(session, cafe_id, table_id)
 
-    if user.role == UserRole.USER and not db_obj.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=Messages.TABLE_NOT_FOUND_MSG,
-        )
+        if db_obj is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=Messages.TABLE_NOT_FOUND_MSG,
+            )
 
-    return db_obj
+        if user.role == UserRole.USER and not db_obj.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=Messages.TABLE_NOT_FOUND_MSG,
+            )
+
+        return db_obj
+
+    # Кеширование
+    cache_key = f'table:{table_id}:cafe_{cafe_id}:user_{user.id}'
+    return await cache_get_response(cache_key, fetch_table)
 
 
 @router.patch(
@@ -196,7 +216,12 @@ async def update_cafe_table(
         )
 
     # Используем базовый CRUD для обновления
-    return await table_crud.update(db_obj, table_update, session)
+    result = await table_crud.update(db_obj, table_update, session)
+
+    # Инвалидация кеша
+    await invalidate_tables_cache()
+
+    return result
 
 
 @router.delete(
@@ -243,6 +268,11 @@ async def delete_cafe_table(
 
     # Используем базовый CRUD для деактивации
     from app.schemas.table import TableUpdate
-    return await table_crud.update(
+    result = await table_crud.update(
         db_obj, TableUpdate(is_active=False), session,
     )
+
+    # Инвалидация кеша
+    await invalidate_tables_cache()
+
+    return result

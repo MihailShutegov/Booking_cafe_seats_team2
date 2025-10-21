@@ -10,6 +10,9 @@ from app.api.validators import (
 )
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
+
+# Импорты кеширования
+from app.core.simple_cache import cache_get_response, invalidate_cafes_cache
 from app.core.user import admin_or_manager, current_administrator, current_user
 from app.crud.cafes import cafes_crud
 from app.crud.media import media_crud
@@ -48,17 +51,22 @@ async def get_cafes(
     user: User = Depends(current_user),
 ) -> List[Cafe] | Cafe:
     """Получить список кафе. Только для авторизованных пользователей."""
-    try:
-        if user.role in [UserRole.ADMIN, UserRole.MANAGER]:
-            return await cafes_crud.get_all_cafes(show_all, session)
-        return await cafes_crud.get_active_cafes(show_all, session)
 
-    except Exception as e:
-        logger.error(f'Unexpected error reaching cafes: {e}')
-        raise HTTPException(
-            status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=Messages.VALIDATION_ERROR_MSG,
-        )
+    async def fetch_cafes() -> List[Cafe]:
+        try:
+            if user.role in [UserRole.ADMIN, UserRole.MANAGER]:
+                return await cafes_crud.get_all_cafes(show_all, session)
+            return await cafes_crud.get_active_cafes(show_all, session)
+        except Exception as e:
+            logger.error(f'Unexpected error reaching cafes: {e}')
+            raise HTTPException(
+                status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=Messages.VALIDATION_ERROR_MSG,
+            )
+
+    # Кеширование
+    cache_key = f"cafes:user_{user.id}:show_all_{show_all}"
+    return await cache_get_response(cache_key, fetch_cafes)
 
 
 @router.get(
@@ -87,18 +95,27 @@ async def get_cafe_by_id(
     user: User = Depends(current_user),
 ) -> CafeBase:
     """Получить кафе по ID. Только для авторизованных пользователей."""
-    cafe = await cafes_crud.get(cafe_id, session)
-    if not cafe:
-        raise HTTPException(
-            status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Descriptions.CAFE_NOT_FOUND_MSG,
-        )
-    if user.role == UserRole.USER and not cafe.is_active:
-        raise HTTPException(
-            status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Messages.ACCESS_DENIED_MSG,
-        )
-    return cafe
+
+    async def fetch_cafe() -> Cafe:
+        cafe = await cafes_crud.get(cafe_id, session)
+
+        if not cafe:
+            raise HTTPException(
+                status_code=Constants.HTTP_404_NOT_FOUND,
+                detail=Descriptions.CAFE_NOT_FOUND_MSG,
+            )
+
+        if user.role == UserRole.USER and not cafe.is_active:
+            raise HTTPException(
+                status_code=Constants.HTTP_404_NOT_FOUND,
+                detail=Descriptions.CAFE_NOT_FOUND_MSG,
+            )
+
+        return cafe
+
+    # Кеширование
+    cache_key = f"cafe:{cafe_id}:user_{user.id}"
+    return await cache_get_response(cache_key, fetch_cafe)
 
 
 @router.post(
@@ -138,14 +155,19 @@ async def create_cafe(
         )
     try:
         cafe = await cafes_crud.create(new_cafe, session)
+
+        # Инвалидация кеша
+        await invalidate_cafes_cache()
+
+        logger.info(f'User {user.id} created cafe: {cafe.id}')
+        return cafe
+
     except Exception as e:
         logger.error(f'Unexpected error creating cafe: {e}')
         raise HTTPException(
             status_code=Constants.HTTP_400_BAD_REQUEST,
             detail='Ошибка создания кафе: проверьте запрос',
         )
-    logger.info(f'User {user.id} created cafe: {cafe.id}')
-    return cafe
 
 
 @router.patch(
@@ -191,11 +213,16 @@ async def update_cafe(
             )
     logger.info(f'User {user.id} updated cafe: {cafe.id}')
     try:
-        return await cafes_crud.update(
+        result = await cafes_crud.update(
             cafe,
             cafe_update,
             session,
         )
+
+        # Инвалидация кеша
+        await invalidate_cafes_cache()
+
+        return result
     except Exception as e:
         logger.error(f'Unexpected error updating cafe: {e}')
         raise HTTPException(
@@ -232,6 +259,10 @@ async def delete_cafe(
     logger.info(f'User {user.id} deleted cafe: {cafe.id}')
     try:
         await cafes_crud.remove(cafe, session)
+
+        # Инвалидация кеша
+        await invalidate_cafes_cache()
+
         return {'message': Descriptions.CAFE_DELETED_MSG}
 
     except Exception as e:

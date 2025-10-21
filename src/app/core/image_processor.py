@@ -1,4 +1,5 @@
 import io
+from pathlib import Path
 
 from PIL import Image
 from fastapi import HTTPException
@@ -7,20 +8,19 @@ from app.core.constants import Constants, Messages
 
 
 class ImageProcessor:
-    """Класс для обработки и валидации изображений.
-
-    Предоставляет статические методы для конвертации изображений в JPG формат,
-    проверки размера файла и валидации MIME-типов.
-    """
+    """Класс для обработки и валидации изображений."""
 
     @staticmethod
     async def convert_to_jpg(
         file_content: bytes,
         original_filename: str,
     ) -> bytes:
-        """Конвертирует изображение в JPG формат."""
+        """Конвертирует изображение в JPG формат с удалением EXIF данных."""
         try:
             image = Image.open(io.BytesIO(file_content))
+
+            # Удаляем EXIF данные
+            image = ImageProcessor._remove_exif_data(image)
 
             if image.mode in ('RGBA', 'LA', 'P'):
                 background = Image.new('RGB', image.size, (255, 255, 255))
@@ -45,6 +45,19 @@ class ImageProcessor:
             )
 
     @staticmethod
+    def _remove_exif_data(image: Image.Image) -> Image.Image:
+        """Удаляет EXIF данные из изображения."""
+        try:
+            # Создаем новое изображение без EXIF данных
+            data = list(image.getdata())
+            clean_image = Image.new(image.mode, image.size)
+            clean_image.putdata(data)
+            return clean_image
+        except Exception:
+            # Если не удалось удалить EXIF, возвращаем оригинальное изображение
+            return image
+
+    @staticmethod
     def validate_image_size(
         file_size: int,
         max_size: int = Constants.MAX_FILE_SIZE,
@@ -56,3 +69,9 @@ class ImageProcessor:
     def validate_content_type(content_type: str) -> bool:
         """Проверяет допустимый тип файла."""
         return content_type in Constants.ALLOWED_CONTENT_TYPES
+
+    @staticmethod
+    def validate_extension(filename: str) -> bool:
+        """Проверяет допустимое расширение файла."""
+        file_extension = Path(filename).suffix.lower()
+        return file_extension in Constants.ALLOWED_EXTENSIONS

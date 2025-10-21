@@ -6,8 +6,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.validators import validate_action_photo_uniqueness
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
+
+# Импорты кеширования
+from app.core.simple_cache import cache_get_response, invalidate_actions_cache
 from app.core.user import admin_or_manager, current_user
 from app.crud.action import action_crud
+from app.models.action import Action
 from app.models.user import User, UserRole
 from app.schemas.action import ActionCreate, ActionRead, ActionUpdate
 
@@ -42,16 +46,21 @@ async def get_actions(
     user: User = Depends(current_user),
 ) -> List[ActionRead]:
     """Получить список акций. Только для авторизованных пользователей."""
-    try:
-        if user.role in [UserRole.ADMIN, UserRole.MANAGER] and show_all:
-            return await action_crud.get_all_actions(session, cafe_id)
-        return await action_crud.get_active_actions(session, cafe_id)
 
-    except Exception:
-        raise HTTPException(
-            status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=Messages.VALIDATION_ERROR_MSG,
-        )
+    async def fetch_actions() -> List[Action]:
+        try:
+            if user.role in [UserRole.ADMIN, UserRole.MANAGER] and show_all:
+                return await action_crud.get_all_actions(session, cafe_id)
+            return await action_crud.get_active_actions(session, cafe_id)
+        except Exception:
+            raise HTTPException(
+                status_code=Constants.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=Messages.VALIDATION_ERROR_MSG,
+            )
+
+    # Кеширование
+    cache_key = f'actions:user_{user.id}:show_all_{show_all}:cafe_{cafe_id}'
+    return await cache_get_response(cache_key, fetch_actions)
 
 
 @router.post(
@@ -87,7 +96,12 @@ async def create_action(
             session,
         )
 
-        return await action_crud.create(action_create, session)
+        action = await action_crud.create(action_create, session)
+
+        # Инвалидация кеша
+        await invalidate_actions_cache()
+
+        return action
 
     except HTTPException:
         raise
@@ -124,21 +138,27 @@ async def get_action_by_id(
     user: User = Depends(current_user),
 ) -> ActionRead:
     """Получить акцию по ID. Только для авторизованных пользователей."""
-    action = await action_crud.get(action_id, session)
 
-    if not action:
-        raise HTTPException(
-            status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Messages.ACTION_NOT_FOUND_MSG,
-        )
+    async def fetch_action() -> Action:
+        action = await action_crud.get(action_id, session)
 
-    if user.role == UserRole.USER and not action.is_active:
-        raise HTTPException(
-            status_code=Constants.HTTP_404_NOT_FOUND,
-            detail=Messages.ACTION_NOT_FOUND_MSG,
-        )
+        if not action:
+            raise HTTPException(
+                status_code=Constants.HTTP_404_NOT_FOUND,
+                detail=Messages.ACTION_NOT_FOUND_MSG,
+            )
 
-    return action
+        if user.role == UserRole.USER and not action.is_active:
+            raise HTTPException(
+                status_code=Constants.HTTP_404_NOT_FOUND,
+                detail=Messages.ACTION_NOT_FOUND_MSG,
+            )
+
+        return action
+
+    # Кеширование
+    cache_key = f'action:{action_id}:user_{user.id}'
+    return await cache_get_response(cache_key, fetch_action)
 
 
 @router.patch(
@@ -184,11 +204,16 @@ async def update_action(
             exclude_action_id=action_id,
         )
 
-        return await action_crud.update(
+        result = await action_crud.update(
             action,
             action_update,
             session,
         )
+
+        # Инвалидация кеша
+        await invalidate_actions_cache()
+
+        return result
 
     except HTTPException:
         raise
@@ -232,6 +257,10 @@ async def delete_action(
 
     try:
         await action_crud.remove(action, session)
+
+        # Инвалидация кеша
+        await invalidate_actions_cache()
+
         return {'message': Messages.ACTION_DELETED_MSG}
 
     except Exception as e:

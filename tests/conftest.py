@@ -4,9 +4,11 @@ import asyncio
 import os
 
 # Загружаем переменные окружения из infra/.env если есть
+from contextlib import asynccontextmanager
 from datetime import time
 from pathlib import Path
-from typing import Any, AsyncGenerator, Generator
+from typing import Any, AsyncGenerator, Generator, Optional
+from unittest.mock import patch
 
 import pytest
 import pytest_asyncio
@@ -28,14 +30,23 @@ os.environ.setdefault('POSTGRES_PASSWORD', 'postgres')
 os.environ.setdefault('POSTGRES_DB', 'booking_cafe_test')
 os.environ.setdefault('SECRET', 'test_secret_key')
 
+# Redis тестовые настройки
+os.environ.setdefault('REDIS_HOST', 'localhost')
+os.environ.setdefault('REDIS_PORT', '6379')
+os.environ.setdefault('REDIS_DB', '1')
+os.environ.setdefault('REDIS_PASSWORD', '')
+
 # Импорты из app должны быть после установки переменных окружения
 from app.core.config import settings  # noqa: E402
 from app.core.db import Base, get_async_session  # noqa: E402
+from app.core.simple_cache import clear_all_cache  # noqa: E402
 from app.core.user import get_user_manager  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.action import Action  # noqa: E402
 from app.models.cafe import Cafe  # noqa: E402
+from app.models.dish import Dish  # noqa: E402
 from app.models.media import Media  # noqa: E402
+from app.models.table import Table  # noqa: E402
 from app.models.time_slot import TimeSlot  # noqa: E402
 from app.models.user import User, UserRole  # noqa: E402
 from app.schemas.user import UserCreateByAdmin  # noqa: E402
@@ -67,6 +78,80 @@ TestingSessionLocal = sessionmaker(
 )
 
 
+class MockRedis:
+    """Mock Redis для тестов."""
+
+    def __init__(self) -> None:
+        """Инициализировать mock Redis."""
+        self._storage: dict[str, Any] = {}
+
+    async def get(self, key: str) -> Optional[str]:
+        """Получить значение по ключу."""
+        return self._storage.get(key)
+
+    async def set(
+        self, key: str, value: str, ex: Optional[int] = None,
+    ) -> bool:
+        """Установить значение по ключу."""
+        self._storage[key] = value
+        return True
+
+    async def delete(self, key: str) -> int:
+        """Удалить значение по ключу."""
+        if key in self._storage:
+            del self._storage[key]
+            return 1
+        return 0
+
+    async def delete_pattern(self, pattern: str) -> int:
+        """Удалить все ключи по шаблону."""
+        # Удаляем все ключи, начинающиеся с префикса (до :)
+        prefix = pattern.replace('*', '')
+        keys_to_delete = [
+            k for k in self._storage.keys() if k.startswith(prefix)
+        ]
+        for key in keys_to_delete:
+            del self._storage[key]
+        return len(keys_to_delete)
+
+    async def exists(self, key: str) -> int:
+        """Проверить существование ключа."""
+        return 1 if key in self._storage else 0
+
+    async def ping(self) -> bool:
+        """Проверить подключение."""
+        return True
+
+    async def close(self) -> None:
+        """Закрыть подключение."""
+        self._storage.clear()
+
+    async def connection_pool_disconnect(self) -> None:
+        """Отключить пул подключений."""
+
+
+async def _check_redis_available() -> bool:
+    """Проверить доступность Redis."""
+    try:
+        from app.core.redis import redis_service
+
+        if redis_service.redis:
+            await redis_service.redis.ping()
+            return True
+        return False
+    except Exception:
+        return False
+
+
+@asynccontextmanager
+async def _mock_redis_context() -> AsyncGenerator[None, None]:
+    """Контекстный менеджер для мока Redis."""
+    mock_redis = MockRedis()
+    with patch('app.core.redis.redis_service.redis', mock_redis):
+        with patch('app.core.simple_cache.redis_service.redis', mock_redis):
+            yield
+
+
 @pytest.fixture(scope='session')
 def event_loop() -> Generator:
     """Создает event loop для сессии тестов."""
@@ -87,6 +172,25 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
         await session.rollback()
 
 
+# Фикстура для автоматического мока Redis если он недоступен + очистка
+@pytest_asyncio.fixture(scope='function', autouse=True)
+async def auto_mock_and_clean_redis() -> AsyncGenerator[None, None]:
+    """Автоматически мокаем Redis если он недоступен и очищаем кеш."""
+    if await _check_redis_available():
+        # Redis доступен, очищаем и используем реальный Redis
+        from app.core.redis import redis_service
+
+        await redis_service.init_redis()
+        await clear_all_cache()
+        yield
+        await clear_all_cache()
+        await redis_service.close_redis()
+    else:
+        # Redis недоступен, используем мок
+        async with _mock_redis_context():
+            yield
+
+
 @pytest_asyncio.fixture(scope='function')
 async def client(
     db_session: AsyncSession,
@@ -94,7 +198,8 @@ async def client(
     """Создает тестовый HTTP клиент."""
 
     async def override_get_async_session() -> AsyncGenerator[
-        AsyncSession, None,
+        AsyncSession,
+        None,
     ]:
         yield db_session
 
@@ -343,7 +448,8 @@ async def test_cafe(db_session: AsyncSession, test_media: Media) -> Cafe:
 
 @pytest_asyncio.fixture
 async def multiple_test_cafes(
-    db_session: AsyncSession, test_media: Media,
+    db_session: AsyncSession,
+    test_media: Media,
 ) -> list[Cafe]:
     """Создает несколько тестовых кафе."""
     cafes = [
@@ -380,14 +486,14 @@ async def multiple_test_cafes(
 @pytest_asyncio.fixture
 async def test_timeslot(
     db_session: AsyncSession,
-    test_cafe: Cafe
+    test_cafe: Cafe,
 ) -> TimeSlot:
-    """Создаёт тестовый временной слот"""
+    """Создаёт тестовый временной слот."""
     timeslot = TimeSlot(
         start_time=time(12, 0),
         end_time=time(13, 0),
         description='test timeslot description',
-        cafe_id=test_cafe.id
+        cafe_id=test_cafe.id,
     )
     db_session.add(timeslot)
     await db_session.commit()
@@ -398,16 +504,57 @@ async def test_timeslot(
 @pytest_asyncio.fixture
 async def test_timeslot_for_overloop_check(
     db_session: AsyncSession,
-    test_cafe: Cafe
+    test_cafe: Cafe,
 ) -> TimeSlot:
-    """Создаёт тестовый временной слот для проверки пересечений"""
+    """Создаёт тестовый временной слот для проверки пересечений."""
     timeslot = TimeSlot(
         start_time=time(14, 0),
         end_time=time(15, 0),
         description='timeslot for overloop update check',
-        cafe_id=test_cafe.id
+        cafe_id=test_cafe.id,
     )
     db_session.add(timeslot)
     await db_session.commit()
     await db_session.refresh(timeslot)
     return timeslot
+
+
+# Фикстуры для тестовых данных столов, блюд
+@pytest_asyncio.fixture
+async def test_table(
+    db_session: AsyncSession,
+    test_cafe: Cafe,
+) -> Table:
+    """Создает тестовый стол."""
+    table = Table(
+        number=1,
+        seats=4,
+        description='Тестовый стол',
+        cafe_id=test_cafe.id,
+        is_active=True,
+    )
+
+    db_session.add(table)
+    await db_session.commit()
+    await db_session.refresh(table)
+    return table
+
+
+@pytest_asyncio.fixture
+async def test_dish(
+    db_session: AsyncSession,
+    test_media: Media,
+) -> Dish:
+    """Создает тестовое блюдо."""
+    dish = Dish(
+        name='Тестовое блюдо',
+        description='Тестовое описание блюда',
+        price=100.0,
+        photo_id=test_media.id,
+        is_active=True,
+    )
+
+    db_session.add(dish)
+    await db_session.commit()
+    await db_session.refresh(dish)
+    return dish
