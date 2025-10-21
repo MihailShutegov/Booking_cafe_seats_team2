@@ -5,12 +5,12 @@
 ### 🚀 **Для работы с локальной БД (рекомендуется для разработки)**
 
 ```bash
-# Запуск только RabbitMQ и Flower (БЕЗ БД)
+# Запуск RabbitMQ, Flower и Redis (БЕЗ БД)
 cd infra
 docker-compose up -d
 
 # Или явно указать сервисы
-docker-compose up -d rabbitmq flower
+docker-compose up -d rabbitmq flower redis
 ```
 
 **Что запустится:**
