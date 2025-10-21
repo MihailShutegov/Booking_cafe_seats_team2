@@ -231,7 +231,8 @@ ehthumbs.db
 Thumbs.db
 # Claude
 
-/.claudeinfra/rabbitmq_data/
+/.claude
+infra/rabbitmq_data/
 
 # RabbitMQ runtime data
 rabbitmq_data/
