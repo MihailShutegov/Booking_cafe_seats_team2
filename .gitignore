@@ -236,3 +236,6 @@ Thumbs.db
 # RabbitMQ runtime data
 rabbitmq_data/
 *.erlang.cookie
+# Claude AI files
+.claude/
+src/scripts/Dockerfile.flower
