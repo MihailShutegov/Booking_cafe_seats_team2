@@ -18,16 +18,25 @@ async def cache_get_response(
     Использование:
     data = await cache_get_response('cafes_list', lambda: get_cafes_from_db())
     """
+    logger.debug(f'🔍 ПОИСК В КЕШЕ: ищем данные для ключа: {cache_key}')
     # Пытаемся получить из кеша
     cached_data = await redis_service.get(cache_key)
     if cached_data is not None:
-        logger.debug(f'Кеш попадание для ключа: {cache_key}')
+        logger.info(
+            f'⚡ КЕШ HIT: данные загружены из кеша для ключа: {cache_key}'
+        )
         return cached_data
 
-    logger.debug(f'Кеш промах для ключа: {cache_key}')
+    logger.info(
+        f'💾 КЕШ MISS: данные не найдены в кеше, '
+        f'загружаем из БД для ключа: {cache_key}'
+    )
 
     # Получаем данные из функции
     try:
+        logger.debug(
+            f'🔄 ЗАГРУЗКА ИЗ БД: выполняется функция для ключа: {cache_key}'
+        )
         if inspect.iscoroutinefunction(data_func):
             # Если это асинхронная функция
             data = await data_func()
@@ -37,13 +46,23 @@ async def cache_get_response(
         else:
             # Если это обычная функция
             data = data_func()
+        logger.debug(
+            f'✅ БД ЗАГРУЗКА: данные успешно загружены '
+            f'из БД для ключа: {cache_key}'
+        )
     except Exception as e:
-        logger.error(f'Ошибка при выполнении data_func: {e}')
+        logger.error(
+            f'❌ ОШИБКА БД: ошибка при загрузке данных '
+            f'из БД для ключа {cache_key}: {e}'
+        )
         raise
 
     # Сохраняем в кеш
+    logger.debug(
+        f'💾 СОХРАНЕНИЕ В КЕШ: сохраняем данные в кеш для ключа: '
+        f'{cache_key} (TTL: {ttl}s)'
+    )
     await redis_service.set(cache_key, data, ttl=ttl)
-    logger.debug(f'Данные закешированы для ключа: {cache_key}')
 
     return data
 
@@ -55,12 +74,18 @@ async def invalidate_cache(prefix: str) -> None:
     await invalidate_cache('cafes')
     """
     pattern = f'{prefix}:*'
+    logger.info(
+        f'🗑️ ИНВАЛИДАЦИЯ КЕША: начинаем очистку кеша по паттерну: {pattern}'
+    )
     success = await redis_service.delete_pattern(pattern)
     if success:
-        logger.debug(f'Кеш инвалидирован для паттерна: {pattern}')
+        logger.info(
+            f'✅ КЕШ ИНВАЛИДИРОВАН: кеш успешно очищен для паттерна: {pattern}'
+        )
     else:
         logger.warning(
-            f'Не удалось инвалидировать кеш для паттерна: {pattern}',
+            f'⚠️ ОШИБКА ИНВАЛИДАЦИИ: '
+            f'не удалось инвалидировать кеш для паттерна: {pattern}',
         )
 
 
@@ -70,8 +95,16 @@ async def invalidate_multiple_cache(*prefixes: str) -> None:
     Использование:
     await invalidate_multiple_cache('cafes', 'cafe')
     """
+    logger.info(
+        f'🗑️ МАССОВАЯ ИНВАЛИДАЦИЯ: '
+        f'начинаем очистку кеша для префиксов: {prefixes}'
+    )
     for prefix in prefixes:
         await invalidate_cache(prefix)
+    logger.info(
+        f'✅ МАССОВАЯ ИНВАЛИДАЦИЯ ЗАВЕРШЕНА: '
+        f'очистка кеша для префиксов {prefixes} завершена'
+    )
 
 
 # Готовые функции для разных сущностей
@@ -102,5 +135,6 @@ async def invalidate_timeslots_cache() -> None:
 
 async def clear_all_cache() -> None:
     """Очистить весь кеш (для тестов)."""
+    logger.warning('🧹 ПОЛНАЯ ОЧИСТКА КЕША: начинаем очистку всего кеша')
     await redis_service.delete_pattern('*')
-    logger.info('Весь кеш очищен')
+    logger.warning('✅ ПОЛНАЯ ОЧИСТКА ЗАВЕРШЕНА: весь кеш очищен')
