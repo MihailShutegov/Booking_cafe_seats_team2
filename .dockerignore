@@ -1,0 +1,75 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Documentation
+*.md
+docs/
+*.rst
+
+# Logs
+*.log
+logs/
+src/logs/
+
+# Local data
+infra/pgdata/
+infra/redis_data/
+infra/rabbitmq_data/
+*.sqlite
+*.db
+
+# Media files (will be mounted as volumes)
+src/media/
+
+# Environment files
+.env.example
+infra/.env.example
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+
+# Other
+*.bak
+*.tmp
+*.temp
+commands.txt
+requirements_style.txt
+
+# Claude Code
+.claude/
