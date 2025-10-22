@@ -241,4 +241,4 @@ rabbitmq_data/
 .claude/
 src/Dockerfile.flower
 *.txt
-docs/commands.txt
+commands.txt

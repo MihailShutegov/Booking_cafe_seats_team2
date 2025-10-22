@@ -50,6 +50,14 @@ async def create_user(
         logger.warning(
             f'Пользователь уже существует: {username} (email: {email})',
         )
+    except Exception as e:
+        # Ловим ошибку MultipleResultsFound и другие непредвиденные ошибки
+        logger.error(
+            f'Ошибка при создании пользователя {username}: {e}',
+        )
+        logger.info(
+            f'Пропускаем создание пользователя {username} из-за ошибки',
+        )
 
 
 async def create_first_superuser():
