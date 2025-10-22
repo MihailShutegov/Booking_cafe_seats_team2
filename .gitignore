@@ -240,3 +240,5 @@ rabbitmq_data/
 # Claude AI files
 .claude/
 src/Dockerfile.flower
+*.txt
+docs/commands.txt
