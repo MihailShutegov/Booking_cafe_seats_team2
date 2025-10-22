@@ -39,8 +39,10 @@ wait_for_rabbitmq() {
   echo "RabbitMQ is up and running!"
 }
 
-# Создание директорий для медиа и логов
+# Создание директорий для медиа и логов с правильными правами
 mkdir -p /app/src/media /app/src/logs
+chmod -R 755 /app/src/media
+chmod -R 755 /app/src/logs
 
 case "$MODE" in
   backend)

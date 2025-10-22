@@ -16,8 +16,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Копирование исходного кода приложения
 COPY src/ ./src/
 
-# Создание необходимых директорий
-RUN mkdir -p /app/src/media /app/src/logs
+# Создание необходимых директорий с правильными правами
+RUN mkdir -p /app/src/media /app/src/logs && \
+    chmod -R 755 /app/src/media && \
+    chmod -R 755 /app/src/logs
 
 # Копирование entrypoint скрипта
 COPY infra/entrypoint.sh /app/entrypoint.sh
