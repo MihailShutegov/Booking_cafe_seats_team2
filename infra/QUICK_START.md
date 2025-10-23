@@ -91,6 +91,10 @@ docker-compose -f docker-compose.prod.hub.yml down
 docker-compose -f docker-compose.prod.hub.yml logs -f backend
 docker-compose -f docker-compose.prod.hub.yml logs -f celery_worker
 docker-compose -f docker-compose.prod.hub.yml logs -f flower
+docker-compose -f docker-compose.prod.hub.yml logs -f nginx
+docker-compose -f docker-compose.prod.hub.yml logs -f db
+docker-compose -f docker-compose.prod.hub.yml logs -f rabbitmq
+docker-compose -f docker-compose.prod.hub.yml logs -f redis
 
 # Перезапустить конкретный сервис
 docker-compose -f docker-compose.prod.hub.yml restart backend
