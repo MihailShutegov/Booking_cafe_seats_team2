@@ -1,11 +1,11 @@
 from uuid import UUID, uuid4
 
 from sqlalchemy import String
-from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.db import Base
 from app.core.constants import Constants
+from app.core.db import Base
 
 
 class Media(Base):
@@ -18,8 +18,8 @@ class Media(Base):
     )
     image_path: Mapped[str] = mapped_column(
         String(Constants.FILE_PATH_LEN),
-        nullable=False
+        nullable=False,
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f'An image with id: {self.id}.'

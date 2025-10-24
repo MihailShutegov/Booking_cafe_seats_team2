@@ -46,5 +46,5 @@ class Dish(Base):
         CheckConstraint('price > 0', name='check_price_positive'),
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f'Dish: {self.name}.'

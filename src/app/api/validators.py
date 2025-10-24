@@ -283,7 +283,7 @@ async def validate_cafe_exists(
     session: AsyncSession,
     cafe_id: int,
 ) -> None:
-    """Проверка существовария объекта Cafe по заданному ID"""
+    """Проверка существовария объекта Cafe по заданному ID."""
     cafe = await timeslot_crud.get_cafe_by_id(
         session=session,
         cafe_id=cafe_id,
@@ -305,7 +305,7 @@ async def validate_timeslot(
     """Проверка существовария объекта TimeSlot по заданному ID.
     Проверка привязки объекта TimeSlot к заданному кафе.
     Возвращает объект TimeSlot для последующего использования в коде.
-    (Для предотвращения дублирования запросов к БД.)
+    (Для предотвращения дублирования запросов к БД.).
     """
     timeslot = await timeslot_crud.get_slot_by_id(
         slot_id=slot_id,
@@ -511,7 +511,7 @@ async def validate_tables_belong_to_cafe(
 
 async def managers_all_exist(
     managers: list[int],
-    session: AsyncSession
+    session: AsyncSession,
 ) -> None:
     id_list = await cafes_crud.get_multi_by_ids(managers, session)
     if len(managers) == 0:

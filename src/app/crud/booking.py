@@ -19,7 +19,7 @@ from app.schemas.booking import BookingCreate, BookingUpdate
 class CRUDBooking(CRUDBase):
     """CRUD операции для модели Booking."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(Booking)
 
     async def get_booking_with_details(

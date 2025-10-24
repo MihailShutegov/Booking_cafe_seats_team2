@@ -18,7 +18,7 @@ from app.schemas.user import (
 class CRUDUser(CRUDBase):
     """CRUD операции для пользователей."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(User)
         self.logger = get_logger('user_crud')
 

@@ -2,7 +2,6 @@ from sqlalchemy import Column, ForeignKey, Integer, Table
 
 from app.core.db import Base
 
-
 cafe_managers = Table(
     'cafe_managers',
     Base.metadata,

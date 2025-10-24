@@ -1,15 +1,10 @@
 from datetime import datetime, time
 from typing import Optional
 
-from pydantic import (
-    BaseModel,
-    Field,
-    ConfigDict,
-    model_validator
-)
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.schemas.cafe import CafeShortInfo
 from app.core.constants import Constants, Messages
+from app.schemas.cafe import CafeShortInfo
 
 
 class TimeSlotBase(BaseModel):
@@ -21,11 +16,11 @@ class TimeSlotBase(BaseModel):
         ...,
         min_length=1,
         max_length=Constants.DESCRIPTION_LEN,
-        description=(Messages.INVALID_DESCRIPTION_LEN_MSG)
+        description=(Messages.INVALID_DESCRIPTION_LEN_MSG),
     )
 
     @model_validator(mode='after')
-    def validate_time(cls, values):
+    def validate_time(self, values):
         if values.start_time >= values.end_time:
             raise ValueError(Messages.INVALID_TIME_MSG)
         return values
@@ -42,7 +37,7 @@ class TimeSlotCreate(TimeSlotBase):
                 'cafe_id': '1',
                 'start_time': '13:00',
                 'end_time': '14:00',
-                'description': 'timeslot description'
+                'description': 'timeslot description',
             },
         },
     )
@@ -68,14 +63,14 @@ class TimeSlotInfo(TimeSlotBase):
                     'address': 'Cafe address',
                     'phone': '+79123456789',
                     'description': 'Cafe descripton',
-                    'photo_id': '3fa85f64-5717-4562-b3fc-2c963f66afa6'
+                    'photo_id': '3fa85f64-5717-4562-b3fc-2c963f66afa6',
                     },
                 'start_time': '13:00',
                 'end_time': '14:00',
                 'description': 'timeslot description',
                 'is_active': True,
                 'created_at': '2025-10-08T09:35:20.562Z',
-                'updated_at': '2025-10-08T09:35:20.562Z'
+                'updated_at': '2025-10-08T09:35:20.562Z',
             },
         },
     )
@@ -99,12 +94,12 @@ class TimeSlotUpdate(BaseModel):
         None,
         min_length=1,
         max_length=Constants.DESCRIPTION_LEN,
-        description=(Messages.INVALID_DESCRIPTION_LEN_MSG)
+        description=(Messages.INVALID_DESCRIPTION_LEN_MSG),
     )
     is_active: Optional[bool] = None
 
     @model_validator(mode='after')
-    def validate_time(cls, values):
+    def validate_time(self, values):
         if (values.start_time and values.end_time
                 and values.start_time >= values.end_time):
             raise ValueError(Messages.INVALID_TIME_MSG)
@@ -117,7 +112,7 @@ class TimeSlotUpdate(BaseModel):
                 'start_time': '13:00',
                 'end_time': '14:00',
                 'description': 'timeslot new description',
-                'is_active': True
+                'is_active': True,
             },
         },
     )

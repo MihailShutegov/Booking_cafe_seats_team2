@@ -16,7 +16,7 @@ from app.models.user import User
 class TestValidateNotSelfDeletion:
     """Тесты валидатора self-deletion."""
 
-    def test_validate_not_self_deletion_same_id(self):
+    def test_validate_not_self_deletion_same_id(self) -> None:
         """Тест - нельзя удалить самого себя."""
         from fastapi import HTTPException
 
@@ -26,7 +26,7 @@ class TestValidateNotSelfDeletion:
         assert exc_info.value.status_code == 400
         assert 'Нельзя удалить самого себя' in exc_info.value.detail
 
-    def test_validate_not_self_deletion_different_id(self):
+    def test_validate_not_self_deletion_different_id(self) -> None:
         """Тест - можно удалить другого пользователя."""
         # Не должно вызвать исключение
         validate_not_self_deletion(1, 2)
@@ -40,7 +40,7 @@ class TestValidateEmailUniqueness:
     async def test_email_unique(
         self,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест валидации уникального email."""
         # Не должно вызвать исключение
         await validate_email_uniqueness(
@@ -54,7 +54,7 @@ class TestValidateEmailUniqueness:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации дублирующегося email."""
         with pytest.raises(ValueError) as exc_info:
             await validate_email_uniqueness(
@@ -69,7 +69,7 @@ class TestValidateEmailUniqueness:
     async def test_email_none(
         self,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест валидации None email."""
         # Не должно вызвать исключение
         await validate_email_uniqueness(None, db_session, user_crud)
@@ -79,7 +79,7 @@ class TestValidateEmailUniqueness:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации дублирующегося email с исключением."""
         # Не должно вызвать исключение, т.к. это тот же пользователь
         await validate_email_uniqueness(
@@ -95,7 +95,7 @@ class TestValidateEmailUniqueness:
         db_session: AsyncSession,
         regular_user: User,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест валидации дублирующегося email другого пользователя."""
         with pytest.raises(ValueError) as exc_info:
             await validate_email_uniqueness(
@@ -115,7 +115,7 @@ class TestValidateUsernameUniqueness:
     async def test_username_unique(
         self,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест валидации уникального username."""
         await validate_username_uniqueness(
             'uniqueusername',
@@ -128,7 +128,7 @@ class TestValidateUsernameUniqueness:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации дублирующегося username."""
         with pytest.raises(ValueError) as exc_info:
             await validate_username_uniqueness(
@@ -144,7 +144,7 @@ class TestValidateUsernameUniqueness:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации дублирующегося username с исключением."""
         await validate_username_uniqueness(
             regular_user.username,
@@ -159,7 +159,7 @@ class TestValidateUsernameUniqueness:
         db_session: AsyncSession,
         regular_user: User,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест валидации дублирующегося username другого пользователя."""
         with pytest.raises(ValueError) as exc_info:
             await validate_username_uniqueness(
@@ -179,7 +179,7 @@ class TestValidatePhoneUniqueness:
     async def test_phone_unique(
         self,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест валидации уникального телефона."""
         await validate_phone_uniqueness(
             '+79999999999',
@@ -192,7 +192,7 @@ class TestValidatePhoneUniqueness:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации дублирующегося телефона."""
         with pytest.raises(ValueError) as exc_info:
             await validate_phone_uniqueness(
@@ -207,7 +207,7 @@ class TestValidatePhoneUniqueness:
     async def test_phone_none(
         self,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест валидации None телефона."""
         await validate_phone_uniqueness(None, db_session, user_crud)
 
@@ -216,7 +216,7 @@ class TestValidatePhoneUniqueness:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации дублирующегося телефона с исключением."""
         await validate_phone_uniqueness(
             regular_user.phone,
@@ -231,7 +231,7 @@ class TestValidatePhoneUniqueness:
         db_session: AsyncSession,
         regular_user: User,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест валидации дублирующегося телефона другого пользователя."""
         with pytest.raises(ValueError) as exc_info:
             await validate_phone_uniqueness(
@@ -251,7 +251,7 @@ class TestValidateUserUniqueness:
     async def test_all_fields_unique(
         self,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест валидации всех уникальных полей."""
         await validate_user_uniqueness(
             'unique@example.com',
@@ -266,7 +266,7 @@ class TestValidateUserUniqueness:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации - дублирующийся email."""
         with pytest.raises(ValueError) as exc_info:
             await validate_user_uniqueness(
@@ -284,7 +284,7 @@ class TestValidateUserUniqueness:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации - дублирующийся username."""
         with pytest.raises(ValueError) as exc_info:
             await validate_user_uniqueness(
@@ -302,7 +302,7 @@ class TestValidateUserUniqueness:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации - дублирующийся телефон."""
         with pytest.raises(ValueError) as exc_info:
             await validate_user_uniqueness(
@@ -320,7 +320,7 @@ class TestValidateUserUniqueness:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации полей с исключением (обновление того же)."""
         await validate_user_uniqueness(
             regular_user.email,
@@ -337,9 +337,8 @@ class TestValidateUserUniqueness:
         db_session: AsyncSession,
         regular_user: User,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест - исключение не защищает от других пользователей."""
-
         with pytest.raises(ValueError) as exc_info:
             await validate_user_uniqueness(
                 regular_user.email,
@@ -356,7 +355,7 @@ class TestValidateUserUniqueness:
     async def test_with_none_values(
         self,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест валидации с None значениями."""
         await validate_user_uniqueness(
             None,

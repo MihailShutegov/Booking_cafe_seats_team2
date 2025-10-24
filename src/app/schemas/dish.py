@@ -41,7 +41,7 @@ class DishUpdate(BaseModel):
     description: Optional[str] = None
     photo_id: Optional[UUID] = None
     price: Optional[float] = Field(
-        None, gt=0, description='Цена должна быть больше 0'
+        None, gt=0, description='Цена должна быть больше 0',
     )
     cafes_id: Optional[List[int]] = None
     is_active: Optional[bool] = None

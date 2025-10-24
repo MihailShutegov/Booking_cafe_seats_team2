@@ -23,7 +23,7 @@ async def create_user(
     phone: str,
     tg_id: str,
     is_superuser: bool = False,
-):
+) -> None:
     logger.info(
         f'Создание пользователя: {username} (email: {email}, '
         f'суперпользователь: {is_superuser})',
@@ -60,7 +60,7 @@ async def create_user(
         )
 
 
-async def create_first_superuser():
+async def create_first_superuser() -> None:
     logger.info('Проверка создания первого суперпользователя')
     if (
         settings.first_superuser_email is not None

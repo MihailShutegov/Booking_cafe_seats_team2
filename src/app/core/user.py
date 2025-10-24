@@ -187,7 +187,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         self,
         user: User,
         request: Optional[Request] = None,
-    ):
+    ) -> None:
         logging.info(f'{Messages.USER_REGISTERED}{user.email}')
 
 
@@ -210,7 +210,7 @@ current_superuser = fastapi_users.current_user(
 
 
 async def current_manager(user: User = Depends(current_user)) -> User:
-    """Зависимость для получения текущего пользователя-менеджера"""
+    """Зависимость для получения текущего пользователя-менеджера."""
     if user.role not in [UserRole.MANAGER, UserRole.ADMIN]:
         raise HTTPException(
             status_code=Constants.HTTP_403_FORBIDDEN,
@@ -220,7 +220,7 @@ async def current_manager(user: User = Depends(current_user)) -> User:
 
 
 async def current_administrator(user: User = Depends(current_user)) -> User:
-    """Зависимость для получения текущего пользователя-администратора"""
+    """Зависимость для получения текущего пользователя-администратора."""
     if user.role != UserRole.ADMIN:
         raise HTTPException(
             status_code=Constants.HTTP_403_FORBIDDEN,
@@ -230,7 +230,7 @@ async def current_administrator(user: User = Depends(current_user)) -> User:
 
 
 async def admin_or_manager(user: User = Depends(current_user)) -> User:
-    """Зависимость для получения администратора или менеджера"""
+    """Зависимость для получения администратора или менеджера."""
     if user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
         raise HTTPException(
             status_code=Constants.HTTP_403_FORBIDDEN,

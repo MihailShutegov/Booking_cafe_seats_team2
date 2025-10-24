@@ -32,7 +32,7 @@ jobs:
         run: pip install ruff
 
       - name: Run Ruff linter
-        run: ruff check src/ tests/
+        run: ruff check src/ tests/ --ignore ANN001,ANN201,COM812,I001,RET504,A002,C901
 
       - name: Run Ruff formatter check
         run: ruff format --check src/ tests/

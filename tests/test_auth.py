@@ -15,7 +15,7 @@ class TestRegistration:
         self,
         client: AsyncClient,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест регистрации пользователя с email."""
         user_data = {
             'username': 'newuser',
@@ -42,7 +42,7 @@ class TestRegistration:
         self,
         client: AsyncClient,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест регистрации пользователя с телефоном."""
         user_data = {
             'username': 'newuser',
@@ -62,7 +62,7 @@ class TestRegistration:
         self,
         client: AsyncClient,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест регистрации пользователя с email и телефоном."""
         user_data = {
             'username': 'newuser',
@@ -81,7 +81,7 @@ class TestRegistration:
     async def test_register_user_without_email_and_phone(
         self,
         client: AsyncClient,
-    ):
+    ) -> None:
         """Тест регистрации пользователя без email и телефона."""
         user_data = {
             'username': 'newuser',
@@ -97,7 +97,7 @@ class TestRegistration:
         self,
         client: AsyncClient,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест регистрации пользователя с существующим email."""
         user_data = {
             'username': 'newuser',
@@ -114,7 +114,7 @@ class TestRegistration:
         self,
         client: AsyncClient,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест регистрации пользователя с существующим username."""
         user_data = {
             'username': regular_user.username,
@@ -131,7 +131,7 @@ class TestRegistration:
         self,
         client: AsyncClient,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест регистрации пользователя с существующим телефоном."""
         user_data = {
             'username': 'newuser',
@@ -147,7 +147,7 @@ class TestRegistration:
     async def test_register_user_weak_password(
         self,
         client: AsyncClient,
-    ):
+    ) -> None:
         """Тест регистрации пользователя со слабым паролем."""
         user_data = {
             'username': 'newuser',
@@ -162,7 +162,7 @@ class TestRegistration:
     async def test_register_user_email_in_password(
         self,
         client: AsyncClient,
-    ):
+    ) -> None:
         """Тест регистрации с email в пароле."""
         user_data = {
             'username': 'newuser',
@@ -184,7 +184,7 @@ class TestLogin:
         self,
         client: AsyncClient,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест входа по email."""
         response = await client.post(
             '/auth/login',
@@ -204,7 +204,7 @@ class TestLogin:
         self,
         client: AsyncClient,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест входа по телефону."""
         response = await client.post(
             '/auth/login',
@@ -224,7 +224,7 @@ class TestLogin:
         self,
         client: AsyncClient,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест входа с неверным паролем."""
         response = await client.post(
             '/auth/login',
@@ -241,7 +241,7 @@ class TestLogin:
     async def test_login_with_nonexistent_user(
         self,
         client: AsyncClient,
-    ):
+    ) -> None:
         """Тест входа с несуществующим пользователем."""
         response = await client.post(
             '/auth/login',
@@ -259,7 +259,7 @@ class TestLogin:
         client: AsyncClient,
         regular_user: User,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест входа деактивированного пользователя."""
         # Деактивируем пользователя
         regular_user.is_active = False
@@ -286,7 +286,7 @@ class TestLogout:
         self,
         client: AsyncClient,
         auth_headers_regular: dict,
-    ):
+    ) -> None:
         """Тест выхода авторизованного пользователя."""
         response = await client.post(
             '/auth/logout',
@@ -301,7 +301,7 @@ class TestLogout:
     async def test_logout_unauthorized(
         self,
         client: AsyncClient,
-    ):
+    ) -> None:
         """Тест выхода неавторизованного пользователя."""
         response = await client.post('/auth/logout')
 
@@ -317,7 +317,7 @@ class TestCreateUserByAdmin:
         client: AsyncClient,
         auth_headers_admin: dict,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест создания пользователя с ролью администратором."""
         user_data = {
             'username': 'manageruser',
@@ -343,7 +343,7 @@ class TestCreateUserByAdmin:
         self,
         client: AsyncClient,
         auth_headers_manager: dict,
-    ):
+    ) -> None:
         """Тест создания пользователя с ролью менеджером."""
         user_data = {
             'username': 'newmanager',
@@ -367,7 +367,7 @@ class TestCreateUserByAdmin:
         self,
         client: AsyncClient,
         auth_headers_regular: dict,
-    ):
+    ) -> None:
         """Тест - обычный пользователь может создавать других."""
         user_data = {
             'username': 'anotheruser',
@@ -389,7 +389,7 @@ class TestCreateUserByAdmin:
         self,
         client: AsyncClient,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест - неавторизованный создает USER независимо от поля role."""
         user_data = {
             'username': 'normaluser',

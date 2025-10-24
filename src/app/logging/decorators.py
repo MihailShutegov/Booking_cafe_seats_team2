@@ -155,7 +155,7 @@ def _format_result(result: Any) -> str:
     return 'выполнено'
 
 
-def log_http_request(method: str, path: str, user_info: Optional[dict] = None):
+def log_http_request(method: str, path: str, user_info: Optional[dict] = None) -> None:
     """Логирует HTTP запрос.
 
     Args:
@@ -181,7 +181,7 @@ def log_database_operation(
     table: str,
     record_id: Optional[int] = None,
     user_info: Optional[dict] = None,
-):
+) -> None:
     """Логирует операцию с базой данных.
 
     Args:

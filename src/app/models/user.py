@@ -55,7 +55,7 @@ class User(SQLAlchemyBaseUserTable[int], Base):
         'Booking', back_populates='user', cascade='save-update, merge',
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return (
             f'User(id={self.id!r}, username={self.username!r}, '
             f'email={self.email!r}, phone={self.phone!r}, role={self.role!r})'

@@ -2,12 +2,13 @@ from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, field_validator
+
 from app.core.constants import Messages
 from app.schemas.cafe import CafeShortInfo
 
 
 class TableBaseConfig:
-    """Общая конфигурация для всех табличных схем"""
+    """Общая конфигурация для всех табличных схем."""
 
     model_config = ConfigDict(
         from_attributes=True,

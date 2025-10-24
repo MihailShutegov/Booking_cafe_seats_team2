@@ -73,7 +73,7 @@ settings = Settings()
 
 
 def get_async_db_url() -> str:
-    """Возвращает асинхронный URL для подключения к БД"""
+    """Возвращает асинхронный URL для подключения к БД."""
     return (
         f'postgresql+asyncpg://{settings.postgres_user}:'
         f'{settings.postgres_password}@'

@@ -67,5 +67,5 @@ class Booking(Base):
         ),
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f'Boooking for cafe №{self.cafe_id} on {self.booking_date}.'

@@ -7,7 +7,7 @@ celery_app = Celery(
     'cafe_reservation',
     broker=settings.celery_broker_url,
     backend=settings.celery_result_backend,
-    include=['app.tasks.notifications', 'app.tasks.reminders']
+    include=['app.tasks.notifications', 'app.tasks.reminders'],
 )
 
 # Конфигурация Celery

@@ -15,5 +15,5 @@ __all__ = [
     'cafes_router',
     'dish_router',
     'table_router',
-    'timeslot_router'
+    'timeslot_router',
 ]

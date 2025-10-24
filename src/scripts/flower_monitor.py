@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
-"""
-Скрипт для запуска Flower - веб-интерфейса для мониторинга Celery.
-"""
+"""Скрипт для запуска Flower - веб-интерфейса для мониторинга Celery."""
 
 import signal
 import subprocess
 import sys
 
 
-def signal_handler(signum, frame):
+def signal_handler(signum, frame) -> None:
     """Обработчик сигналов для корректного завершения."""
     print(f"\nПолучен сигнал {signum}, завершаем Flower...")
     sys.exit(0)
 
 
-def main():
+def main() -> None:
     """Основная функция запуска Flower."""
     # Регистрируем обработчики сигналов
     signal.signal(signal.SIGINT, signal_handler)
@@ -25,7 +23,7 @@ def main():
         '-A', 'app.core.celery_app',
         'flower',
         '--port=5555',
-        '--address=0.0.0.0'
+        '--address=0.0.0.0',
     ]
 
     try:

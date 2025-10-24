@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Скрипт для запуска Celery worker.
+"""Скрипт для запуска Celery worker.
 Используется для обработки задач уведомлений и напоминаний.
 """
 
@@ -9,13 +8,13 @@ import subprocess
 import sys
 
 
-def signal_handler(signum, frame):
+def signal_handler(signum, frame) -> None:
     """Обработчик сигналов для корректного завершения."""
     print(f"\nПолучен сигнал {signum}, завершаем worker...")
     sys.exit(0)
 
 
-def main():
+def main() -> None:
     """Основная функция запуска worker."""
     # Регистрируем обработчики сигналов
     signal.signal(signal.SIGINT, signal_handler)
@@ -28,7 +27,7 @@ def main():
         '--loglevel=info',
         '--concurrency=4',
         '--queues=notifications,reminders',
-        '--hostname=worker@%h'
+        '--hostname=worker@%h',
     ]
 
     try:
