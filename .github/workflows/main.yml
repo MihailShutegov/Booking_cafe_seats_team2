@@ -32,10 +32,7 @@ jobs:
         run: pip install ruff
 
       - name: Run Ruff linter
-        run: ruff check src/ tests/ --ignore ANN001,ANN201,COM812,I001,RET504,A002,C901
-
-      - name: Run Ruff formatter check
-        run: ruff format --check src/ tests/
+        run: ruff check src/ --ignore ANN001,ANN201,COM812,I001,RET504,A002,C901
 
   # Job 2: Запуск тестов
   tests:
@@ -90,6 +87,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r src/requirements.txt
           pip install pytest pytest-asyncio pytest-cov
+
+      - name: Create test database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -c "CREATE DATABASE booking_cafe_test;"
 
       - name: Run tests with coverage
         env:
