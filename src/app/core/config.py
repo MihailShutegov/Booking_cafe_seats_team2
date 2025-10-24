@@ -56,6 +56,26 @@ class Settings(BaseSettings):
     redis_cache_ttl: int = 1800  # 30 минут в секундах
     redis_max_connections: int = 10  # Настройка максимальных подключений
 
+    # PgAdmin настройки
+    pgadmin_default_email: str = 'admin@admin.com'
+    pgadmin_default_password: str = 'admin'
+    pgadmin_port: int = 5050
+
+    # RabbitMQ Management
+    rabbitmq_management_port: int = 15672
+
+    # Flower настройки
+    flower_port: int = 5555
+    flower_user: str = 'admin'
+    flower_password: str = 'admin'
+
+    # Nginx настройки
+    nginx_port: int = 80
+
+    # Docker настройки
+    docker_image: str = 'alexeyfilichkin/cafe-reservation:latest'
+    docker_token: Optional[str] = None
+
     @property
     def redis_url(self) -> str:
         if self.redis_password:
