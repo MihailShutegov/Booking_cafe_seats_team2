@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система Бронирования Мест в Кафе</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reset.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/black.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        .reveal {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%);
+        }
+        
+        .reveal::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(66, 185, 131, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(100, 216, 168, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(66, 185, 131, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            animation: backgroundPulse 20s ease-in-out infinite;
+        }
+        
+        @keyframes backgroundPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .reveal h1 {
+            font-size: 2.5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #42b983 0%, #64d8a8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(66, 185, 131, 0.3);
+            margin-bottom: 15px;
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+        
+        @keyframes titleGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+        
+        .reveal h2 {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: #42b983;
+            margin-bottom: 15px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .reveal h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #42b983, transparent);
+            animation: lineGrow 1s ease-out;
+        }
+        
+        @keyframes lineGrow {
+            from { width: 0; }
+            to { width: 100px; }
+        }
+        
+        .reveal h3 {
+            font-size: 1.05em;
+            font-weight: 600;
+            color: #64d8a8;
+            margin-top: 8px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .reveal ul {
+            font-size: 0.75em;
+            margin-top: 6px;
+            list-style: none;
+        }
+        
+        .reveal li {
+            margin-bottom: 5px;
+            padding-left: 20px;
+            position: relative;
+            line-height: 1.4;
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+        
+        .reveal li::before {
+            content: '▹';
+            position: absolute;
+            left: 0;
+            color: #42b983;
+            font-size: 1.2em;
+            transition: transform 0.3s ease;
+        }
+        
+        .reveal li:hover {
+            transform: translateX(5px);
+            color: #64d8a8;
+        }
+        
+        .reveal li:hover::before {
+            transform: scale(1.3);
+        }
+        
+        .reveal .slides section {
+            text-align: left;
+        }
+        
+        .reveal strong {
+            color: #ffd700;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            font-size: 0.9em;
+        }
+        
+        .column-item {
+            background: linear-gradient(135deg, rgba(66, 185, 131, 0.1) 0%, rgba(66, 185, 131, 0.05) 100%);
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid rgba(66, 185, 131, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .column-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(66, 185, 131, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .column-item:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(66, 185, 131, 0.5);
+            box-shadow: 0 10px 40px rgba(66, 185, 131, 0.2);
+        }
+        
+        .column-item:hover::before {
+            left: 100%;
+        }
+        
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            font-size: 0.7em;
+            margin-top: 15px;
+        }
+        
+        .tech-item {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tech-item::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(66, 185, 131, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .tech-item:hover {
+            transform: translateY(-3px);
+            border-color: rgba(66, 185, 131, 0.4);
+            box-shadow: 0 8px 25px rgba(66, 185, 131, 0.15);
+        }
+        
+        .tech-item:hover::after {
+            opacity: 1;
+        }
+        
+        .tech-item h4 {
+            font-size: 1em;
+            color: #8eddbc;
+            margin-bottom: 8px;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .tech-item ul {
+            font-size: 1em;
+            margin: 0;
+            padding-left: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(66, 185, 131, 0.15) 0%, rgba(66, 185, 131, 0.08) 100%);
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 5px solid #42b983;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(66, 185, 131, 0.1);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .highlight-box:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 25px rgba(66, 185, 131, 0.2);
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .center-content {
+            text-align: center;
+        }
+        
+        .compact-list {
+            font-size: 0.68em;
+        }
+        
+        code {
+            background: rgba(66, 185, 131, 0.15);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            color: #64d8a8;
+            font-size: 0.95em;
+            border: 1px solid rgba(66, 185, 131, 0.3);
+        }
+        
+        /* Анимации появления элементов */
+        .reveal .slides section > * {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Прогресс-бар */
+        .reveal .progress {
+            background: rgba(66, 185, 131, 0.2);
+            height: 4px;
+        }
+        
+        .reveal .progress span {
+            background: linear-gradient(90deg, #42b983, #64d8a8);
+            box-shadow: 0 0 10px rgba(66, 185, 131, 0.5);
+        }
+        
+        /* Номера слайдов */
+        .reveal .slide-number {
+            background: linear-gradient(135deg, rgba(66, 185, 131, 0.3), rgba(66, 185, 131, 0.1));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(66, 185, 131, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #64d8a8;
+            font-weight: 600;
+        }
+        
+        /* Эффект при переходе слайдов */
+        .reveal .slides section.present {
+            animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        /* Дополнительные акценты */
+        .emoji-accent {
+            font-size: 1.1em;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        /* Финальный слайд */
+        .final-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            animation: finalSlideAppear 1s ease-out;
+        }
+        
+        @keyframes finalSlideAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .rocket-icon {
+            font-size: 3em;
+            animation: rocketFloat 3s ease-in-out infinite;
+            display: inline-block;
+        }
+        
+        @keyframes rocketFloat {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- Слайд 1: Цель и ценность -->
+            <section>
+                <h1 class="center-content">Система Бронирования<br>Мест в Кафе</h1>
+                <div class="highlight-box center-content" style="margin-top: 20px;">
+                    <p style="font-size: 1em; line-height: 1.5;">Современное веб-приложение для управления бронированиями столов<br>с полным циклом работы</p>
+                </div>
+
+                <div class="two-column" style="margin-top: 25px;">
+                    <div class="column-item">
+                        <h3><span class="emoji-accent">👨‍💼</span> Для владельцев:</h3>
+                        <ul>
+                            <li>Автоматизация бронирования</li>
+                            <li>Система акций</li>
+                            <li>Гибкое расписание</li>
+                            <li>Аналитика и логи</li>
+                        </ul>
+                    </div>
+                    <div class="column-item">
+                        <h3><span class="emoji-accent">👥</span> Для клиентов:</h3>
+                        <ul>
+                            <li>Онлайн-бронирование 24/7</li>
+                            <li>Авто-напоминания</li>
+                            <li>Email / Телефон / Telegram</li>
+                            <li>Просмотр меню и акций</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <p class="center-content" style="font-size: 0.8em; margin-top: 20px; color: #64d8a8;">
+                    <strong>Масштабируемость:</strong> поддержка множества кафе + асинхронная архитектура
+                </p>
+            </section>
+
+            <!-- Слайд 2: Функциональность -->
+            <section>
+                <h2>Ключевая Функциональность</h2>
+
+                <div class="two-column">
+                    <div>
+                        <h3><span class="emoji-accent">🪑</span> Управление кафе</h3>
+                        <ul class="compact-list">
+                            <li>Профили кафе (название, адрес, фото)</li>
+                            <li>Настройка столов с количеством мест</li>
+                            <li>Обработка изображений</li>
+                        </ul>
+
+                        <h3><span class="emoji-accent">📅</span> Бронирование</h3>
+                        <ul class="compact-list">
+                            <li>Временные слоты</li>
+                            <li>Статусы: <strong>BOOKING → ACTIVE → CANCELED</strong></li>
+                            <li>Контроль конфликтов</li>
+                        </ul>
+
+                        <h3><span class="emoji-accent">⏰</span> Расписание</h3>
+                        <ul class="compact-list">
+                            <li>Гибкие временные слоты</li>
+                            <li>Настройка рабочих часов</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3><span class="emoji-accent">👤</span> Пользователи</h3>
+                        <ul class="compact-list">
+                            <li>Email / +7XXXXXXXXXX / Telegram</li>
+                            <li><strong>JWT-токены</strong> (3600 сек)</li>
+                            <li>Роли и права доступа</li>
+                            <li>Bcrypt хеширование</li>
+                        </ul>
+
+                        <div class="highlight-box" style="margin-top: 10px;">
+                            <h3><span class="emoji-accent">🔔</span> Уведомления (Celery)</h3>
+                            <ul class="compact-list">
+                                <li>За <strong>1 день, 1 час, 15 мин</strong></li>
+                                <li>Повторные попытки</li>
+                                <li>Приоритетные очереди</li>
+                                <li>Мониторинг: <strong>Flower</strong></li>
+                            </ul>
+                        </div>
+
+                        <h3><span class="emoji-accent">🍽️</span> Меню и акции</h3>
+                        <ul class="compact-list">
+                            <li>Блюда с фото и ценами</li>
+                            <li>Спец. предложения</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Слайд 3: Технологический стек -->
+            <section>
+                <h2>Технологический Стек</h2>
+
+                <div class="tech-grid">
+                    <div class="tech-item">
+                        <h4>🐍 Backend</h4>
+                        <ul>
+                            <li><strong>Python 3.12</strong></li>
+                            <li><strong>FastAPI 0.116</strong></li>
+                            <li>Uvicorn</li>
+                        </ul>
+                    </div>
+
+                    <div class="tech-item">
+                        <h4>🗄️ База данных</h4>
+                        <ul>
+                            <li><strong>PostgreSQL 17</strong></li>
+                            <li><strong>SQLAlchemy 2.0</strong></li>
+                            <li>Asyncpg</li>
+                            <li>Alembic</li>
+                        </ul>
+                    </div>
+
+                    <div class="tech-item">
+                        <h4>🔐 Безопасность</h4>
+                        <ul>
+                            <li><strong>FastAPI Users</strong></li>
+                            <li><strong>Pydantic 2.11</strong></li>
+                            <li>PyJWT</li>
+                            <li>Bcrypt</li>
+                        </ul>
+                    </div>
+
+                    <div class="tech-item">
+                        <h4>⚡ Задачи</h4>
+                        <ul>
+                            <li><strong>Celery 5.4</strong></li>
+                            <li><strong>RabbitMQ 3.13</strong></li>
+                            <li>Flower 2.0</li>
+                        </ul>
+                    </div>
+
+                    <div class="tech-item">
+                        <h4>📊 Логи</h4>
+                        <ul>
+                            <li><strong>Loguru</strong></li>
+                            <li>3 уровня</li>
+                            <li>Ротация 10MB</li>
+                            <li>Автосжатие</li>
+                        </ul>
+                    </div>
+
+                    <div class="tech-item">
+                        <h4>🐳 DevOps</h4>
+                        <ul>
+                            <li><strong>Docker Compose</strong></li>
+                            <li><strong>GitHub Actions CI/CD</strong></li>
+                            <li><strong>Pytest (134+)</strong></li>
+                            <li>Ruff + Pre-commit</li>
+                        </ul>
+                    </div>
+
+                    <div class="tech-item">
+                        <h4>🖼️ Медиа</h4>
+                        <ul>
+                            <li>Pillow</li>
+                            <li>Aiofiles</li>
+                        </ul>
+                    </div>
+
+                    <div class="tech-item">
+                        <h4>🏗️ Архитектура</h4>
+                        <ul>
+                            <li><strong>Clean Arch</strong></li>
+                            <li>Async/await</li>
+                            <li>RESTful API</li>
+                            <li>DI</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <p class="center-content" style="font-size: 0.75em; margin-top: 15px; color: #64d8a8;">
+                    <strong>API → CRUD → Models → Schemas</strong> | Swagger UI + ReDoc | CI/CD: GitHub Actions → Docker Hub → Prod
+                </p>
+            </section>
+
+            <!-- Слайд 4: Достижения и вызовы -->
+            <section>
+                <h2>Что Получилось Особенно Хорошо</h2>
+
+                <div class="two-column">
+                    <div>
+                        <h3>✅ Архитектура</h3>
+                        <ul class="compact-list">
+                            <li>Четкое разделение слоев</li>
+                            <li>Префикс <code>app.*</code></li>
+                            <li>Type Hints</li>
+                            <li>Base CRUD классы</li>
+                        </ul>
+
+                        <h3>✅ Аутентификация</h3>
+                        <ul class="compact-list">
+                            <li><strong>3 способа:</strong> email, phone, Telegram</li>
+                            <li>Вход по email/phone</li>
+                            <li>Валидация <code>^\+7\d{10}$</code></li>
+                        </ul>
+
+                        <h3>✅ Логирование</h3>
+                        <ul class="compact-list">
+                            <li><strong>3 уровня:</strong> HTTP → CRUD → Endpoint</li>
+                            <li>Декораторы + middleware</li>
+                            <li>Ротация и backtrace</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3>✅ Тестирование</h3>
+                        <ul class="compact-list">
+                            <li><strong>134+ теста</strong> (модуль User)</li>
+                            <li>Изолированная БД <code>_test</code></li>
+                            <li>Фикстуры для auth</li>
+                            <li>Маркеры: unit/integration/auth</li>
+                        </ul>
+
+                        <h3>✅ Асинхронность</h3>
+                        <ul class="compact-list">
+                            <li>Celery + RabbitMQ</li>
+                            <li>Умное планирование</li>
+                            <li>Retry-механизм</li>
+                            <li>Flower мониторинг</li>
+                        </ul>
+
+                        <h3>✅ CI/CD Pipeline</h3>
+                        <ul class="compact-list">
+                            <li><strong>5 jobs:</strong> Style → Tests → Build → Deploy → Notify</li>
+                            <li>Auto-deploy to prod on PR merge</li>
+                            <li>Docker Hub registry с caching</li>
+                            <li>SSH deployment + health checks</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 8px; padding: 12px;">
+                    <h3 style="margin: 0 0 6px 0; font-size: 0.85em;">🔧 Преодоленные вызовы</h3>
+                    <ul class="compact-list" style="margin: 0; padding-left: 20px; font-size: 0.65em;">
+                        <li><strong>БД конфликты:</strong> централизованные миграции + .gitignore</li>
+                        <li><strong>N+1 проблема:</strong> joinedload & selectinload</li>
+                        <li><strong>Pydantic errors:</strong> кастомный exception handler</li>
+                        <li><strong>Async/sync:</strong> полностью async стек + Celery</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Слайд 5: Планы развития -->
+            <section>
+                <h2>Планы Развития</h2>
+
+                <div class="two-column">
+                    <div>
+                        <h3>🚀 Краткосрочные (1-2 месяца)</h3>
+                        <ul class="compact-list">
+                            <li>Расширение тестов для Cafe, Booking, TimeSlot</li>
+                            <li><strong>Email/SMS/Telegram</strong> интеграция для уведомлений</li>
+                            <li>Dashboard аналитики и отчетности</li>
+                            <li>Мониторинг production (Prometheus + Grafana)</li>
+                        </ul>
+
+                        <h3>🚀 Среднесрочные (3-6 месяцев)</h3>
+                        <ul class="compact-list">
+                            <li><strong>Frontend:</strong> React/Vue.js SPA + Admin panel</li>
+                            <li><strong>Онлайн-оплата</strong> депозитов за бронирование</li>
+                            <li>Система рейтингов и отзывов</li>
+                            <li>Интеграция с картами</li>
+                            <li>QR-коды для быстрой регистрации визита</li>
+                            <li>Redis для кеширования + CDN для статики</li>
+                            <li>Kubernetes для горизонтального масштабирования</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3>🚀 Долгосрочные (6-12 месяцев)</h3>
+                        <ul class="compact-list">
+                            <li><strong>AI/ML:</strong> умные рекомендации столов на основе предпочтений</li>
+                            <li>Прогнозирование загруженности кафе</li>
+                            <li>Персонализированные акции и предложения</li>
+                            <li>Интеграция с внешними платформами доставки</li>
+                            <li>White-label решение для сетей кафе</li>
+                            <li>Marketplace для объединения независимых заведений</li>
+                        </ul>
+
+                        <div class="highlight-box" style="margin-top: 10px;">
+                            <h3 style="margin: 0 0 8px 0; font-size: 0.9em;">📊 Ключевые метрики успеха</h3>
+                            <ul class="compact-list" style="margin: 0; padding-left: 20px;">
+                                <li>⚡ Время отклика API < <strong>200ms</strong> (95-й процентиль)</li>
+                                <li>🔒 Uptime > <strong>99.5%</strong></li>
+                                <li>🧪 Покрытие тестами > <strong>80%</strong></li>
+                                <li>🛡 <strong>0</strong> критических багов в production</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="final-slide" style="margin-top: 40px;">
+                    <div class="rocket-icon">🚀</div>
+                    <h1 style="font-size: 1.8em; margin: 15px 0;">Спасибо за внимание!</h1>
+                    <p style="font-size: 1.1em; color: #42b983; margin: 0;">Проект готов к демонстрации</p>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            center: false,
+            transition: 'slide',
+            slideNumber: 'c/t',
+            controls: true,
+            progress: true,
+            history: true,
+            width: 1920,
+            height: 1080,
+            margin: 0.04,
+            minScale: 0.2,
+            maxScale: 2.0,
+            transitionSpeed: 'default'
+        });
+    </script>
+</body>
+</html>
