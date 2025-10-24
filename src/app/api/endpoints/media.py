@@ -96,7 +96,6 @@ async def get_media(
     return FileResponse(
         file_path,
         media_type='image/jpeg',
-        filename=f'{media.id}.jpg',
     )
 
 
