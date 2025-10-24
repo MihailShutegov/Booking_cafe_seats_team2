@@ -20,10 +20,10 @@ class TimeSlotBase(BaseModel):
     )
 
     @model_validator(mode='after')
-    def validate_time(self, values):
-        if values.start_time >= values.end_time:
+    def validate_time(self):
+        if self.start_time >= self.end_time:
             raise ValueError(Messages.INVALID_TIME_MSG)
-        return values
+        return self
 
 
 class TimeSlotCreate(TimeSlotBase):
@@ -99,11 +99,11 @@ class TimeSlotUpdate(BaseModel):
     is_active: Optional[bool] = None
 
     @model_validator(mode='after')
-    def validate_time(self, values):
-        if (values.start_time and values.end_time
-                and values.start_time >= values.end_time):
+    def validate_time(self):
+        if (self.start_time and self.end_time
+                and self.start_time >= self.end_time):
             raise ValueError(Messages.INVALID_TIME_MSG)
-        return values
+        return self
 
     model_config = ConfigDict(
         json_schema_extra={
