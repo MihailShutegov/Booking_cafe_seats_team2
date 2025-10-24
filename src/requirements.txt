@@ -12,6 +12,7 @@ celery==5.5.3
 certifi==2025.10.5
 cffi==2.0.0
 cfgv==3.4.0
+clamd==1.0.2
 click==8.3.0
 click-didyoumean==0.3.1
 click-plugins==1.1.1.2
