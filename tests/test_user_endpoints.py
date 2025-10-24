@@ -15,7 +15,7 @@ class TestGetCurrentUser:
         client: AsyncClient,
         auth_headers_regular: dict,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест получения данных текущего авторизованного пользователя."""
         response = await client.get(
             '/users/me',
@@ -32,7 +32,7 @@ class TestGetCurrentUser:
     async def test_get_current_user_unauthorized(
         self,
         client: AsyncClient,
-    ):
+    ) -> None:
         """Тест получения данных без авторизации."""
         response = await client.get('/users/me')
         assert response.status_code == 401
@@ -48,7 +48,7 @@ class TestUpdateCurrentUser:
         auth_headers_regular: dict,
         regular_user: User,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест обновления username текущего пользователя."""
         update_data = {'username': 'updatedname'}
         response = await client.patch(
@@ -72,7 +72,7 @@ class TestUpdateCurrentUser:
         auth_headers_regular: dict,
         regular_user: User,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест обновления email текущего пользователя."""
         update_data = {'email': 'newemail@example.com'}
         response = await client.patch(
@@ -90,7 +90,7 @@ class TestUpdateCurrentUser:
         self,
         client: AsyncClient,
         auth_headers_regular: dict,
-    ):
+    ) -> None:
         """Тест обновления пароля текущего пользователя."""
         update_data = {'password': 'NewPassword123'}
         response = await client.patch(
@@ -117,7 +117,7 @@ class TestUpdateCurrentUser:
         client: AsyncClient,
         auth_headers_regular: dict,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест обновления email на существующий."""
         update_data = {'email': manager_user.email}
         response = await client.patch(
@@ -135,7 +135,7 @@ class TestUpdateCurrentUser:
         client: AsyncClient,
         auth_headers_regular: dict,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест обновления username на существующий."""
         update_data = {'username': manager_user.username}
         response = await client.patch(
@@ -151,7 +151,7 @@ class TestUpdateCurrentUser:
     async def test_update_current_user_unauthorized(
         self,
         client: AsyncClient,
-    ):
+    ) -> None:
         """Тест обновления без авторизации."""
         update_data = {'username': 'newname'}
         response = await client.patch('/users/me', json=update_data)
@@ -170,7 +170,7 @@ class TestGetAllUsers:
         regular_user: User,
         manager_user: User,
         admin_user: User,
-    ):
+    ) -> None:
         """Тест получения всех пользователей администратором."""
         response = await client.get(
             '/users',
@@ -190,7 +190,7 @@ class TestGetAllUsers:
         self,
         client: AsyncClient,
         auth_headers_manager: dict,
-    ):
+    ) -> None:
         """Тест получения всех пользователей менеджером."""
         response = await client.get(
             '/users',
@@ -204,7 +204,7 @@ class TestGetAllUsers:
         self,
         client: AsyncClient,
         auth_headers_regular: dict,
-    ):
+    ) -> None:
         """Тест - обычный пользователь не может получить список."""
         response = await client.get(
             '/users',
@@ -217,7 +217,7 @@ class TestGetAllUsers:
     async def test_get_all_users_unauthorized(
         self,
         client: AsyncClient,
-    ):
+    ) -> None:
         """Тест получения списка без авторизации."""
         response = await client.get('/users')
 
@@ -228,7 +228,7 @@ class TestGetAllUsers:
         self,
         client: AsyncClient,
         auth_headers_admin: dict,
-    ):
+    ) -> None:
         """Тест пагинации списка пользователей."""
         response = await client.get(
             '/users?skip=0&limit=2',
@@ -249,7 +249,7 @@ class TestGetUserById:
         client: AsyncClient,
         auth_headers_admin: dict,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест получения пользователя по ID администратором."""
         response = await client.get(
             f'/users/{regular_user.id}',
@@ -267,7 +267,7 @@ class TestGetUserById:
         client: AsyncClient,
         auth_headers_manager: dict,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест получения пользователя по ID менеджером."""
         response = await client.get(
             f'/users/{regular_user.id}',
@@ -282,7 +282,7 @@ class TestGetUserById:
         client: AsyncClient,
         auth_headers_regular: dict,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест - обычный пользователь не может получить другого."""
         response = await client.get(
             f'/users/{manager_user.id}',
@@ -296,7 +296,7 @@ class TestGetUserById:
         self,
         client: AsyncClient,
         auth_headers_admin: dict,
-    ):
+    ) -> None:
         """Тест получения несуществующего пользователя."""
         response = await client.get(
             '/users/99999',
@@ -316,7 +316,7 @@ class TestUpdateUserById:
         auth_headers_admin: dict,
         regular_user: User,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест обновления пользователя администратором."""
         update_data = {'username': 'adminupdated'}
         response = await client.patch(
@@ -340,7 +340,7 @@ class TestUpdateUserById:
         auth_headers_admin: dict,
         regular_user: User,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест обновления роли пользователя администратором."""
         update_data = {'role': UserRole.MANAGER}
         response = await client.patch(
@@ -363,7 +363,7 @@ class TestUpdateUserById:
         client: AsyncClient,
         auth_headers_manager: dict,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест обновления пользователя менеджером."""
         update_data = {'username': 'managerupdated'}
         response = await client.patch(
@@ -382,7 +382,7 @@ class TestUpdateUserById:
         client: AsyncClient,
         auth_headers_regular: dict,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест - обычный пользователь не может обновлять других."""
         update_data = {'username': 'hacked'}
         response = await client.patch(
@@ -398,7 +398,7 @@ class TestUpdateUserById:
         self,
         client: AsyncClient,
         auth_headers_admin: dict,
-    ):
+    ) -> None:
         """Тест обновления несуществующего пользователя."""
         update_data = {'username': 'newname'}
         response = await client.patch(
@@ -416,7 +416,7 @@ class TestUpdateUserById:
         auth_headers_admin: dict,
         regular_user: User,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест обновления на существующий email."""
         update_data = {'email': manager_user.email}
         response = await client.patch(
@@ -434,7 +434,7 @@ class TestUpdateUserById:
         client: AsyncClient,
         auth_headers_admin: dict,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест обновления пользователя с тем же email (должно работать)."""
         update_data = {
             'email': regular_user.email,
@@ -462,7 +462,7 @@ class TestDeleteUser:
         auth_headers_admin: dict,
         regular_user: User,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест деактивации пользователя администратором."""
         response = await client.delete(
             f'/users/{regular_user.id}',
@@ -481,7 +481,7 @@ class TestDeleteUser:
         client: AsyncClient,
         auth_headers_manager: dict,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест - менеджер не может деактивировать пользователей."""
         response = await client.delete(
             f'/users/{regular_user.id}',
@@ -496,7 +496,7 @@ class TestDeleteUser:
         client: AsyncClient,
         auth_headers_regular: dict,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест - обычный пользователь не может деактивировать других."""
         response = await client.delete(
             f'/users/{manager_user.id}',
@@ -511,7 +511,7 @@ class TestDeleteUser:
         client: AsyncClient,
         auth_headers_admin: dict,
         admin_user: User,
-    ):
+    ) -> None:
         """Тест - администратор не может деактивировать сам себя."""
         response = await client.delete(
             f'/users/{admin_user.id}',
@@ -526,7 +526,7 @@ class TestDeleteUser:
         self,
         client: AsyncClient,
         auth_headers_admin: dict,
-    ):
+    ) -> None:
         """Тест деактивации несуществующего пользователя."""
         response = await client.delete(
             '/users/99999',
@@ -545,7 +545,7 @@ class TestApiValidators:
         client: AsyncClient,
         auth_headers_admin: dict,
         admin_user: User,
-    ):
+    ) -> None:
         """Тест валидатора self-deletion."""
         response = await client.delete(
             f'/users/{admin_user.id}',
@@ -559,7 +559,7 @@ class TestApiValidators:
         self,
         client: AsyncClient,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации уникальности email при создании."""
         user_data = {
             'username': 'newuser',
@@ -575,7 +575,7 @@ class TestApiValidators:
         self,
         client: AsyncClient,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации уникальности username при создании."""
         user_data = {
             'username': regular_user.username,
@@ -591,7 +591,7 @@ class TestApiValidators:
         self,
         client: AsyncClient,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест валидации уникальности телефона при создании."""
         user_data = {
             'username': 'newuser',
@@ -612,7 +612,7 @@ class TestComplexScenarios:
         client: AsyncClient,
         auth_headers_admin: dict,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест полного жизненного цикла пользователя."""
         # 1. Создание
         user_data = {
@@ -661,7 +661,7 @@ class TestComplexScenarios:
         client: AsyncClient,
         auth_headers_regular: dict,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест предотвращения повышения роли обычным пользователем."""
         # Пытаемся обновить свою роль на админа
         update_data = {'role': UserRole.ADMIN}
@@ -681,7 +681,7 @@ class TestComplexScenarios:
         client: AsyncClient,
         auth_headers_admin: dict,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест одновременного обновления одного пользователя."""
         update_data_1 = {'username': 'update1'}
         update_data_2 = {'email': 'update2@example.com'}

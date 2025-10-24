@@ -1,6 +1,6 @@
 import traceback
 from datetime import datetime, timezone
-from typing import AsyncGenerator, Optional
+from typing import AsyncGenerator, Never, Optional
 
 from fastapi import HTTPException, status
 from sqlalchemy import Boolean, Column, DateTime, Integer
@@ -29,8 +29,8 @@ def utcnow() -> datetime:
 
 class PreBase:
     @declared_attr
-    def __tablename__(cls):
-        return cls.__name__.lower()
+    def __tablename__(self):
+        return self.__name__.lower()
 
     id = Column(Integer, primary_key=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -63,7 +63,7 @@ class DatabaseSessionManager:
     логирует операции и предоставляет понятные HTTP ошибки.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.session: Optional[AsyncSession] = None
         self._logger = None
 
@@ -114,7 +114,7 @@ class DatabaseSessionManager:
             await self.session.close()
             self.logger.debug('Сессия БД закрыта')
 
-    def _handle_database_error(self, exc_type, exc_val, exc_tb):
+    def _handle_database_error(self, exc_type, exc_val, exc_tb) -> Never:
         """Обрабатывает ошибки БД и преобразует их в HTTP исключения."""
         error_traceback = traceback.format_exception(
             exc_type, exc_val, exc_tb,

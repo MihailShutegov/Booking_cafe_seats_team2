@@ -33,5 +33,5 @@ class Action(Base):
         cascade='save-update, merge',
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f'Action №{self.id}.'

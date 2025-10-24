@@ -23,19 +23,19 @@ async def cache_get_response(
     cached_data = await redis_service.get(cache_key)
     if cached_data is not None:
         logger.info(
-            f'⚡ КЕШ HIT: данные загружены из кеша для ключа: {cache_key}'
+            f'⚡ КЕШ HIT: данные загружены из кеша для ключа: {cache_key}',
         )
         return cached_data
 
     logger.info(
         f'💾 КЕШ MISS: данные не найдены в кеше, '
-        f'загружаем из БД для ключа: {cache_key}'
+        f'загружаем из БД для ключа: {cache_key}',
     )
 
     # Получаем данные из функции
     try:
         logger.debug(
-            f'🔄 ЗАГРУЗКА ИЗ БД: выполняется функция для ключа: {cache_key}'
+            f'🔄 ЗАГРУЗКА ИЗ БД: выполняется функция для ключа: {cache_key}',
         )
         if inspect.iscoroutinefunction(data_func):
             # Если это асинхронная функция
@@ -48,19 +48,19 @@ async def cache_get_response(
             data = data_func()
         logger.debug(
             f'✅ БД ЗАГРУЗКА: данные успешно загружены '
-            f'из БД для ключа: {cache_key}'
+            f'из БД для ключа: {cache_key}',
         )
     except Exception as e:
         logger.error(
             f'❌ ОШИБКА БД: ошибка при загрузке данных '
-            f'из БД для ключа {cache_key}: {e}'
+            f'из БД для ключа {cache_key}: {e}',
         )
         raise
 
     # Сохраняем в кеш
     logger.debug(
         f'💾 СОХРАНЕНИЕ В КЕШ: сохраняем данные в кеш для ключа: '
-        f'{cache_key} (TTL: {ttl}s)'
+        f'{cache_key} (TTL: {ttl}s)',
     )
     await redis_service.set(cache_key, data, ttl=ttl)
 
@@ -75,12 +75,12 @@ async def invalidate_cache(prefix: str) -> None:
     """
     pattern = f'{prefix}:*'
     logger.info(
-        f'🗑️ ИНВАЛИДАЦИЯ КЕША: начинаем очистку кеша по паттерну: {pattern}'
+        f'🗑️ ИНВАЛИДАЦИЯ КЕША: начинаем очистку кеша по паттерну: {pattern}',
     )
     success = await redis_service.delete_pattern(pattern)
     if success:
         logger.info(
-            f'✅ КЕШ ИНВАЛИДИРОВАН: кеш успешно очищен для паттерна: {pattern}'
+            f'✅ КЕШ ИНВАЛИДИРОВАН: кеш успешно очищен для паттерна: {pattern}',
         )
     else:
         logger.warning(
@@ -97,13 +97,13 @@ async def invalidate_multiple_cache(*prefixes: str) -> None:
     """
     logger.info(
         f'🗑️ МАССОВАЯ ИНВАЛИДАЦИЯ: '
-        f'начинаем очистку кеша для префиксов: {prefixes}'
+        f'начинаем очистку кеша для префиксов: {prefixes}',
     )
     for prefix in prefixes:
         await invalidate_cache(prefix)
     logger.info(
         f'✅ МАССОВАЯ ИНВАЛИДАЦИЯ ЗАВЕРШЕНА: '
-        f'очистка кеша для префиксов {prefixes} завершена'
+        f'очистка кеша для префиксов {prefixes} завершена',
     )
 
 

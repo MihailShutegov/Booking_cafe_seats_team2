@@ -10,7 +10,7 @@ from app.core.config import settings
 class LoggerConfig:
     """Logger configuration class."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize logger configuration."""
         self._setup_logger()
 

@@ -45,12 +45,11 @@ class CRUDCafes(CRUDBase):
         managers: List[int],
         session: AsyncSession,
     ):
-        db_users = (
+        return (
                 await session.scalars(
                     select(User).where(User.id.in_(managers)),
                 )
             ).all()
-        return db_users
 
     async def check_manager_access(
         self,

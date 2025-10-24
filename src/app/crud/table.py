@@ -1,4 +1,5 @@
 from typing import List, Optional
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -38,7 +39,7 @@ class CRUDTable(CRUDBase):
         # Используем set для удаления дубликатов ID перед запросом
         unique_ids = list(set(db_obj_ids))
         result = await session.execute(
-            select(self.model).where(self.model.id.in_(unique_ids))
+            select(self.model).where(self.model.id.in_(unique_ids)),
         )
         return result.scalars().all()
 

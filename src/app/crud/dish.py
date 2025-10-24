@@ -22,12 +22,12 @@ class CRUDDish(CRUDBase):
     ) -> List[Dish]:
         """Получить активные блюда, возможно отфильтрованные по cafe_id."""
         query = select(self.model).where(
-            self.model.is_active.is_(True)
+            self.model.is_active.is_(True),
         ).options(selectinload(self.model.cafes))
 
         if cafe_id is not None:
             query = query.join(self.model.cafes).where(
-                self.model.cafes.any(id=cafe_id)
+                self.model.cafes.any(id=cafe_id),
             )
 
         result = await session.execute(query)
@@ -40,12 +40,12 @@ class CRUDDish(CRUDBase):
     ) -> List[Dish]:
         """Получить все блюда, возможно отфильтрованные по cafe_id."""
         query = select(self.model).options(
-            selectinload(self.model.cafes)
+            selectinload(self.model.cafes),
         )
 
         if cafe_id is not None:
             query = query.join(self.model.cafes).where(
-                self.model.cafes.any(id=cafe_id)
+                self.model.cafes.any(id=cafe_id),
             )
 
         result = await session.execute(query)
@@ -60,7 +60,7 @@ class CRUDDish(CRUDBase):
         result = await session.execute(
             select(self.model)
             .where(self.model.id == obj_id)
-            .options(selectinload(self.model.cafes))
+            .options(selectinload(self.model.cafes)),
         )
         return result.scalar_one_or_none()
 

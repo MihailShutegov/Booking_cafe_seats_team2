@@ -2,7 +2,7 @@ from datetime import time
 from typing import List, Optional
 
 from fastapi.encoders import jsonable_encoder
-from sqlalchemy import true, select
+from sqlalchemy import select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -19,7 +19,7 @@ class CRUDTimeslot(CRUDBase):
             session: AsyncSession,
             user: User,
             cafe_id: int,
-            show_all: bool
+            show_all: bool,
     ) -> List[TimeSlot]:
         """Получение списка слотов с привязкой к ID кафе."""
         query = select(TimeSlot).where(
@@ -34,7 +34,7 @@ class CRUDTimeslot(CRUDBase):
             session: AsyncSession,
             user: User,
             slot_id: int,
-            show_all: bool
+            show_all: bool,
     ) -> TimeSlot:
         """Получение слота по ID."""
         query = select(TimeSlot).where(
@@ -66,8 +66,7 @@ class CRUDTimeslot(CRUDBase):
         obj_in,
         session: AsyncSession,
     ):
-        """
-        Обновляет объект TimeSlot.
+        """Обновляет объект TimeSlot.
         Возвращает измененный объект с загрузкой данных о связанном Cafe.
         """
         obj_data = jsonable_encoder(db_obj)
@@ -84,13 +83,12 @@ class CRUDTimeslot(CRUDBase):
     async def get_cafe_by_id(
             self,
             session: AsyncSession,
-            cafe_id: int
+            cafe_id: int,
     ) -> Cafe:
-        """Получение объекта Cafe по ID"""
+        """Получение объекта Cafe по ID."""
         query = select(Cafe).where(Cafe.id == cafe_id)
         result = await session.execute(query)
-        cafe = result.scalars().first()
-        return cafe
+        return result.scalars().first()
 
     async def get_overlaped_slots(
             self,
@@ -98,14 +96,14 @@ class CRUDTimeslot(CRUDBase):
             cafe_id: int,
             start_time: time,
             end_time: time,
-            exclude_slot_id: Optional[int] = None
+            exclude_slot_id: Optional[int] = None,
     ) -> List[TimeSlot]:
         """Получение списка слотов с пересечениями с вводными данными."""
         query = select(TimeSlot).where(
             TimeSlot.cafe_id == cafe_id,
             TimeSlot.is_active == true(),
             TimeSlot.start_time < end_time,
-            TimeSlot.end_time > start_time
+            TimeSlot.end_time > start_time,
         )
         if exclude_slot_id is not None:
             query = query.where(TimeSlot.id != exclude_slot_id)

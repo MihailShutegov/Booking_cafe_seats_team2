@@ -15,7 +15,7 @@ from app.models.user import User
 class LoggingMiddleware(BaseHTTPMiddleware):
     """Middleware для логирования HTTP запросов."""
 
-    def __init__(self, app):
+    def __init__(self, app) -> None:
         super().__init__(app)
         self.logger = get_logger('http_requests')
 

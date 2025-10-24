@@ -1,7 +1,8 @@
 """Тесты для API эндпоинтов Временных слотов."""
 
-import pytest
 from datetime import time
+
+import pytest
 from httpx import AsyncClient
 
 from app.core.constants import Constants
@@ -10,7 +11,7 @@ from app.models.time_slot import TimeSlot
 
 
 class TestTimeSlotEndpoints:
-    """Тесты для API эндпоинтов TimeSlot"""
+    """Тесты для API эндпоинтов TimeSlot."""
 
     @pytest.mark.asyncio
     async def test_create_timeslot(
@@ -24,12 +25,12 @@ class TestTimeSlotEndpoints:
             'start_time': '13:00:00',
             'end_time': '14:00:00',
             'description': 'timeslot description',
-            'cafe_id': test_cafe.id
+            'cafe_id': test_cafe.id,
         }
         response = await client.post(
             f'/cafe/{test_cafe.id}/time_slots',
             json=timeslot_data,
-            headers=auth_headers_admin
+            headers=auth_headers_admin,
         )
         data = response.json()
         assert response.status_code == Constants.HTTP_200_OK
@@ -42,18 +43,18 @@ class TestTimeSlotEndpoints:
     async def test_create_timeslot_unauthorized(
         self,
         client: AsyncClient,
-        test_cafe: Cafe
+        test_cafe: Cafe,
     ) -> None:
         """Тест создания временного слота без авторизации."""
         timeslot_data = {
             'start_time': '13:00:00',
             'end_time': '14:00:00',
             'description': 'timeslot description',
-            'cafe_id': test_cafe.id
+            'cafe_id': test_cafe.id,
         }
         response = await client.post(
             f'/cafe/{test_cafe.id}/time_slots',
-            json=timeslot_data
+            json=timeslot_data,
         )
         assert response.status_code == Constants.HTTP_401_UNAUTHORIZED
 
@@ -63,19 +64,19 @@ class TestTimeSlotEndpoints:
         client: AsyncClient,
         auth_headers_admin: dict[str, str],
         test_cafe: Cafe,
-        test_timeslot: TimeSlot
+        test_timeslot: TimeSlot,
     ) -> None:
         """Тест невозможности создания слота пересекающегося с другим."""
         timeslot_data = {
             'start_time': '11:00:00',
             'end_time': '12:30:00',
             'description': 'overlooped timeslot description',
-            'cafe_id': test_cafe.id
+            'cafe_id': test_cafe.id,
         }
         response = await client.post(
             f'/cafe/{test_cafe.id}/time_slots',
             json=timeslot_data,
-            headers=auth_headers_admin
+            headers=auth_headers_admin,
         )
         assert response.status_code == Constants.HTTP_422_UNPROCESSABLE_ENTITY
 
@@ -85,12 +86,12 @@ class TestTimeSlotEndpoints:
         client: AsyncClient,
         test_timeslot: TimeSlot,
         test_cafe: Cafe,
-        auth_headers_regular: dict[str, str]
+        auth_headers_regular: dict[str, str],
     ) -> None:
         """Тест получения слота авторизованным пользователем через API."""
         response = await client.get(
             f'/cafe/{test_cafe.id}/time_slots/{test_timeslot.id}',
-            headers=auth_headers_regular
+            headers=auth_headers_regular,
         )
         assert response.status_code == Constants.HTTP_200_OK
         data = response.json()
@@ -119,12 +120,12 @@ class TestTimeSlotEndpoints:
         client: AsyncClient,
         auth_headers_regular: dict[str, str],
         test_timeslot: TimeSlot,
-        test_cafe: Cafe
+        test_cafe: Cafe,
     ) -> None:
         """Тест получения списка слотов времени для обычного пользователя."""
         response = await client.get(
             f'/cafe/{test_cafe.id}/time_slots',
-            headers=auth_headers_regular
+            headers=auth_headers_regular,
         )
         assert response.status_code == Constants.HTTP_200_OK
         data = response.json()
@@ -137,7 +138,7 @@ class TestTimeSlotEndpoints:
         client: AsyncClient,
         test_cafe: Cafe,
         test_timeslot: TimeSlot,
-        auth_headers_admin: dict[str, str]
+        auth_headers_admin: dict[str, str],
     ) -> None:
         """Тест обновления слота времени через API."""
         update_data = {
@@ -146,7 +147,7 @@ class TestTimeSlotEndpoints:
         response = await client.patch(
             f'/cafe/{test_cafe.id}/time_slots/{test_timeslot.id}',
             json=update_data,
-            headers=auth_headers_admin
+            headers=auth_headers_admin,
         )
         assert response.status_code == Constants.HTTP_200_OK
         data = response.json()
@@ -159,7 +160,7 @@ class TestTimeSlotEndpoints:
         test_cafe: Cafe,
         test_timeslot: TimeSlot,
         test_timeslot_for_overloop_check: TimeSlot,
-        auth_headers_admin: dict[str, str]
+        auth_headers_admin: dict[str, str],
     ) -> None:
         """Тест обновления слота с недопустимым новым временем через API."""
         update_data = {
@@ -168,7 +169,7 @@ class TestTimeSlotEndpoints:
         response = await client.patch(
             f'/cafe/{test_cafe.id}/time_slots/{test_timeslot.id}',
             json=update_data,
-            headers=auth_headers_admin
+            headers=auth_headers_admin,
         )
         assert response.status_code == Constants.HTTP_422_UNPROCESSABLE_ENTITY
         assert test_timeslot.end_time == time(13, 0)

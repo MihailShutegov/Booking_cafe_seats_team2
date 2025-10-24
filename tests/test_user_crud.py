@@ -15,7 +15,7 @@ class TestUserCRUDRead:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест получения пользователя по ID."""
         user = await user_crud.get(regular_user.id, db_session)
         assert user is not None
@@ -27,7 +27,7 @@ class TestUserCRUDRead:
     async def test_get_nonexistent_user(
         self,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест получения несуществующего пользователя."""
         user = await user_crud.get(99999, db_session)
         assert user is None
@@ -37,9 +37,8 @@ class TestUserCRUDRead:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест - неактивный пользователь не возвращается через get."""
-
         # Деактивируем пользователя
         regular_user.is_active = False
         db_session.add(regular_user)
@@ -53,9 +52,8 @@ class TestUserCRUDRead:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест получения неактивного через get_including_inactive."""
-
         # Деактивируем пользователя
         regular_user.is_active = False
         db_session.add(regular_user)
@@ -73,7 +71,7 @@ class TestUserCRUDRead:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест получения пользователя по email."""
         user = await user_crud.get_by_email(regular_user.email, db_session)
         assert user is not None
@@ -84,7 +82,7 @@ class TestUserCRUDRead:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест получения пользователя по username."""
         user = await user_crud.get_by_username(
             regular_user.username,
@@ -98,9 +96,8 @@ class TestUserCRUDRead:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест получения по email через get_by_email_or_phone."""
-
         user = await user_crud.get_by_email_or_phone(
             regular_user.email,
             db_session,
@@ -113,7 +110,7 @@ class TestUserCRUDRead:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест получения по phone через get_by_email_or_phone."""
         user = await user_crud.get_by_email_or_phone(
             regular_user.phone,
@@ -129,7 +126,7 @@ class TestUserCRUDRead:
         regular_user: User,
         manager_user: User,
         admin_user: User,
-    ):
+    ) -> None:
         """Тест получения списка пользователей."""
         users = await user_crud.get_multi(db_session)
         assert len(users) >= 3
@@ -144,9 +141,8 @@ class TestUserCRUDRead:
         db_session: AsyncSession,
         regular_user: User,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест - get_multi исключает неактивных."""
-
         # Деактивируем одного пользователя
         manager_user.is_active = False
         db_session.add(manager_user)
@@ -163,7 +159,7 @@ class TestUserCRUDRead:
         db_session: AsyncSession,
         regular_user: User,
         manager_user: User,
-    ):
+    ) -> None:
         """Тест получения всех пользователей включая неактивных."""
         # Деактивируем одного пользователя
         manager_user.is_active = False
@@ -182,7 +178,7 @@ class TestUserCRUDRead:
         regular_user: User,
         manager_user: User,
         admin_user: User,
-    ):
+    ) -> None:
         """Тест получения пользователей по роли."""
         managers = await user_crud.get_by_role(UserRole.MANAGER, db_session)
         assert len(managers) >= 1
@@ -201,7 +197,7 @@ class TestUserCRUDCreate:
         self,
         db_session: AsyncSession,
         user_manager,
-    ):
+    ) -> None:
         """Тест создания пользователя."""
         user_data = UserCreateByAdmin(
             username='newuser',
@@ -228,7 +224,7 @@ class TestUserCRUDCreate:
         self,
         db_session: AsyncSession,
         user_manager,
-    ):
+    ) -> None:
         """Тест создания пользователя только с телефоном."""
         user_data = UserCreateByAdmin(
             username='phoneuser',
@@ -251,7 +247,7 @@ class TestUserCRUDCreate:
         self,
         db_session: AsyncSession,
         user_manager,
-    ):
+    ) -> None:
         """Тест создания пользователя с ролью менеджера."""
         user_data = UserCreateByAdmin(
             username='newmanager',
@@ -278,7 +274,7 @@ class TestUserCRUDUpdate:
         db_session: AsyncSession,
         regular_user: User,
         user_manager,
-    ):
+    ) -> None:
         """Тест обновления username пользователя."""
         update_data = UserUpdate(username='updatedusername')
 
@@ -299,7 +295,7 @@ class TestUserCRUDUpdate:
         db_session: AsyncSession,
         regular_user: User,
         user_manager,
-    ):
+    ) -> None:
         """Тест обновления email пользователя."""
         update_data = UserUpdate(email='updated@example.com')
 
@@ -319,7 +315,7 @@ class TestUserCRUDUpdate:
         db_session: AsyncSession,
         regular_user: User,
         user_manager,
-    ):
+    ) -> None:
         """Тест обновления пароля пользователя."""
         old_hash = regular_user.hashed_password
         update_data = UserUpdate(password='NewPassword123')
@@ -345,7 +341,7 @@ class TestUserCRUDUpdate:
         db_session: AsyncSession,
         regular_user: User,
         user_manager,
-    ):
+    ) -> None:
         """Тест обновления роли пользователя."""
         update_data = UserUpdateRole(role=UserRole.MANAGER)
 
@@ -364,7 +360,7 @@ class TestUserCRUDUpdate:
         self,
         db_session: AsyncSession,
         user_manager,
-    ):
+    ) -> None:
         """Тест обновления несуществующего пользователя."""
         update_data = UserUpdate(username='newname')
 
@@ -386,7 +382,7 @@ class TestUserCRUDDelete:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест деактивации пользователя."""
         deactivated = await user_crud.deactivate(
             regular_user.id,
@@ -404,7 +400,7 @@ class TestUserCRUDDelete:
     async def test_deactivate_nonexistent_user(
         self,
         db_session: AsyncSession,
-    ):
+    ) -> None:
         """Тест деактивации несуществующего пользователя."""
         result = await user_crud.deactivate(99999, db_session)
         assert result is None
@@ -414,7 +410,7 @@ class TestUserCRUDDelete:
         self,
         db_session: AsyncSession,
         regular_user: User,
-    ):
+    ) -> None:
         """Тест алиаса soft_delete для deactivate."""
         result = await user_crud.soft_delete(
             regular_user.id,

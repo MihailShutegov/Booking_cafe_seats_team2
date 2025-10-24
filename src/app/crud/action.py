@@ -26,7 +26,7 @@ class CRUDAction(CRUDBase):
         result = await session.execute(
             select(self.model)
             .where(self.model.id == obj_id)
-            .options(selectinload(self.model.cafes))
+            .options(selectinload(self.model.cafes)),
         )
         return result.scalar_one_or_none()
 
@@ -37,7 +37,7 @@ class CRUDAction(CRUDBase):
     ) -> Optional[Action]:
         """Получить акцию по photo_id."""
         result = await session.execute(
-            select(self.model).where(self.model.photo_id == photo_id)
+            select(self.model).where(self.model.photo_id == photo_id),
         )
         return result.scalar_one_or_none()
 
@@ -56,7 +56,7 @@ class CRUDAction(CRUDBase):
         # Загружаем кафе по ID
         if cafes_ids:
             cafes_result = await session.execute(
-                select(Cafe).where(Cafe.id.in_(cafes_ids))
+                select(Cafe).where(Cafe.id.in_(cafes_ids)),
             )
             cafes = cafes_result.scalars().all()
             db_obj.cafes = list(cafes)
@@ -86,7 +86,7 @@ class CRUDAction(CRUDBase):
         # Обновляем связь с кафе, если передан cafes_id
         if cafes_ids is not None:
             cafes_result = await session.execute(
-                select(Cafe).where(Cafe.id.in_(cafes_ids))
+                select(Cafe).where(Cafe.id.in_(cafes_ids)),
             )
             cafes = cafes_result.scalars().all()
             db_obj.cafes = list(cafes)

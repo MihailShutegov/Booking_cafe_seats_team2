@@ -85,5 +85,5 @@ class Cafe(Base):
         lazy='selectin',
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f'Cafe {self.name}.'

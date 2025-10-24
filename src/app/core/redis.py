@@ -89,28 +89,27 @@ class RedisService:
         """Получить значение по ключу."""
         if not self.redis:
             logger.debug(
-                f'Redis не подключен, пропускаем кеш для ключа: {key}'
+                f'Redis не подключен, пропускаем кеш для ключа: {key}',
             )
             return None
 
         try:
             logger.debug(
-                f'Попытка получить данные из кеша по ключу: {key}'
+                f'Попытка получить данные из кеша по ключу: {key}',
             )
             value = await self.redis.get(key)
             if value:
                 logger.info(
-                    f'✅ КЕШ ПОПАДАНИЕ: данные найдены в кеше для ключа: {key}'
+                    f'✅ КЕШ ПОПАДАНИЕ: данные найдены в кеше для ключа: {key}',
                 )
                 return self._deserialize_value(value)
-            else:
-                logger.debug(
-                    f'❌ КЕШ ПРОМАХ: данные не найдены в кеше для ключа: {key}'
-                )
-                return None
+            logger.debug(
+                f'❌ КЕШ ПРОМАХ: данные не найдены в кеше для ключа: {key}',
+            )
+            return None
         except Exception as e:
             logger.error(
-                f'Ошибка получения из Redis для ключа {key}: {e}'
+                f'Ошибка получения из Redis для ключа {key}: {e}',
             )
             return None
 
@@ -123,7 +122,7 @@ class RedisService:
         """Установить значение по ключу."""
         if not self.redis:
             logger.debug(
-                f'Redis не подключен, пропускаем сохранение для ключа: {key}'
+                f'Redis не подключен, пропускаем сохранение для ключа: {key}',
             )
             return False
 
@@ -132,17 +131,17 @@ class RedisService:
                 ttl = settings.redis_cache_ttl
 
             logger.debug(
-                f'Сохранение данных в кеш для ключа: {key} (TTL: {ttl}s)'
+                f'Сохранение данных в кеш для ключа: {key} (TTL: {ttl}s)',
             )
             serialized_value = self._serialize_value(value)
             await self.redis.set(key, serialized_value, ex=ttl)
             logger.info(
-                f'💾 КЕШ СОХРАНЕН: данные сохранены в кеш для ключа: {key}'
+                f'💾 КЕШ СОХРАНЕН: данные сохранены в кеш для ключа: {key}',
             )
             return True
         except Exception as e:
             logger.error(
-                f'Ошибка записи в Redis для ключа {key}: {e}'
+                f'Ошибка записи в Redis для ключа {key}: {e}',
             )
             return False
 
@@ -150,7 +149,7 @@ class RedisService:
         """Удалить значение по ключу."""
         if not self.redis:
             logger.debug(
-                f'Redis не подключен, пропускаем удаление ключа: {key}'
+                f'Redis не подключен, пропускаем удаление ключа: {key}',
             )
             return False
 
@@ -161,7 +160,7 @@ class RedisService:
             return True
         except Exception as e:
             logger.error(
-                f'Ошибка удаления из Redis для ключа {key}: {e}'
+                f'Ошибка удаления из Redis для ключа {key}: {e}',
             )
             return False
 
@@ -169,7 +168,7 @@ class RedisService:
         """Удалить все ключи по шаблону."""
         if not self.redis:
             logger.debug(
-                f'Redis не подключен, пропускаем удаление: {pattern}'
+                f'Redis не подключен, пропускаем удаление: {pattern}',
             )
             return False
 
@@ -179,18 +178,18 @@ class RedisService:
             if keys:
                 logger.info(
                     f'🗑️ КЕШ ОЧИСТКА: найдено {len(keys)} '
-                    f'ключей по шаблону {pattern}'
+                    f'ключей по шаблону {pattern}',
                 )
                 await self.redis.delete(*keys)
                 logger.info(f'✅ КЕШ ОЧИЩЕН: удалено {len(keys)} ключей')
             else:
                 logger.debug(
-                    f'❌ КЕШ ПУСТ: ключи по шаблону {pattern} не найдены'
+                    f'❌ КЕШ ПУСТ: ключи по шаблону {pattern} не найдены',
                 )
             return True
         except Exception as e:
             logger.error(
-                f'Ошибка удаления по шаблону {pattern}: {e}'
+                f'Ошибка удаления по шаблону {pattern}: {e}',
             )
             return False
 

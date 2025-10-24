@@ -10,7 +10,7 @@ from app.logging.logger import get_logger
 class ErrorHandler:
     """Класс для обработки и логирования ошибок."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.logger = get_logger('error_handler')
 
     async def handle_http_exception(

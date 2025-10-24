@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 class CRUDBase:
     """Базовый CRUD класс для всех моделей проекта."""
 
-    def __init__(self, model):
+    def __init__(self, model) -> None:
         self.model = model
 
     async def get(

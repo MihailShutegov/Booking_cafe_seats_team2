@@ -1,8 +1,8 @@
 """Тесты для Pydantic схем для ременных слотов."""
 
-import pytest
 from datetime import time
 
+import pytest
 from pydantic import ValidationError
 
 from app.schemas.timeslot import TimeSlotCreate, TimeSlotUpdate
@@ -26,11 +26,11 @@ class TestTimeSlotSchemas:
         assert timeslot.end_time == time(14, 0, 0)
 
     @pytest.mark.parametrize('missing_field', [
-        'start_time', 'end_time', 'description', 'cafe_id'
+        'start_time', 'end_time', 'description', 'cafe_id',
     ])
     def test_timeslot_create_with_missing_field(
         self,
-        missing_field: str
+        missing_field: str,
     ) -> None:
         """Тест отсутствия обязательных полей при создании слота."""
         valid_data = {
@@ -46,7 +46,7 @@ class TestTimeSlotSchemas:
 
     @pytest.mark.parametrize('field', [
         {'description': 'Новое писание слота'},
-        {'cafe_id': 2}
+        {'cafe_id': 2},
     ])
     def test_timeslot_update_partial(self, field: dict) -> None:
         """Тест частичного обновления слота времени."""
@@ -56,7 +56,7 @@ class TestTimeSlotSchemas:
 
     @pytest.mark.parametrize('invalid_field', [
         ('start_time', '16:00:00'),
-        ('cafe_id', -4)
+        ('cafe_id', -4),
     ])
     def test_invalid_time_data(self, invalid_field: tuple) -> None:
         """Тест не корректных данных."""

@@ -6,11 +6,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.utils import update_user
 from app.api.validators import (
     validate_not_self_deletion,
     validate_user_uniqueness,
 )
-from app.api.utils import update_user
 from app.core.constants import Constants, Descriptions, Messages
 from app.core.db import get_async_session
 from app.core.user import (
@@ -152,7 +152,7 @@ async def update_current_user(
     current: User = Depends(current_user),
 ) -> UserRead:
     """Обновить данные текущего пользователя."""
-    updated_user = await update_user(
+    return await update_user(
         current.id,
         user_update,
         session,
@@ -160,7 +160,6 @@ async def update_current_user(
         current,  # пользователь, которого обновляем (сам себя)
         current,  # кто выполняет обновление (тот же пользователь)
     )
-    return updated_user
 
 
 @router.get(
@@ -299,10 +298,10 @@ async def update_user_by_id(
         logger.warning(
             f'ROLE CHANGE: User {current.id} ({current.username}) '
             f'changed role of user {id} ({target_user.username}) '
-            f'from {target_user.role} to {user_update.role}'
+            f'from {target_user.role} to {user_update.role}',
         )
 
-    updated_user = await update_user(
+    return await update_user(
         id,
         user_update,
         session,
@@ -310,7 +309,6 @@ async def update_user_by_id(
         target_user,  # пользователь, которого обновляем
         current,  # кто выполняет обновление (админ/менеджер)
     )
-    return updated_user
 
 
 @router.delete(
@@ -325,7 +323,7 @@ async def deactivate_user_by_id(
     id: int,
     session: AsyncSession = Depends(get_async_session),
     admin: User = Depends(current_administrator),
-):
+) -> None:
     """Деактивировать пользователя по ID.
 
     Устанавливает is_active=False (мягкое удаление).

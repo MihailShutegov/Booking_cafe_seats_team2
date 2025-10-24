@@ -39,7 +39,7 @@ class TimeSlot(Base):
                         name='check_end_time_after_start'),
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return (
             f'Time Slot {self.start_time}-{self.end_time} '
             f'for cafe №{self.cafe_id}.'

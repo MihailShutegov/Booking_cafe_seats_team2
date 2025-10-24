@@ -90,7 +90,7 @@ docker-compose -f docker-compose.prod.yml up -d
 ### 3. Проверка статуса
 
 ```bash
-docker-compose -f docker-compose.prod.yml ps
+docker-compose -f docker-compose.prod.hub.yml ps
 ```
 
 Все сервисы должны быть в статусе `Up` или `Up (healthy)`.
