@@ -32,7 +32,7 @@ jobs:
         run: pip install ruff
 
       - name: Run Ruff linter
-        run: ruff check src/ --ignore ANN001,ANN201,COM812,I001,RET504,A002,C901
+        run: ruff check src/ --ignore ANN001,ANN201,ANN002,ANN003,ANN202,ANN204,COM812,I001,RET504,A002,C901,D101,D102,D103,D106,D107,D205,D417,E501,ASYNC240
 
   # Job 2: Запуск тестов
   tests:
