@@ -1,5 +1,16 @@
 # Система бронирования мест в кафе
 
+## 🌐 Быстрый доступ к Production
+
+**Production сервер**: http://51.250.27.132
+
+- **API документация**: http://51.250.27.132/docs
+- **ReDoc**: http://51.250.27.132/redoc  
+- **PgAdmin**: http://51.250.27.132:5050
+- **RabbitMQ Management**: http://51.250.27.132:15672
+- **Flower (Celery monitoring)**: http://51.250.27.132:5555
+- **Media files**: http://51.250.27.132/media/
+
 ## Описание проекта
 
 FastAPI приложение для управления бронированием мест в кафе с системой аутентификации пользователей, уведомлениями и детальным логированием всех операций.
@@ -17,6 +28,16 @@ FastAPI приложение для управления бронировани�
 - **Система уведомлений** - автоматические уведомления и напоминания через Celery
 - **Кеширование** - Redis кеширование для повышения производительности
 - **Логирование** - детальное логирование всех операций в системе
+
+### 🚀 Новые возможности
+
+- **Production готовность** - полная настройка CI/CD с автоматическим деплоем
+- **Docker Hub интеграция** - автоматическая сборка и публикация образов
+- **Мониторинг и логирование** - Flower для Celery, детальные логи всех операций
+- **Кеширование API** - Redis кеширование для повышения производительности
+- **Автоматические тесты** - 134+ теста с покрытием всех модулей
+- **Безопасность** - JWT токены, хеширование паролей, валидация данных
+- **Масштабируемость** - асинхронная архитектура, горизонтальное масштабирование
 
 ## Технологический стек
 
@@ -169,12 +190,20 @@ uvicorn app.main:app --reload
 
 ### 5. Проверка работоспособности
 
-#### Веб-интерфейсы:
+#### Веб-интерфейсы (локальная разработка):
 - **FastAPI**: http://localhost:8000
 - **Swagger UI**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
 - **Flower (мониторинг Celery)**: http://localhost:5555
 - **RabbitMQ Management**: http://localhost:15672 (admin/admin123)
+
+#### Production сервер:
+- **API документация**: http://51.250.27.132/docs
+- **ReDoc**: http://51.250.27.132/redoc
+- **PgAdmin**: http://51.250.27.132:5050
+- **RabbitMQ Management**: http://51.250.27.132:15672
+- **Flower (Celery monitoring)**: http://51.250.27.132:5555
+- **Media files**: http://51.250.27.132/media/
 
 #### Проверка логов Celery Worker:
 В терминале с worker'ом должны быть сообщения:
@@ -528,10 +557,13 @@ pre-commit run --all-files
 │   ├── CELERY_IMPLEMENTATION_SUMMARY.md # Обзор реализации Celery
 │   ├── DOCKER_COMPOSE_USAGE.md   # Использование Docker Compose
 │   ├── REDIS_CACHE_SETUP.md      # Настройка Redis кеширования
+│   ├── CICD_QUICK_REFERENCE.md   # Быстрый справочник по CI/CD
+│   ├── GITHUB_SECRETS_SETUP.md   # Настройка секретов для CI/CD
+│   ├── PRESENTATION.md           # Презентация проекта
+│   ├── improved_cafe_presentation.html # Улучшенная HTML презентация
+│   ├── presentation.html         # HTML презентация
 │   ├── openapi.json              # OpenAPI спецификация (JSON)
 │   ├── openapi.yml               # OpenAPI спецификация (YAML)
-│   ├── PRESENTATION.md           # Презентация проекта
-│   ├── presentation.html         # HTML презентация
 │   └── review/                   # Ревью эндпоинтов
 │       ├── actions.md            # Ревью эндпоинтов действий
 │       ├── booking.md            # Ревью эндпоинтов бронирования
@@ -543,26 +575,74 @@ pre-commit run --all-files
 │       └── user.md               # Ревью эндпоинтов пользователей
 ├── infra/                        # Инфраструктурные файлы
 │   ├── .env                      # Переменные окружения
-│   └── docker-compose.yml        # Docker конфигурация
+│   ├── docker-compose.yml        # Docker конфигурация (dev)
+│   ├── docker-compose.prod.yml   # Production конфигурация
+│   ├── docker-compose.prod.hub.yml # Production с Docker Hub
+│   ├── Dockerfile.prod           # Production Dockerfile
+│   ├── nginx.conf                # Nginx конфигурация
+│   ├── entrypoint.sh             # Entrypoint скрипт
+│   ├── README.prod.md            # Production руководство
+│   ├── QUICK_START.md            # Быстрый старт production
+│   └── DOCKER_HUB_GUIDE.md       # Руководство по Docker Hub
 ├── logs/                         # Логи приложения
 ├── media/                        # Медиафайлы (корневая папка)
+├── .github/                      # GitHub Actions
+│   └── workflows/
+│       ├── main.yml              # Основной CI/CD workflow
+│       └── style_check.yml       # Проверка стилистики кода
 ├── pytest.ini                   # Конфигурация pytest
 ├── requirements_style.txt        # Зависимости для стилистики
 ├── ruff.toml                     # Конфигурация Ruff
 └── README.md                     # Документация
 ```
 
+## CI/CD и Production
+
+### Автоматическое развертывание
+
+Проект настроен для автоматического развертывания через GitHub Actions:
+
+- **Стилистика кода**: Автоматическая проверка Ruff при каждом PR
+- **Docker Hub**: Автоматическая сборка и публикация образов
+- **Production деплой**: Автоматическое развертывание на сервер при мерже в develop
+
+### Docker Hub образы
+
+- **Образ**: `alexeyfilichkin/cafe-reservation:latest`
+- **Версионирование**: Поддержка тегов (v1.0.0, latest)
+- **Быстрое развертывание**: Один образ для всех сервисов (backend, celery_worker, flower)
+
+### Production инфраструктура
+
+- **8 контейнеризированных сервисов**: PostgreSQL, Redis, RabbitMQ, FastAPI, Celery, Flower, PgAdmin, Nginx
+- **Health checks**: Автоматическая проверка состояния всех сервисов
+- **Persistent volumes**: Сохранение данных БД, кеша и медиафайлов
+- **Nginx reverse proxy**: Раздача статики и проксирование API
+
 ## Дополнительная документация
 
+### Основная документация
 - **[Чек-лист для разработчиков](docs/DEVELOPER_CHECKLIST.md)** - быстрый старт и ежедневная работа
 - **[Настройка переменных окружения](docs/ENV_SETUP.md)** - детальное описание всех переменных окружения
 - **[Автоматизированные тесты (Pytest)](docs/TESTS_README.md)** - полное руководство по pytest тестам
 - **[Процесс разработки с Git](docs/GIT_WORKFLOW.md)** - правила работы с ветками и пулл-реквестами
 - **[Работа с миграциями](docs/MIGRATIONS.md)** - полное руководство по миграциям базы данных
+
+### Системы и интеграции
 - **[Настройка Celery](docs/CELERY_SETUP.md)** - настройка системы уведомлений
 - **[Использование Docker Compose](docs/DOCKER_COMPOSE_USAGE.md)** - работа с Docker
 - **[Настройка Redis кеширования](docs/REDIS_CACHE_SETUP.md)** - настройка кеширования
+- **[CI/CD Quick Reference](docs/CICD_QUICK_REFERENCE.md)** - быстрый справочник по CI/CD
+
+### Production и DevOps
+- **[Production Deployment](infra/README.prod.md)** - полное руководство по production развертыванию
+- **[Docker Hub Guide](infra/DOCKER_HUB_GUIDE.md)** - публикация образов на Docker Hub
+- **[GitHub Secrets Setup](docs/GITHUB_SECRETS_SETUP.md)** - настройка секретов для CI/CD
+- **[Quick Start Production](infra/QUICK_START.md)** - быстрый старт для production
+
+### Презентация и обзор
 - **[Презентация проекта](docs/PRESENTATION.md)** - обзор проекта и архитектуры
+- **[Улучшенная презентация](docs/improved_cafe_presentation.html)** - интерактивная HTML презентация
 
 ## Поддержка
 
